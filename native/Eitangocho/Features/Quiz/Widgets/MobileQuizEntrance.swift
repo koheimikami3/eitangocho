@@ -72,22 +72,22 @@
       }
     }
 
-    /// 開始ボタン。選んだ出題元が空なら押せないボタンにする。全部のときは上に一巡の進み具合を出す。
-    /// 入口は上寄せなので、ここの高さが変わっても上の部品は動かない。
+    /// 開始ボタン。選んだ出題元が空なら押せないボタンにする。全部のときは下に一巡の進み具合を出す。
+    /// 進み具合はボタンの下に置く(上だと、問題数を切り替えるたびにボタンが上下に動くため)。
     @ViewBuilder
     private func footer(source: QuizSource, count: QuizQuestionCount) -> some View {
       let available = quiz.availableCount(source: source, count: count)
       let progress = count == .all ? quiz.cycleProgress(source) : nil
       VStack(spacing: 10) {
-        if let progress, progress.done < progress.total {
-          AppText(.quizCycleProgress(progress.done, progress.total), style: AppTextStyle(size: 12))
-            .foregroundStyle(palette.textAlpha(50))
-        }
         // 0 語なら同じ位置・大きさの押せないボタンにする(出題元を切り替えても下が動かず、始める場所が変わらない)。
         // 文言は 1 行の短いものだけ。理由はタイルの「0語」で分かる。
         MobileFilledButton(
           label: String(localized: available == 0 ? .quizSourceEmpty : .quizStartCount(available)), expands: true,
           action: available == 0 ? nil : { quiz.start(source: source, count: count, trigger: .tab) })
+        if let progress, progress.done < progress.total {
+          AppText(.quizCycleProgress(progress.done, progress.total), style: AppTextStyle(size: 12))
+            .foregroundStyle(palette.textAlpha(50))
+        }
       }
     }
 

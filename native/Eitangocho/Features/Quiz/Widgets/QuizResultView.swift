@@ -4,8 +4,8 @@
 
   /// macOS 版のクイズの結果の画面(成績・忘れていた単語の一覧・次の行動。Flutter 版の QuizResultView)。
   ///
-  /// 次の行動は 2.18.0 で iOS と同じく「忘れた単語だけもう一度」(忘れた単語があるときの主ボタン)・「続ける」・
-  /// 「条件を変える」(入口へ)にした。塗りの主ボタンを必ず 1 つ置き、次に押すものをはっきりさせる。
+  /// 次の行動は iOS と同じく「続ける」(主ボタン)・「忘れた単語だけもう一度」(忘れた単語があるときだけ)・
+  /// 「条件を変える」(入口へ)。塗りの主ボタンを必ず 1 つ置き、次に押すものをはっきりさせる。
   struct QuizResultView: View {
     let okCount: Int
     let forgotWords: [Word]
@@ -36,17 +36,13 @@
           QuizForgotList(words: forgotWords)
         }
         Spacer().frame(height: px(16))
+        // 主ボタンは常に「続ける」、副ボタンは全幅で縦に積む(理由は iOS の MobileQuizResultView と同じ)。
         VStack(spacing: px(10)) {
-          if forgotWords.isEmpty {
-            primaryButton(String(localized: .quizContinue), action: onContinue)
-            secondaryButton(.quizChangeConditions, action: onChangeConditions)
-          } else {
-            primaryButton(String(localized: .quizRetryForgotten(forgotWords.count)), action: onRetry)
-            HStack(spacing: px(10)) {
-              secondaryButton(.quizContinue, action: onContinue)
-              secondaryButton(.quizChangeConditions, action: onChangeConditions)
-            }
+          primaryButton(String(localized: .quizContinue), action: onContinue)
+          if !forgotWords.isEmpty {
+            secondaryButton(.quizRetryForgotten(forgotWords.count), action: onRetry)
           }
+          secondaryButton(.quizChangeConditions, action: onChangeConditions)
         }
       }
       .multilineTextAlignment(.center)

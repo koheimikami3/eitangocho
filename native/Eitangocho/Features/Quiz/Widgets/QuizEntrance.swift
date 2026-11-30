@@ -94,17 +94,14 @@
       }
     }
 
-    /// 開始ボタン。選んだ出題元が空なら押せないボタンにする。全部のときは上に一巡の進み具合を出す。
+    /// 開始ボタン。選んだ出題元が空なら押せないボタンにする。全部のときは下に一巡の進み具合を出す
+    /// (上だと問題数を切り替えるたびにボタンが動くため。iOS と同じ)。
     @ViewBuilder
     private func footer(
       source: QuizSource, count: QuizQuestionCount, available: Int, start: (() -> Void)?
     ) -> some View {
       let progress = count == .all ? quiz.cycleProgress(source) : nil
       VStack(spacing: px(10)) {
-        if let progress, progress.done < progress.total {
-          AppText(.quizCycleProgress(progress.done, progress.total), style: AppTextStyle(size: 12))
-            .foregroundStyle(colors.textMuted)
-        }
         // 0 語なら同じ位置・大きさの押せないボタンにする(出題元を切り替えても始める場所が変わらない。iOS と同じ)。
         if let start {
           AppFilledButton(
@@ -116,6 +113,10 @@
             .frame(maxWidth: .infinity)
             .padding(.vertical, px(11))
             .background(RoundedRectangle(cornerRadius: px(9)).fill(colors.disabledButton))
+        }
+        if let progress, progress.done < progress.total {
+          AppText(.quizCycleProgress(progress.done, progress.total), style: AppTextStyle(size: 12))
+            .foregroundStyle(colors.textMuted)
         }
       }
       .frame(maxWidth: .infinity)
