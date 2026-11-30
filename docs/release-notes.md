@@ -22,6 +22,49 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 3.1.0 (build 35)
+
+iOS・macOS 共通(両方 build 35)。「クイズの使い勝手」は、結果の画面で「続ける」を主ボタンに戻したことと、
+「全部」を選んだときの一巡の進み具合を開始ボタンの下に移したこと。
+
+日本語:
+
+```
+クイズの使い勝手を改善しました。
+```
+
+繁體中文:
+
+```
+改善了測驗的使用體驗。
+```
+
+Español:
+
+```
+Mejoramos la facilidad de uso del quiz.
+```
+
+Français:
+
+```
+Amélioration de l'ergonomie du quiz.
+```
+
+English:
+
+```
+Improved the usability of quizzes.
+```
+
+한국어:
+
+```
+퀴즈의 사용 편의성을 개선했어요.
+```
+
+---
+
 ## 3.0.0 (build 34)
 
 iOS・macOS 共通(両方 build 34)。入った内容が違うので文面を分ける。「クイズ機能を刷新」は、入口を作って出題元・問題数・向きを
