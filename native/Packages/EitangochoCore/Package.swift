@@ -28,8 +28,8 @@ let package = Package(
     .target(
       name: "EitangochoWordInfo",
       dependencies: ["EitangochoData"],
-      // 事前生成辞書(tool/dictgen の build_bundle.py が書き出す)
-      resources: [.copy("Resources/prebuilt-dictionary.json")]
+      // 事前生成辞書と単語セット(tool/dictgen の build_bundle.py・build_word_sets.py が書き出す)
+      resources: [.copy("Resources/prebuilt-dictionary.json"), .copy("Resources/word-sets.json")]
     ),
     .testTarget(
       name: "EitangochoDataTests",
