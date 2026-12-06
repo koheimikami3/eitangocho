@@ -12,6 +12,8 @@
     let settings: SettingsStore
     /// 登録が 0 語のときの入口の「単語を登録」。登録シートを開く。
     let onRegister: () -> Void
+    /// 単語セットのシートを開く。nil なら登録が 0 語の画面に出さない(辞書が訳を持たない言語)。
+    var onAddWordSet: (() -> Void)?
     /// 結果の Pro への導線で設定を開く(先頭に Pro の欄がある)。
     let onOpenSettings: () -> Void
 
@@ -58,7 +60,7 @@
     private var content: some View {
       switch quiz.phase {
       case .entrance:
-        MobileQuizEntrance(quiz: quiz, settings: settings, onRegister: onRegister)
+        MobileQuizEntrance(quiz: quiz, settings: settings, onRegister: onRegister, onAddWordSet: onAddWordSet)
       case .done:
         // インタースティシャルを出している間は、結果の画面(とそのレクタングル)を作らない。
         if interstitial?.isHoldingResult == true {

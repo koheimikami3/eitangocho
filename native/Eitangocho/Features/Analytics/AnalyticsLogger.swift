@@ -1,5 +1,6 @@
 import EitangochoData
 import EitangochoSync
+import EitangochoWordInfo
 import Foundation
 
 /// 独自イベントの送信口(Flutter 版の AnalyticsLogger)。イベント名とパラメータの組み立てをここに集約し、
@@ -71,6 +72,12 @@ struct AnalyticsLogger {
       parameters["edited_ipa"] = boolValue(editedIpa)
     }
     log("word_registered", parameters)
+  }
+
+  /// 単語セットから足した(iOS)。word_registered とは分けて送る(1 語ずつの登録の指標に混ぜないため)。
+  /// どのレベルが選ばれるか、新規の人が登録とセットのどちらで始めるかを見て、セットの範囲・入口を決める。
+  func logWordSetAdded(level: WordSetLevel, count: Int) {
+    log("word_set_added", ["level": level.rawValue, "count": count])
   }
 
   /// 「覚えた」の付け外し(ユーザーの操作だけ。クイズの「忘れていた」による自動の戻しは送らない)。

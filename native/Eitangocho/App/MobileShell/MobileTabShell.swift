@@ -109,7 +109,7 @@
         case .learning, .registration, .settings:
           LearningWordsViewMobile(
             store: session.words, shell: model.shell, settings: model.settings, celebratedWord: celebratedWord,
-            onEdit: openEdit, onRegister: openRegistration)
+            onEdit: openEdit, onRegister: openRegistration, onAddWordSet: wordSetAction)
             .safeAreaPadding(.bottom, MobileAddButton.clearance)
         case .allWords:
           AllWordsViewMobile(store: session.words, shell: model.shell, settings: model.settings, onEdit: openEdit)
@@ -117,7 +117,7 @@
         case .quiz:
           QuizViewMobile(
             quiz: session.quiz, shell: model.shell, settings: model.settings, onRegister: openRegistration,
-            onOpenSettings: openSettings)
+            onAddWordSet: wordSetAction, onOpenSettings: openSettings)
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -151,6 +151,23 @@
             celebrate(headword)
             offerProIfNeeded()
           })
+      }
+    }
+
+    /// 0 語の画面の「単語セットから追加」。訳の言語を辞書が持たないときは nil にして出さない。
+    private var wordSetAction: (() -> Void)? {
+      WordSetModel.isAvailable(for: model.settings.translationLanguage) ? openWordSets : nil
+    }
+
+    /// 単語セットのシートを開く(シートなので主画面の切り替えに現れず、開いたことをここで送る。登録と同じ)。
+    private func openWordSets() {
+      model.analytics.logScreenView("word_sets")
+      model.overlay.presentSheet { [model, session] dismiss in
+        MobileWordSetSheet(
+          model: WordSetModel(
+            dao: session.database.wordDao, analytics: model.analytics,
+            currentLanguage: { model.settings.translationLanguage }),
+          dismiss: dismiss)
       }
     }
 

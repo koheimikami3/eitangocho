@@ -60,6 +60,13 @@ struct AnalyticsLoggerTests {
     #expect(client.eventsNamed("word_registered") == [["method": "manual"]])
   }
 
+  // MARK: - word_set_added
+
+  @Test func 単語セットはレベルと足した語数を送る() {
+    logger.logWordSetAdded(level: .b1, count: 20)
+    #expect(client.eventsNamed("word_set_added") == [["level": "b1", "count": 20]])
+  }
+
   // MARK: - word_learned_toggled
 
   private let now = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 10, day: 15, hour: 12))!

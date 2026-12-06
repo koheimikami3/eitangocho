@@ -11,6 +11,8 @@
     var celebratedWord: String?
     let onEdit: (Word) -> Void
     let onRegister: () -> Void
+    /// 単語セットのシートを開く。nil なら空の画面に出さない(辞書が訳を持たない言語)。
+    var onAddWordSet: (() -> Void)?
 
     /// 一覧の一番上(余白を含む)へ戻すときの目印。
     private static let topID = "learningTop"
@@ -20,7 +22,9 @@
       if !store.isLoaded {
         MobileLoadingIndicator()
       } else if words.isEmpty {
-        MobileLearningEmptyState(onRegister: onRegister)
+        // 検索で 0 件になったときは単語セットを勧めない(探している語が無いだけなので)。
+        MobileLearningEmptyState(
+          onRegister: onRegister, onAddWordSet: shell.searchQuery.isEmpty ? onAddWordSet : nil)
       } else {
         let columns = settings.cardLayout.columns
         ScrollViewReader { proxy in

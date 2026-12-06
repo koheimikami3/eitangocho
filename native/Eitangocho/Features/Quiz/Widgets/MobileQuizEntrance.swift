@@ -11,6 +11,8 @@
     let quiz: QuizModel
     let settings: SettingsStore
     let onRegister: () -> Void
+    /// 登録が 0 語のときに単語セットのシートを開く。nil なら出さない。
+    var onAddWordSet: (() -> Void)?
 
     @Environment(\.palette) private var palette
     @Environment(\.purchase) private var purchase
@@ -32,7 +34,7 @@
       let count = pickedCount ?? quiz.entranceCount(proUnlocked: proUnlocked)
       if !quiz.hasAnyWords {
         // 登録が 0 語なら、出題元を選んでも出せるものが無いので登録へ案内する。
-        MobileLearningEmptyState(message: .quizNoWords, onRegister: onRegister)
+        MobileLearningEmptyState(message: .quizNoWords, onRegister: onRegister, onAddWordSet: onAddWordSet)
       } else {
         VStack(spacing: 20) {
           // 出題元は 2×2 のタイル(試作)。名前・語数・鍵を 1 枚に載せ、縦を詰めて入口がスクロールなしで収まりやすくする。
