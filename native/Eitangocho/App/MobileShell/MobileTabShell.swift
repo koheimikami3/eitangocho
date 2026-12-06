@@ -156,18 +156,19 @@
 
     /// 0 語の画面の「単語セットから追加」。訳の言語を辞書が持たないときは nil にして出さない。
     private var wordSetAction: (() -> Void)? {
-      WordSetModel.isAvailable(for: model.settings.translationLanguage) ? openWordSets : nil
+      guard WordSetModel.isAvailable(for: model.settings.translationLanguage) else { return nil }
+      return { openWordSets() }
     }
 
     /// 単語セットのシートを開く(シートなので主画面の切り替えに現れず、開いたことをここで送る。登録と同じ)。
     private func openWordSets() {
       model.analytics.logScreenView("word_sets")
-      model.overlay.presentSheet { [model, session] dismiss in
-        MobileWordSetSheet(
-          model: WordSetModel(
-            dao: session.database.wordDao, analytics: model.analytics,
-            currentLanguage: { model.settings.translationLanguage }),
-          dismiss: dismiss)
+      let settings = model.settings
+      let wordSets = WordSetModel(
+        dao: session.database.wordDao, analytics: model.analytics,
+        currentLanguage: { settings.translationLanguage })
+      model.overlay.presentSheet { dismiss in
+        MobileWordSetSheet(model: wordSets, dismiss: dismiss)
       }
     }
 
