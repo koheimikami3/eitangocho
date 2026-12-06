@@ -24,7 +24,7 @@
 - 見出しが使用済みビルド番号の台帳を兼ねる。書式は `## <version> (build <build>)`、
   iOS と macOS で番号が違えば `## <version> (iOS build <n> / macOS build <m>)`
 - 提出後、Xcode がビルド番号を自動で繰り上げた(Organizer から手で上げた場合)・リジェクトで番号を捨てた、という
-  報告があれば見出しを直す(スキルの 9)
+  報告があれば見出しを直す(スキルの 10)
 
 ## 完了時の検証
 
@@ -69,6 +69,20 @@ flutter test -r failures-only
   `NSUserTrackingUsageDescription`・`FirebaseAutomaticScreenReportingEnabled = false`
 - macOS は `lipo -archs` が `x86_64 arm64`(macOS 15 の Intel Mac にも配るため)、`LSMinimumSystemVersion` が 15.0
 - Xcode の自動のビルド番号の繰り上げは使わない(ExportOptions で止めている)。番号は台帳どおりになる
+
+## 審査への提出
+
+アップロードの後、版の作成・リリースノートの入力・ビルドの選択・審査への提出までを App Store Connect API で行う
+(スキルの 9。提出の直前にユーザーの確認をとる)。
+
+- アプリの ID は `6794990348`
+- API キー(チームキー、名前 Claude、App Manager)は `~/Developer/AuthKey_PCQDWC5RU8.p8`(git の外。中身は読まない)。
+  スキルの `asc.py` には `ASC_KEY_ID=PCQDWC5RU8`・`ASC_ISSUER_ID=9c84a9a1-05e5-42bb-b8f7-b63b7073577c`・
+  `ASC_KEY_PATH=~/Developer/AuthKey_PCQDWC5RU8.p8` を渡す
+- リリースの方式は両 OS とも承認後に自動で公開(`AFTER_APPROVAL`)
+- ロケールは 8 つ。リリースノートの言語との対応: `ja` = 日本語、`zh-Hant` = 繁體中文、`ko` = 한국어、
+  `en-US` = English、`es-ES`・`es-MX` = Español、`fr-FR`・`fr-CA` = Français
+- Info.plist の `ITSAppUsesNonExemptEncryption` は両 OS とも false なので、輸出規制の質問は出ない
 
 ## Flutter 版を出すとき(戻す版が要るときだけ)
 
