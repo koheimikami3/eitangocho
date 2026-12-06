@@ -48,6 +48,20 @@ final class PurchaseModel {
   /// 広告そのものが出なくなる。
   @ObservationIgnored let proUnlockedKnown = OneShotSignal()
 
+  /// 前回までに分かった購入状態を端末に覚えておくキー。
+  static let lastProUnlockedKey = "lastProUnlocked"
+
+  /// 購入状態の見込み。分かっていればその値、分かるまでは前回の起動で分かった値(初回は未購入)。
+  ///
+  /// 購入状態は起動から 2 秒ほどしないと分からない。その間の見た目(右下の ＋ をバナーのぶん上げておくか)
+  /// だけに使う。広告の要否・ATT は分かるのを待って決める(`proUnlockedKnown`)。
+  var likelyProUnlocked: Bool {
+    isProUnlockedKnown ? proUnlocked : lastProUnlocked
+  }
+
+  @ObservationIgnored private let lastProUnlocked: Bool
+  @ObservationIgnored private let defaults: UserDefaults
+
   @ObservationIgnored private let client: any PurchasesClient
   @ObservationIgnored private let analytics: AnalyticsLogger
   /// 購入・復元の結果メッセージを出しておく時間(デザイン準拠)。
@@ -57,10 +71,15 @@ final class PurchaseModel {
   @ObservationIgnored private var messageClear: Task<Void, Never>?
 
   /// `messageDuration` は既定値が本番の値で、テストからだけ縮める。
-  init(client: any PurchasesClient, analytics: AnalyticsLogger, messageDuration: Duration = .milliseconds(2600)) {
+  init(
+    client: any PurchasesClient, analytics: AnalyticsLogger, defaults: UserDefaults = .standard,
+    messageDuration: Duration = .milliseconds(2600)
+  ) {
     self.client = client
     self.analytics = analytics
+    self.defaults = defaults
     self.messageDuration = messageDuration
+    lastProUnlocked = defaults.bool(forKey: Self.lastProUnlockedKey)
     available = client.isAvailable
   }
 
@@ -99,6 +118,7 @@ final class PurchaseModel {
         guard let self else { return }
         purchaseLogger.info("購入状態: \(unlocked ? "Pro" : "未購入", privacy: .public)")
         proUnlocked = unlocked
+        defaults.set(unlocked, forKey: Self.lastProUnlockedKey)
         markProUnlockedKnown()
       }
     }

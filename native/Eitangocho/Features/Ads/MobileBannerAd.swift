@@ -34,6 +34,13 @@
     private static let verticalPadding: CGFloat = 8
     private static let horizontalPadding: CGFloat = 12
 
+    /// 幅 `width`(帯の全幅)で出したときの帯の高さ。読み込みの前から分かる(アダプティブの高さは幅だけで決まる)。
+    /// 右下の ＋ を最初からこの高さぶん上げておき、読み込めた瞬間に跳ね上がらないようにするのに使う。
+    static func expectedHeight(width: CGFloat) -> CGFloat {
+      let adWidth = (width - horizontalPadding * 2).rounded(.down)
+      return AdSize.currentOrientationAnchoredAdaptive(width: adWidth).size.height + verticalPadding * 2
+    }
+
     var body: some View {
       Group {
         if visible, !keyboardShown {

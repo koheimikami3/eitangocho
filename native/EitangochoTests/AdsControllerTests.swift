@@ -12,7 +12,9 @@ final class AdsControllerTests {
 
   /// テストは macOS で動くので、広告を出す OS として扱わせる(Flutter 版は対象の OS を iOS に差し替えていた)。
   private func makeController() -> (AdsController, PurchaseModel) {
-    let purchase = PurchaseModel(client: client, analytics: AnalyticsLogger(NoopAnalyticsClient()))
+    let purchase = PurchaseModel(
+      client: client, analytics: AnalyticsLogger(NoopAnalyticsClient()),
+      defaults: UserDefaults(suiteName: "AdsControllerTests-\(UUID().uuidString)")!)
     purchase.start()
     let authorizer = TrackingAuthorizer(client: tracking, isActive: { true }, activationDelay: .zero)
     let controller = AdsController(
