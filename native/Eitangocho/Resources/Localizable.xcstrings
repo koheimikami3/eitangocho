@@ -9619,37 +9619,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick a level to add the next %lld most common words to your learning list."
+            "value" : "Pick a level to add %lld words to your learning list, starting with those that appear most often in English news, subtitles and websites."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige un nivel para añadir a tu lista de estudio las %lld palabras más comunes que siguen."
+            "value" : "Elige un nivel para añadir %lld palabras a tu lista de estudio, empezando por las que más aparecen en noticias, subtítulos y webs en inglés."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez un niveau pour ajouter à vos mots en cours les %lld mots les plus courants suivants."
+            "value" : "Choisissez un niveau pour ajouter %lld mots à vos mots en cours, en commençant par ceux qui apparaissent le plus dans les actualités, les sous-titres et les sites web en anglais."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レベルを選ぶと、よく使う順に%lld語を学習中に追加します。"
+            "value" : "レベルを選ぶと、英語のニュース・字幕・ウェブなどによく出てくる順に%lld語を学習中に追加します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레벨을 고르면 자주 쓰는 순서로 %lld개를 학습 중에 추가해요."
+            "value" : "레벨을 고르면 영어 뉴스·자막·웹 등에 자주 나오는 순서로 %lld개를 학습 중에 추가해요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇等級後，會依常用程度把 %lld 個單字加入學習中。"
+            "value" : "選擇等級後，會依英文新聞、字幕、網頁等的出現頻率，由高到低把 %lld 個單字加入學習中。"
           }
         }
       }
