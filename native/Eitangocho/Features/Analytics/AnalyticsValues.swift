@@ -64,6 +64,14 @@ enum QuizLockedOption: String, Sendable {
   case countAll
 }
 
+/// 0 語の画面で選んだ始め方(empty_state_choice の choice)。
+enum EmptyStateChoice: String, Sendable {
+  /// 「自分で登録」(登録シートを開く)。
+  case register
+  /// 「単語セットから」(単語セットのシートを開く)。
+  case wordSet
+}
+
 /// ブックマークを付け外しした場所(word_bookmark_toggled の screen)。
 enum BookmarkScreen: String, Sendable {
   /// 学習中のカードの右クリックのメニュー(macOS)。

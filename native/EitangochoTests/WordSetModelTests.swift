@@ -9,6 +9,8 @@ import Testing
 struct WordSetModelTests {
   private let database: AppDatabase
   private let client = FakeAnalyticsClient()
+  /// 印を外した語を覚える先。テストごとに捨てる(本物の設定を汚さず、テストどうしで混ざらないように)。
+  private let defaults = UserDefaults(suiteName: "WordSetModelTests-\(UUID().uuidString)")!
 
   init() throws {
     database = try AppDatabase.inMemory()
@@ -37,7 +39,7 @@ struct WordSetModelTests {
     return WordSetModel(
       dao: database.wordDao, analytics: AnalyticsLogger(client),
       catalog: WordSetCatalog { catalogJSON }, dictionary: PrebuiltDictionary { dictionaryJSON },
-      currentLanguage: { language })
+      defaults: defaults, currentLanguage: { language })
   }
 
   @Test func よく使う順に20語を足し一覧の先頭に最もよく使う語を出す() async throws {
@@ -54,7 +56,7 @@ struct WordSetModelTests {
     #expect(first.exampleTranslation == "例w0")
     #expect(first.translationLanguage == "ja")
     #expect(!first.isLearned)
-    #expect(client.eventsNamed("word_set_added") == [["level": "a1", "count": 20]])
+    #expect(client.eventsNamed("word_set_added") == [["level": "a1", "count": 20, "skipped": 0]])
     #expect(client.eventsNamed("word_registered").isEmpty)
     #expect(model.remaining[.a1] == 5)
   }
@@ -74,6 +76,33 @@ struct WordSetModelTests {
     // 残りが無ければ何も足さない
     #expect(await model.add(.a1) == 0)
     #expect(client.eventsNamed("word_set_added").count == 1)
+  }
+
+  @Test func レベルを開くと次の語を出し開いたことを送る() async throws {
+    let model = try makeModel(count: 25)
+
+    let next = await model.open(.a1)
+
+    #expect(next.map(\.word) == (0..<20).map { "w\($0)" })
+    #expect(client.eventsNamed("word_set_level_opened") == [["level": "a1"]])
+    // 出せる語が無いレベルは開かないので送らない
+    #expect(await model.open(.c2).isEmpty)
+    #expect(client.eventsNamed("word_set_level_opened").count == 1)
+  }
+
+  @Test func 印を外した語は足さずに覚え次から出さない() async throws {
+    let model = try makeModel(count: 25)
+    let next = await model.nextWords(.a1)
+    let picked = next.filter { $0.word != "w0" && $0.word != "w3" }
+
+    #expect(await model.add(.a1, words: picked, skipped: ["w0", "w3"]) == 18)
+
+    let words = try await database.wordDao.getAll().map(\.word)
+    #expect(!words.contains("w0") && !words.contains("w3"))
+    #expect(client.eventsNamed("word_set_added") == [["level": "a1", "count": 18, "skipped": 2]])
+    // 外した語は次の語にも出ない(残りは w20〜w24 の 5 語)
+    #expect(await model.nextWords(.a1).map(\.word) == (20..<25).map { "w\($0)" })
+    #expect(model.remaining[.a1] == 5)
   }
 
   @Test func 訳を引けない語は飛ばして語数を埋める() async throws {

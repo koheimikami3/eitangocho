@@ -129,6 +129,47 @@
         }
       }
     },
+    "addWordYourself" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your own"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir tú mismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter soi-même"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で登録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 등록"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己新增"
+          }
+        }
+      }
+    },
     "appearanceDark" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6438,6 +6479,47 @@
         }
       }
     },
+    "searchNoMatch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching words."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay palabras que coincidan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun mot correspondant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致する単語はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 단어가 없어요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合的單字。"
+          }
+        }
+      }
+    },
     "sectionAppearance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9528,44 +9610,44 @@
         }
       }
     },
-    "wordSetAdd" : {
-      "comment" : "0 語の画面の単語セットへの導線(iOS)",
+    "wordSetAddCount" : {
+      "comment" : "単語セットの行の追加ボタン。%lld は 1 回に足す語数(iOS)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add from word sets"
+            "value" : "+%lld words"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadir desde listas de palabras"
+            "value" : "+%lld palabras"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter depuis des listes de mots"
+            "value" : "+%lld mots"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "単語セットから追加"
+            "value" : "＋%lld語"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "단어 세트에서 추가"
+            "value" : "+%lld개"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從單字集新增"
+            "value" : "+%lld 個"
           }
         }
       }
@@ -9612,44 +9694,85 @@
         }
       }
     },
-    "wordSetCaption" : {
-      "comment" : "単語セットのシートの説明。%lld は 1 回に足す語数(iOS)",
+    "wordSetCefrNote" : {
+      "comment" : "単語セットのシートの下に添える CEFR の説明(iOS)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick a level to add %lld words to your learning list, starting with those that appear most often in English news, subtitles and websites."
+            "value" : "CEFR (Common European Framework of Reference for Languages) is an international standard that describes language ability in six levels, from A1 to C2."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige un nivel para añadir %lld palabras a tu lista de estudio, empezando por las que más aparecen en noticias, subtítulos y webs en inglés."
+            "value" : "El MCER (Marco Común Europeo de Referencia para las Lenguas) es un estándar internacional que describe el dominio de un idioma en seis niveles, de A1 a C2."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez un niveau pour ajouter %lld mots à vos mots en cours, en commençant par ceux qui apparaissent le plus dans les actualités, les sous-titres et les sites web en anglais."
+            "value" : "Le CECRL (Cadre européen commun de référence pour les langues) est une norme internationale qui décrit la maîtrise d'une langue en six niveaux, de A1 à C2."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レベルを選ぶと、英語のニュース・字幕・ウェブなどによく出てくる順に%lld語を学習中に追加します。"
+            "value" : "CEFR（ヨーロッパ言語共通参照枠）は、外国語の力をA1からC2までの6段階で表す国際的な基準です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레벨을 고르면 영어 뉴스·자막·웹 등에 자주 나오는 순서로 %lld개를 학습 중에 추가해요."
+            "value" : "CEFR(유럽 언어 공통 기준)는 외국어 실력을 A1부터 C2까지 6단계로 나타내는 국제 기준이에요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇等級後，會依英文新聞、字幕、網頁等的出現頻率，由高到低把 %lld 個單字加入學習中。"
+            "value" : "CEFR（歐洲語言共同參考架構）是以 A1 到 C2 六個等級表示外語能力的國際標準。"
+          }
+        }
+      }
+    },
+    "wordSetFrom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From word sets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde listas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis des listes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語セットから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단어 세트에서"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從單字集"
           }
         }
       }
@@ -9696,6 +9819,48 @@
         }
       }
     },
+    "wordSetLevelA1Detail" : {
+      "comment" : "単語セットの A1 の行に出す、そのレベルの単語がどんな場面のものか(iOS)。やわらかい言い方で短く",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basic words for everyday conversation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras básicas para la conversación diaria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots de base pour la conversation quotidienne"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の会話で使う基本の単語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 대화에서 쓰는 기본 단어"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常對話中的基本單字"
+          }
+        }
+      }
+    },
     "wordSetLevelA2" : {
       "comment" : "単語セットのレベル名(CEFR。iOS)",
       "extractionState" : "manual",
@@ -9734,6 +9899,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A2 初級"
+          }
+        }
+      }
+    },
+    "wordSetLevelA2Detail" : {
+      "comment" : "単語セットの A2 の行に出す、そのレベルの単語がどんな場面のものか(iOS)。やわらかい言い方で短く",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common words for familiar topics"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras comunes sobre temas cotidianos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots courants sur des sujets familiers"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身近な話題でよく使う単語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친숙한 주제에서 자주 쓰는 단어"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熟悉話題中常用的單字"
           }
         }
       }
@@ -9780,6 +9987,48 @@
         }
       }
     },
+    "wordSetLevelB1Detail" : {
+      "comment" : "単語セットの B1 の行に出す、そのレベルの単語がどんな場面のものか(iOS)。やわらかい言い方で短く",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common words at work and in services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras comunes en el trabajo y los servicios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots courants au travail et dans les services"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事やサービスの話でよく出る単語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일이나 서비스 이야기에서 자주 나오는 단어"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作與服務相關的常見單字"
+          }
+        }
+      }
+    },
     "wordSetLevelB2" : {
       "comment" : "単語セットのレベル名(CEFR。iOS)",
       "extractionState" : "manual",
@@ -9818,6 +10067,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "B2 中高級"
+          }
+        }
+      }
+    },
+    "wordSetLevelB2Detail" : {
+      "comment" : "単語セットの B2 の行に出す、そのレベルの単語がどんな場面のものか(iOS)。やわらかい言い方で短く",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words often seen in news and business"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras frecuentes en noticias y negocios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots fréquents dans l'actualité et les affaires"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニュースやビジネスでよく見る単語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뉴스나 비즈니스에서 자주 보는 단어"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新聞與商務中常見的單字"
           }
         }
       }
@@ -9864,6 +10155,48 @@
         }
       }
     },
+    "wordSetLevelC1Detail" : {
+      "comment" : "単語セットの C1 の行に出す、そのレベルの単語がどんな場面のものか(iOS)。やわらかい言い方で短く",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words you meet in newspapers and specialist texts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras de la prensa y los textos especializados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots de la presse et des textes spécialisés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新聞や専門的な文章で出会う単語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신문이나 전문적인 글에서 만나는 단어"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報紙與專業文章中會遇到的單字"
+          }
+        }
+      }
+    },
     "wordSetLevelC2" : {
       "comment" : "単語セットのレベル名(CEFR。iOS)",
       "extractionState" : "manual",
@@ -9906,80 +10239,44 @@
         }
       }
     },
-    "wordSetRemaining" : {
-      "comment" : "単語セットの行の、まだ足していない語数(iOS)",
+    "wordSetLevelC2Detail" : {
+      "comment" : "単語セットの C2 の行に出す、そのレベルの単語がどんな場面のものか(iOS)。やわらかい言い方で短く",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld word left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld words left"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formal words used in essays and academic writing"
           }
         },
         "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Queda %lld"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Quedan %lld"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras formales de ensayos y textos académicos"
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld restant"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld restants"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots soutenus des essais et textes académiques"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残り%lld語"
+            "value" : "論文や評論で使う硬めの単語"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld개 남음"
+            "value" : "논문이나 평론에서 쓰는 딱딱한 단어"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "還剩 %lld 個"
+            "value" : "論文與評論中較正式的單字"
           }
         }
       }

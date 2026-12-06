@@ -74,10 +74,23 @@ struct AnalyticsLogger {
     log("word_registered", parameters)
   }
 
+  /// 0 語の画面のタイル(「自分で登録」「単語セットから」)を押した(iOS)。`screen` は学習中かクイズか。
+  /// 新規の人がどちらで始めるか、クイズの 0 語の画面の入口が使われているかを見て、2 択の見せ方と入口の置き場所を決める。
+  func logEmptyStateChoice(_ choice: EmptyStateChoice, screen: MainView) {
+    log("empty_state_choice", ["choice": snakeCase(choice.rawValue), "screen": screenName(screen)])
+  }
+
+  /// 単語セットのレベルを開いた(次に入る語の一覧を出した。iOS)。word_set_added と比べ、語の一覧で足さずに
+  /// 戻る人が多ければ、一覧を挟まずにすぐ足す形へ戻すかを決める。
+  func logWordSetLevelOpened(_ level: WordSetLevel) {
+    log("word_set_level_opened", ["level": level.rawValue])
+  }
+
   /// 単語セットから足した(iOS)。word_registered とは分けて送る(1 語ずつの登録の指標に混ぜないため)。
-  /// どのレベルが選ばれるか、新規の人が登録とセットのどちらで始めるかを見て、セットの範囲・入口を決める。
-  func logWordSetAdded(level: WordSetLevel, count: Int) {
-    log("word_set_added", ["level": level.rawValue, "count": count])
+  /// どのレベルが選ばれるかを見てセットの範囲を決める。`skipped` は印を外した(知っている)語数で、
+  /// ほとんど外されないなら語の一覧を挟む意味が薄い(すぐ足す形へ戻すかの判断に使う)。
+  func logWordSetAdded(level: WordSetLevel, count: Int, skipped: Int) {
+    log("word_set_added", ["level": level.rawValue, "count": count, "skipped": skipped])
   }
 
   /// 「覚えた」の付け外し(ユーザーの操作だけ。クイズの「忘れていた」による自動の戻しは送らない)。

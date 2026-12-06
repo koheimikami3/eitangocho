@@ -34,7 +34,8 @@
       let count = pickedCount ?? quiz.entranceCount(proUnlocked: proUnlocked)
       if !quiz.hasAnyWords {
         // 登録が 0 語なら、出題元を選んでも出せるものが無いので登録へ案内する。
-        MobileLearningEmptyState(message: .quizNoWords, onRegister: onRegister, onAddWordSet: onAddWordSet)
+        MobileLearningEmptyState(
+          message: .quizNoWords, screen: .quiz, onRegister: onRegister, onAddWordSet: onAddWordSet)
       } else {
         VStack(spacing: 20) {
           // 出題元は 2×2 のタイル(試作)。名前・語数・鍵を 1 枚に載せ、縦を詰めて入口がスクロールなしで収まりやすくする。

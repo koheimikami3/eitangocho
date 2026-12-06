@@ -14,6 +14,8 @@
     /// 単語セットのシートを開く。nil なら空の画面に出さない(辞書が訳を持たない言語)。
     var onAddWordSet: (() -> Void)?
 
+    @Environment(\.palette) private var palette
+
     /// 一覧の一番上(余白を含む)へ戻すときの目印。
     private static let topID = "learningTop"
 
@@ -22,9 +24,19 @@
       if !store.isLoaded {
         MobileLoadingIndicator()
       } else if words.isEmpty {
-        // 検索で 0 件になったときは単語セットを勧めない(探している語が無いだけなので)。
-        MobileLearningEmptyState(
-          onRegister: onRegister, onAddWordSet: shell.searchQuery.isEmpty ? onAddWordSet : nil)
+        if shell.isSearchOpen {
+          // 検索欄を開いている間は登録の案内を出さない(探しに来た人には目的がずれ、キーボードでタイルも隠れかけるため)。
+          // 何も打っていない間は何も出さず、打って見つからないときだけ 1 行で伝える
+          // (「学習中の単語はありません」だと、単語があっても一致しないだけのときに事実と合わない)。
+          let query = shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+          AppText(query.isEmpty ? "" : String(localized: .searchNoMatch), style: AppTextStyle(size: 14, height: 1.6))
+            .foregroundStyle(palette.textAlpha(45))
+            .multilineTextAlignment(.center)
+            .padding(32)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+          MobileLearningEmptyState(onRegister: onRegister, onAddWordSet: onAddWordSet)
+        }
       } else {
         let columns = settings.cardLayout.columns
         ScrollViewReader { proxy in
