@@ -59,6 +59,20 @@ struct WordDaoTests {
     #expect(try await firstEmission().map(\.word) == ["second", "first", "older"])
   }
 
+  @Test("insertWords はまとめて追加し、一覧では渡した順の逆に並び、削除ログを取り消す")
+  func insertsWordsInBatch() async throws {
+    let now = Date(timeIntervalSince1970: 1_700_000_000)
+    let id = try await dao.insertWord(apple("time", "時間"), now: now)
+    try await dao.deleteWord(id: id, now: now)
+
+    try await dao.insertWords([apple("time", "時間"), apple("people", "人々")], now: now.addingTimeInterval(60))
+
+    let words = try await firstEmission()
+    #expect(words.map(\.word) == ["people", "time"])
+    #expect(words.allSatisfy { $0.createdAt == now.addingTimeInterval(60) })
+    #expect(try await dao.getDeletions().isEmpty)
+  }
+
   @Test("countWords は登録件数を返し、削除に追従する")
   func countsWords() async throws {
     #expect(try await dao.countWords() == 0)

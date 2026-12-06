@@ -22,6 +22,8 @@
     @State private var tabBarTop: CGFloat?
     /// タブバー上のバナーの帯の高さ(出ていない間は 0)。タブの中身の下余白に足す。
     @State private var bannerHeight: CGFloat = 0
+    /// タブの中身の幅(デザインの幅で頭打ち)。読み込み前のバナーの高さを見積もるのに使う。
+    @State private var contentWidth: CGFloat?
     /// 登録したばかりの見出し語(学習中のカードで演出を出す間だけ持つ)。
     @State private var celebratedWord: String?
 
@@ -70,6 +72,7 @@
       // 一覧の画面にいる間に、登録・編集シートの広告を読み込んでおく。シートは画面の幅いっぱいに
       // 出るので、幅の上限を掛ける前の幅(= 画面の幅)を渡す(レクタングルは幅に関わらず同じ大きさ)。
       .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+        contentWidth = min(width, AppDimensions.mobileContentMaxWidth)
         guard let ads, let purchase else { return }
         sheetBannerPreloader?.prepare(width: width, ads: ads, purchase: purchase)
         registrationRectanglePreloader?.prepare(width: width, ads: ads, purchase: purchase)
@@ -102,6 +105,17 @@
       return overlay.sheet != nil || !overlay.pages.isEmpty || !overlay.dialogs.isEmpty
     }
 
+    /// 右下の ＋ を、バナーが読み込まれる前から帯の高さぶん上げておく量(読み込めたら帯の下余白に置き換わる)。
+    /// 読み込めた瞬間に ＋ が跳ね上がるのを避けるため。Pro の人・バナーを出さない画面では上げない。
+    /// 購入状態は起動から少し経たないと分からないので、分かるまでは前回の起動で分かった値で決める
+    /// (`likelyProUnlocked`。待つと、分かった時点で無料の人の ＋ が跳ね上がる)。
+    private var addButtonLift: CGFloat {
+      guard let contentWidth, let purchase, !purchase.likelyProUnlocked, bannerVisible,
+        !AdUnitIds.tabBarBanner.isEmpty
+      else { return 0 }
+      return max(MobileBannerAd.expectedHeight(width: contentWidth) - bannerHeight, 0)
+    }
+
     @ViewBuilder
     private func tabContent(_ view: MainView) -> some View {
       Group {
@@ -109,7 +123,7 @@
         case .learning, .registration, .settings:
           LearningWordsViewMobile(
             store: session.words, shell: model.shell, settings: model.settings, celebratedWord: celebratedWord,
-            onEdit: openEdit, onRegister: openRegistration)
+            onEdit: openEdit, onRegister: openRegistration, onAddWordSet: wordSetAction)
             .safeAreaPadding(.bottom, MobileAddButton.clearance)
         case .allWords:
           AllWordsViewMobile(store: session.words, shell: model.shell, settings: model.settings, onEdit: openEdit)
@@ -117,7 +131,7 @@
         case .quiz:
           QuizViewMobile(
             quiz: session.quiz, shell: model.shell, settings: model.settings, onRegister: openRegistration,
-            onOpenSettings: openSettings)
+            onAddWordSet: wordSetAction, onOpenSettings: openSettings)
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -125,6 +139,7 @@
         // 検索している間は隠す(探す作業に集中させ、絞り込んだ一覧の右下のカードを ＋ で覆わないため)。
         if (view == .learning || view == .allWords) && !model.shell.isSearchOpen {
           MobileAddButton(action: openRegistration)
+            .padding(.bottom, addButtonLift)
             .transition(.scale(scale: 0.6).combined(with: .opacity))
         }
       }
@@ -151,6 +166,24 @@
             celebrate(headword)
             offerProIfNeeded()
           })
+      }
+    }
+
+    /// 0 語の画面の「単語セットから追加」。訳の言語を辞書が持たないときは nil にして出さない。
+    private var wordSetAction: (() -> Void)? {
+      guard WordSetModel.isAvailable(for: model.settings.translationLanguage) else { return nil }
+      return { openWordSets() }
+    }
+
+    /// 単語セットのシートを開く(シートなので主画面の切り替えに現れず、開いたことをここで送る。登録と同じ)。
+    private func openWordSets() {
+      model.analytics.logScreenView("word_sets")
+      let settings = model.settings
+      let wordSets = WordSetModel(
+        dao: session.database.wordDao, analytics: model.analytics,
+        currentLanguage: { settings.translationLanguage })
+      model.overlay.presentSheet { dismiss in
+        MobileWordSetSheet(model: wordSets, dismiss: dismiss)
       }
     }
 

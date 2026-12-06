@@ -8,10 +8,13 @@ import Testing
 final class PurchaseModelTests {
   private var client = FakePurchasesClient()
   private let analytics = FakeAnalyticsClient()
+  /// 前回の購入状態の置き場。テストごとに空の場所を使う(本物の設定を汚さない)。
+  private let defaults = UserDefaults(suiteName: "PurchaseModelTests-\(UUID().uuidString)")!
 
   /// `messageDuration` は本番の 2.6 秒だとテストが待てないため縮める。
   private func makeModel(messageDuration: Duration = .milliseconds(10)) -> PurchaseModel {
-    PurchaseModel(client: client, analytics: AnalyticsLogger(analytics), messageDuration: messageDuration)
+    PurchaseModel(
+      client: client, analytics: AnalyticsLogger(analytics), defaults: defaults, messageDuration: messageDuration)
   }
 
   /// 初期化(configure → 購読 → 価格の取得)が終わり、購入状態が届くまで待つ。
@@ -49,6 +52,22 @@ final class PurchaseModelTests {
     let model = await initialized()
 
     #expect(!model.available)
+  }
+
+  @Test func 購入状態が分かるまでは前回の起動で分かった値を見込みにする() async {
+    #expect(!makeModel().likelyProUnlocked)
+
+    client.initialProUnlocked = true
+    let first = await initialized()
+    #expect(first.likelyProUnlocked)
+
+    // 次の起動: まだ分かっていない間は前回の値、分かったらその値
+    client = FakePurchasesClient()
+    let next = makeModel()
+    #expect(next.likelyProUnlocked)
+    next.start()
+    await next.proUnlockedKnown.wait()
+    #expect(!next.likelyProUnlocked)
   }
 
   @Test func 購入済みの状態は起動時に復元される() async {

@@ -183,22 +183,36 @@ public struct WordDao: Sendable {
   @discardableResult
   public func insertWord(_ new: NewWord, now: Date = .now) async throws -> Int64 {
     let timestamp = DatabaseTimestamp.seconds(now)
-    return try await writer.write { db in
-      try db.execute(
-        sql: """
-          INSERT INTO words (word, ipa, japanese, parts_of_speech, example_en, example_ja,
-                             translation_language, audio_url, created_at, updated_at, group_ids)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          """,
-        arguments: [
-          new.word, new.ipa, new.meaning, PartOfSpeech.encodeList(new.partsOfSpeech),
-          new.exampleEn, new.exampleTranslation, new.translationLanguage, new.audioUrl,
-          timestamp, timestamp, WordGroup.encodeIds(new.groupIds),
-        ])
-      let id = db.lastInsertedRowID
-      try Self.clearDeletion(db, word: new.word)
-      return id
+    return try await writer.write { db in try Self.insert(db, new, timestamp: timestamp) }
+  }
+
+  /// 複数の単語を 1 トランザクションで追加する(単語セット)。`insertWord` と同じく削除ログを取り消す。
+  ///
+  /// 日時はすべて同じなので、一覧(登録日時の新しい順・同時刻は id の新しい順)では渡した順の逆に並ぶ。
+  /// 1 語ずつ書かないのは、DB の変更通知(一覧の更新・同期の予約)を 1 回にまとめるため。
+  public func insertWords(_ news: [NewWord], now: Date = .now) async throws {
+    let timestamp = DatabaseTimestamp.seconds(now)
+    try await writer.write { db in
+      for new in news { try Self.insert(db, new, timestamp: timestamp) }
     }
+  }
+
+  @discardableResult
+  private static func insert(_ db: Database, _ new: NewWord, timestamp: Int64) throws -> Int64 {
+    try db.execute(
+      sql: """
+        INSERT INTO words (word, ipa, japanese, parts_of_speech, example_en, example_ja,
+                           translation_language, audio_url, created_at, updated_at, group_ids)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+      arguments: [
+        new.word, new.ipa, new.meaning, PartOfSpeech.encodeList(new.partsOfSpeech),
+        new.exampleEn, new.exampleTranslation, new.translationLanguage, new.audioUrl,
+        timestamp, timestamp, WordGroup.encodeIds(new.groupIds),
+      ])
+    let id = db.lastInsertedRowID
+    try clearDeletion(db, word: new.word)
+    return id
   }
 
   /// 編集した内容を書き、updatedAt を進める。

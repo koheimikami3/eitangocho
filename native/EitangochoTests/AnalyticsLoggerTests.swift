@@ -60,6 +60,29 @@ struct AnalyticsLoggerTests {
     #expect(client.eventsNamed("word_registered") == [["method": "manual"]])
   }
 
+  // MARK: - word_set_added
+
+  @Test func 単語セットはレベルと足した語数と外した語数を送る() {
+    logger.logWordSetAdded(level: .b1, count: 18, skipped: 2)
+    #expect(client.eventsNamed("word_set_added") == [["level": "b1", "count": 18, "skipped": 2]])
+  }
+
+  @Test func 単語セットのレベルを開いたことを送る() {
+    logger.logWordSetLevelOpened(.c1)
+    #expect(client.eventsNamed("word_set_level_opened") == [["level": "c1"]])
+  }
+
+  // MARK: - empty_state_choice
+
+  @Test func 空の画面で選んだ始め方と画面を送る() {
+    logger.logEmptyStateChoice(.wordSet, screen: .quiz)
+    logger.logEmptyStateChoice(.register, screen: .learning)
+    #expect(
+      client.eventsNamed("empty_state_choice") == [
+        ["choice": "word_set", "screen": "quiz"], ["choice": "register", "screen": "learning"],
+      ])
+  }
+
   // MARK: - word_learned_toggled
 
   private let now = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 10, day: 15, hour: 12))!
