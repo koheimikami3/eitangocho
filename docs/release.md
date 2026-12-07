@@ -47,6 +47,10 @@ flutter test -r failures-only
 
 - iOS と macOS で入った内容が違えば文面を分け、同じなら共通にする
 - 片方にしか出さない版は、そのことを本文に書く
+- **決まった文面は `native/Eitangocho/Resources/WhatsNew.json` にも入れる**(アップデート後の最初の起動に出す変更点。
+  今は iOS だけ)。`版 → ios → 言語(ja・zh-Hant・ko・en・es・fr)→ 行` の形で、ストアの 1 行を 1 要素にする。
+  **不具合の修正だけの言語・版は入れない**(入っていない言語・版ではダイアログを出さない)。
+  Archive の前に入っていないと、その版では出せない。`release-notes.md` と同じコミットに含める
 
 ## Archive 前の手順
 
