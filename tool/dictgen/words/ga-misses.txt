@@ -1,4 +1,4 @@
-# アプリの自動入力の計測(autofill_dictionary_miss)で辞書に無かった語から選んだ 273 語(単語 193・句 80)。v3.4.0 で足す。
+# アプリの自動入力の計測(autofill_dictionary_miss)で辞書に無かった語から選んだ 266 語(単語 186・句 80)。v3.4.0 で足す。
 # 範囲: 2.15.0〜3.3.0 に計測された 868 語のうち、同梱辞書と words/phrases.txt に無い 551 語を読んで選んだ。
 #   除いた語:
 #   - 綴りの誤り(accomodate・goverment・independant)。アプリの綴りの候補で拾える
@@ -6,7 +6,8 @@
 #     原形が辞書に無い語は原形を足した(baffle)。形容詞として使う -ed・-ing の語は残した(baffled・sweltering)
 #   - 英綴り(maximise・snorkelling・self-defence)。アプリが kaikki の alt_of で米綴りの見出しを引く
 #   - 人名・地名・商標・略語(neil・walkman・ppt)。国名・地名・言語名は words/proper-nouns.txt に入れる
-#   - 1 人しか引いていない専門的すぎる語(arthroplasty・acetabular・osteotomy)。骨や病気の名前で一般に知られている語は残した
+#   - 1 人しか引いていない専門的すぎる語(arthroplasty・acetabular・osteotomy)。pick_wordfreq_2.py の TOO_TECHNICAL に合わせ、骨の名前(tibia・clavicle)も除いた。
+#     一般に知られている病気の名前(osteoporosis・scoliosis)は残した
 #   - まれ・古い・語の足し算の句(teapoy・comfit・social event・three-finger salute)、ことわざ(practice makes perfect)
 #   句は見出しの形に直した(pegging away → peg away、adam's apples → Adam's apple、tail light → taillight)。
 #   大文字で始まる語(Adam's apple)は、その表記を見出しとして持つ。
@@ -35,7 +36,6 @@ broomstick
 bungee
 busboy
 carcinogen
-clavicle
 coagulate
 compartmentalization
 compositional
@@ -76,7 +76,6 @@ Fahrenheit
 falsify
 famished
 festivity
-fibula
 filet
 finicky
 freakish
@@ -105,14 +104,12 @@ krill
 lonesomeness
 malefactor
 measurably
-meniscus
 merrymaking
 mockingly
 monolingual
 motherly
 mudslide
 multipack
-necrosis
 noblewoman
 obstinate
 osteoporosis
@@ -121,7 +118,6 @@ oversleep
 padlock
 paddleboarding
 pangolin
-patella
 perfectionism
 phonology
 physiognomy
@@ -175,13 +171,11 @@ swelter
 sweltering
 taser
 tenderloin
-tibia
 timesheet
 timidly
 transferability
 troubadour
 truncheon
-ulna
 unconvinced
 undeliverable
 underperform
