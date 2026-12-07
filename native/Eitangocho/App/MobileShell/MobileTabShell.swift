@@ -77,6 +77,18 @@
         sheetBannerPreloader?.prepare(width: width, ads: ads, purchase: purchase)
         registrationRectanglePreloader?.prepare(width: width, ads: ads, purchase: purchase)
       }
+      .task { await showWhatsNewIfNeeded() }
+    }
+
+    /// アップデート後の最初の起動なら、その版の変更点を出す(条件は WhatsNewPrompter)。
+    ///
+    /// 広告を出すかの判定を待ってから出す。その中で ATT の案内と OS のダイアログが済むので、変更点が
+    /// それらと重ならない(Pro・広告の無い人はすぐ返る。判定は一度きりで、ここで待っても二度は走らない)。
+    /// 根の画面が出直して `.task` がもう一度走っても、版を記録済みなので 2 回は出ない。
+    private func showWhatsNewIfNeeded() async {
+      _ = await model.ads.isEnabled()
+      guard let lines = session.whatsNew.linesToShow(importOutcome: session.importOutcome) else { return }
+      MobileWhatsNewDialog.present(version: session.whatsNew.currentVersion, lines: lines, overlay: model.overlay)
     }
 
     /// タブの選択。クイズのタブは、回が無いときだけ出題を始め、途中の回・結果はそのまま見せる

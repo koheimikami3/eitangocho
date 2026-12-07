@@ -10,6 +10,7 @@
     @State private var model: DiagnosticsModel
     /// 予約中の学習のリマインダー(翌日まで待たずに予約の時刻を確かめるため)。
     @State private var reminders: [ReminderRequest] = []
+    @Environment(\.appOverlay) private var overlay
 
     init(session: AppModel.Session) {
       self.session = session
@@ -25,6 +26,7 @@
         syncSection
         actionsSection
         remindersSection
+        whatsNewSection
         wordsSection
       }
       .task { reminders = await SystemNotificationClient().pendingReminders() }
@@ -176,6 +178,31 @@
         Text(verbatim: "学習のリマインダー(予約中)")
       } footer: {
         Text(verbatim: "押すと同じ中身の通知をすぐ出します(予約はそのまま)。通知を押すと学習中のタブが開きます。")
+      }
+    }
+
+    // MARK: - 変更点
+
+    private var whatsNewSection: some View {
+      Section {
+        row("前回起動した版", session.whatsNew.lastVersion ?? "記録なし")
+        #if os(iOS)
+          if let overlay, let notes = WhatsNewNotes.bundled, let version = notes.latestVersion,
+            // 今の言語の文面が無い版(不具合の修正だけの言語)でも見た目を確かめられるよう、日本語で代える。
+            let lines = notes.lines(version: version, platform: .ios, language: AppLocale.current)
+              ?? notes.lines(version: version, platform: .ios, language: .ja)
+          {
+            Button {
+              MobileWhatsNewDialog.present(version: version, lines: lines, overlay: overlay)
+            } label: {
+              Text(verbatim: "\(version) の変更点を出す")
+            }
+          }
+        #endif
+      } header: {
+        Text(verbatim: "変更点のダイアログ")
+      } footer: {
+        Text(verbatim: "WhatsNew.json のいちばん新しい版の文面を、今の版に関わらずすぐ出します。")
       }
     }
 

@@ -40,6 +40,8 @@ final class AppModel {
     let reminderScheduler: ReminderScheduler
     /// 単語を足した直後に 1 回だけ出す、リマインダーの許可の案内の判定(呼ぶのは iOS だけ)。
     let reminderPrompter: ReminderPrompter
+    /// アップデート後の最初の起動で出す変更点の判定(呼ぶのは iOS だけ)。
+    let whatsNew: WhatsNewPrompter
   }
 
   /// 起動の失敗。
@@ -240,7 +242,7 @@ final class AppModel {
             currentWords: { [words] in words.words }),
           review: review, proPrompter: proPrompter, notificationClient: notificationClient,
           reminderScheduler: reminderScheduler,
-          reminderPrompter: reminderPrompter))
+          reminderPrompter: reminderPrompter, whatsNew: WhatsNewPrompter()))
       #if os(iOS)
         // 起動の流れが終わる前のアクティブ化(appDidBecomeActive)では予約し直せないので、ここでも行う。
         if opensLearningWhenReady {

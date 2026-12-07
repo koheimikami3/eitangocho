@@ -13,7 +13,8 @@ final class WhatsNewPrompter {
 
   private let notes: WhatsNewNotes?
   private let defaults: UserDefaults
-  private let currentVersion: String
+  /// 今の版(ダイアログの見出しに出す)。
+  let currentVersion: String
   private let platform: WhatsNewNotes.Platform
   private let language: AppLocale.Language
 
