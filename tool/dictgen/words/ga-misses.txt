@@ -1,0 +1,287 @@
+# アプリの自動入力の計測(autofill_dictionary_miss)で辞書に無かった語から選んだ 273 語(単語 193・句 80)。v3.4.0 で足す。
+# 範囲: 2.15.0〜3.3.0 に計測された 868 語のうち、同梱辞書と words/phrases.txt に無い 551 語を読んで選んだ。
+#   除いた語:
+#   - 綴りの誤り(accomodate・goverment・independant)。アプリの綴りの候補で拾える
+#   - 活用形・複数形(exacerbated・sneakers・joules)。原形が辞書にあれば kaikki の form_of で引ける。
+#     原形が辞書に無い語は原形を足した(baffle)。形容詞として使う -ed・-ing の語は残した(baffled・sweltering)
+#   - 英綴り(maximise・snorkelling・self-defence)。アプリが kaikki の alt_of で米綴りの見出しを引く
+#   - 人名・地名・商標・略語(neil・walkman・ppt)。国名・地名・言語名は words/proper-nouns.txt に入れる
+#   - 1 人しか引いていない専門的すぎる語(arthroplasty・acetabular・osteotomy)。骨や病気の名前で一般に知られている語は残した
+#   - まれ・古い・語の足し算の句(teapoy・comfit・social event・three-finger salute)、ことわざ(practice makes perfect)
+#   句は見出しの形に直した(pegging away → peg away、adam's apples → Adam's apple、tail light → taillight)。
+#   大文字で始まる語(Adam's apple)は、その表記を見出しとして持つ。
+# 単語
+abase
+abate
+abridge
+abrogate
+acclimate
+acclimation
+affix
+afflict
+afflicted
+antler
+apprise
+aspiring
+astound
+attentiveness
+bae
+baffle
+baffled
+befall
+bellboy
+biannually
+broomstick
+bungee
+busboy
+carcinogen
+clavicle
+coagulate
+compartmentalization
+compositional
+configure
+contextualize
+corkage
+craftspeople
+croak
+curveball
+customarily
+cuz
+cyberattack
+demote
+deplete
+depopulation
+discombobulated
+dislocate
+dissidence
+dreadfully
+dwindle
+effeminate
+embalm
+emphysema
+encase
+engrave
+enshittification
+envelop
+equanimity
+escapism
+eventless
+exasperate
+excavate
+exemplify
+expeditious
+exportable
+eyestrain
+Fahrenheit
+falsify
+famished
+festivity
+fibula
+filet
+finicky
+freakish
+gentlemanly
+grandly
+groggy
+hallow
+handover
+humidifier
+idleness
+impoliteness
+inaugurate
+indecency
+indiscreet
+infinitesimal
+injurious
+interdependency
+intranet
+intricately
+invincibility
+jiffy
+joule
+katydid
+kisser
+krill
+lonesomeness
+malefactor
+measurably
+meniscus
+merrymaking
+mockingly
+monolingual
+motherly
+mudslide
+multipack
+necrosis
+noblewoman
+obstinate
+osteoporosis
+overconsumption
+oversleep
+padlock
+paddleboarding
+pangolin
+patella
+perfectionism
+phonology
+physiognomy
+playbill
+pocketbook
+pollinate
+prickle
+privet
+procrastinate
+proffer
+quantifiable
+quixotic
+rawdog
+recant
+reconfigure
+reconquer
+redelivery
+refrigerant
+regale
+reinvigorate
+rekindle
+repairman
+repudiate
+retrenchment
+reusable
+rework
+ripen
+rumple
+schoolbag
+scoliosis
+seethe
+semimonthly
+semiotic
+sepulcher
+serendipitous
+serendipitously
+serendipity
+shawty
+shelve
+shortcoming
+simp
+slavish
+slouch
+snuggly
+soberly
+stereotypically
+stickler
+stoplight
+stratify
+swelter
+sweltering
+taser
+tenderloin
+tibia
+timesheet
+timidly
+transferability
+troubadour
+truncheon
+ulna
+unconvinced
+undeliverable
+underperform
+undersized
+understaffed
+undying
+uninhabitable
+unsheathe
+vaccinate
+variably
+vibrato
+vocab
+vociferously
+waster
+weightless
+weightlift
+wheelbarrow
+whee
+woodshed
+wrest
+wuss
+yuck
+# 句・複合語
+Adam's apple
+air-fry
+anterior cruciate ligament
+at one time or another
+ballpark figure
+bear down on
+bipolar disorder
+blanket ban
+break the bank
+bungee jumping
+by contrast
+by design
+carbonated water
+chili con carne
+come into force
+content creator
+coral reef
+curriculum vitae
+customs declaration
+deck of cards
+division of labor
+don't get me wrong
+down in the dumps
+fertility rate
+frontal lobe
+general manager
+hands-on
+hard hat
+hit the hay
+hit the roof
+in confidence
+in succession
+jet ski
+June bug
+lab-grown
+loop-the-loop
+mail carrier
+make an impression
+Mediterranean diet
+mix it up
+mountain biking
+night-night
+off target
+on target
+on-site
+out of whack
+peg away
+physical examination
+plant-based
+polling station
+power outage
+protective custody
+radiation therapy
+raw material
+registered mail
+report for duty
+rock climbing
+rom-com
+run behind
+scuba diving
+seismic shift
+service provider
+set forth
+so-and-so
+solar power
+squad car
+stand the test of time
+status quo
+steam iron
+taillight
+tax evasion
+this is it
+tip-off
+to the best of one's knowledge
+vocal cord
+walking stick
+water-skiing
+wean off
+well-rounded
+win-win
