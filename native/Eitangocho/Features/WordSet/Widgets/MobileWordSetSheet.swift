@@ -12,6 +12,8 @@
   struct MobileWordSetSheet: View {
     let model: WordSetModel
     let dismiss: () -> Void
+    /// 語を足してシートを閉じた後に呼ぶ(リマインダーの許可の案内を出すため)。
+    var onAdded: () -> Void = {}
 
     @Environment(\.palette) private var palette
     @Environment(\.mobileSheetLayout) private var sheetLayout
@@ -105,7 +107,10 @@
       let skipped = candidates.map(\.word).filter { !checked.contains($0) }
       Task {
         // 足せたら閉じ、学習中の一覧で足した語を見せる。足せなかった(書き込みの失敗)ときは開いたままにする。
-        if await model.add(level, words: words, skipped: skipped) > 0 { dismiss() }
+        if await model.add(level, words: words, skipped: skipped) > 0 {
+          dismiss()
+          onAdded()
+        }
       }
     }
   }

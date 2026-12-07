@@ -18,4 +18,21 @@ struct AppOverlayTests {
     overlay.push { EmptyView() }
     #expect(endEditingCount == 3)
   }
+
+  @Test func すべて閉じても答えを待っているダイアログは残す() {
+    let overlay = AppOverlay()
+    overlay.endEditing = {}
+    overlay.showMenu(at: .zero, items: [])
+    overlay.present { _ in EmptyView() }
+    overlay.present(dismissible: false) { _ in EmptyView() }
+    overlay.presentSheet { _ in EmptyView() }
+    overlay.push { EmptyView() }
+
+    overlay.dismissAll()
+
+    #expect(overlay.menu == nil)
+    #expect(overlay.dialogs.map(\.dismissible) == [false])
+    #expect(overlay.sheet == nil)
+    #expect(overlay.pages.isEmpty)
+  }
 }

@@ -12,7 +12,7 @@
   /// - テーマカラー・学習中カードの並びを持つ(macOS は課金が無く、カードの並びは 1 種類のため無い)
   /// - 「表示サイズ」(uiScale)を持たない。iOS は OS の文字サイズの設定に委ねる
   ///
-  /// 並びは「(Pro)→ 表示 → 学習 → データ → サポート → (作者の他のアプリ)→ 情報」。
+  /// 並びは「(Pro)→ 表示 → 学習 → 通知 → データ → サポート → (作者の他のアプリ)→ 情報」。
   /// 「表示」はアプリ全体(外観モード・テーマカラー)→ 一覧のレイアウト → 表示する項目(IPA)の順にする。
   struct SettingsViewMobile: View {
     let session: AppModel.Session
@@ -35,6 +35,8 @@
           }
           display
           learning
+          MobileReminderRows(
+            client: session.notificationClient, scheduler: session.reminderScheduler, settings: settings)
           // iCloud 同期と書き出し / 読み込みは、どちらも単語帳そのものの持ち出しを扱うため 1 枚のカードにまとめる。
           MobileSettingsSection(title: String(localized: .sectionData)) {
             MobileSyncRows(sync: session.sync)

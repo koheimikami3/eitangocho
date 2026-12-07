@@ -35,6 +35,16 @@ struct AnalyticsReporting: ViewModifier {
         .onChange(of: scenePhase, initial: true) { _, phase in
           if phase == .active { reporter.reportTrackingStatus(trackingClient.statusName()) }
         }
+        // 学習のリマインダーも同じく、OS の許可を読むのはアクティブになったとき(許可のダイアログ・設定アプリの後は
+        // アクティブに戻る)。設定のトグルは画面の中で変わるので、変わったときにも送る。
+        .onChange(of: ReminderStatusTrigger(phase: scenePhase, enabled: settings.reminderEnabled), initial: true) {
+          _, trigger in
+          guard trigger.phase == .active else { return }
+          Task {
+            reporter.reportReminderStatus(
+              enabled: trigger.enabled, authorization: await session.notificationClient.authorization())
+          }
+        }
       #endif
       .onChange(of: shell.view, initial: true) { _, view in
         reporter.reportScreen(view)
@@ -54,4 +64,10 @@ struct AnalyticsReporting: ViewModifier {
         reporter.reportSyncEnabled(enabled)
       }
   }
+}
+
+/// リマインダーの状態を送り直すきっかけ(アクティブになった・設定のトグルが変わった)。
+private struct ReminderStatusTrigger: Equatable {
+  let phase: ScenePhase
+  let enabled: Bool
 }
