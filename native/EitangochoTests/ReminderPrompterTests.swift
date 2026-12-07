@@ -12,6 +12,7 @@ final class ReminderPrompterTests {
   private let database: AppDatabase
   private let settings: SettingsStore
   private let client = FakeNotificationClient()
+  private let analytics = FakeAnalyticsClient()
   private var askCount = 0
 
   init() throws {
@@ -29,7 +30,8 @@ final class ReminderPrompterTests {
   private func makePrompter() -> ReminderPrompter {
     let scheduler = ReminderScheduler(client: client, settings: settings) { 1 }
     return ReminderPrompter(
-      client: client, scheduler: scheduler, dao: database.wordDao, defaults: defaults, promptDelay: .zero)
+      client: client, scheduler: scheduler, dao: database.wordDao, analytics: AnalyticsLogger(analytics),
+      defaults: defaults, promptDelay: .zero)
   }
 
   private func seedWords(_ count: Int) async throws {
@@ -53,6 +55,7 @@ final class ReminderPrompterTests {
     #expect(askCount == 1)
     #expect(client.requestCount == 1)
     #expect(client.scheduled.count == ReminderConfig.count)
+    #expect(analytics.eventsNamed("reminder_prompt_answered") == [["choice": "accept"]])
   }
 
   @Test func OSで拒否されたら予約しない() async throws {
@@ -81,6 +84,7 @@ final class ReminderPrompterTests {
 
     await wordsAdded(prompter, answer: nil)
     #expect(defaults.bool(forKey: ReminderPrompter.shownKey) == false)
+    #expect(analytics.eventsNamed("reminder_prompt_answered").isEmpty)
 
     await wordsAdded(prompter, answer: true)
     #expect(askCount == 1)

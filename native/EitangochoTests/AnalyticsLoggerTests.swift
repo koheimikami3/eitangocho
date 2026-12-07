@@ -124,4 +124,15 @@ struct AnalyticsLoggerTests {
     #expect(
       client.eventsNamed("quiz_option_locked_tapped") == [["option": "source_bookmarks"], ["option": "count_all"]])
   }
+
+  // MARK: - 学習のリマインダー
+
+  @Test func リマインダーの案内の答えと通知を押したことを送る() {
+    logger.logReminderPromptAnswered(accepted: true)
+    logger.logReminderPromptAnswered(accepted: false)
+    logger.logReminderOpened(day: 2)
+
+    #expect(client.eventsNamed("reminder_prompt_answered") == [["choice": "accept"], ["choice": "later"]])
+    #expect(client.eventsNamed("reminder_opened") == [["day": 2]])
+  }
 }

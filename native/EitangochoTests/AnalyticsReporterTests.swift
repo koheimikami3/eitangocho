@@ -93,4 +93,17 @@ final class AnalyticsReporterTests {
     #expect(client.userProperties["is_pro"] == "true")
     #expect(client.userProperties["att_status"] == "authorized")
   }
+
+  @Test func リマインダーの状態はOSの許可と設定から決める() {
+    let (reporter, _) = start(wordCount: 0)
+
+    reporter.reportReminderStatus(enabled: true, authorization: .notDetermined)
+    #expect(client.userProperties["reminder_status"] == "not_determined")
+    reporter.reportReminderStatus(enabled: true, authorization: .authorized)
+    #expect(client.userProperties["reminder_status"] == "on")
+    reporter.reportReminderStatus(enabled: false, authorization: .authorized)
+    #expect(client.userProperties["reminder_status"] == "off")
+    reporter.reportReminderStatus(enabled: true, authorization: .denied)
+    #expect(client.userProperties["reminder_status"] == "denied")
+  }
 }

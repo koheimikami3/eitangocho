@@ -116,7 +116,10 @@ final class AppModel {
     #endif
     #if os(iOS)
       // 押された通知でアプリが起きたときにも受け取れるよう、起動を終える前に設定する。
-      reminderDelegate.onOpen = { [weak self] _ in self?.openQuizFromReminder() }
+      reminderDelegate.onOpen = { [weak self] day in
+        self?.analytics.logReminderOpened(day: day)
+        self?.openQuizFromReminder()
+      }
       UNUserNotificationCenter.current().delegate = reminderDelegate
     #endif
   }
@@ -227,7 +230,7 @@ final class AppModel {
         (try? await wordDao.getAll())?.count { !$0.isLearned } ?? 0
       }
       let reminderPrompter = ReminderPrompter(
-        client: notificationClient, scheduler: reminderScheduler, dao: database.wordDao)
+        client: notificationClient, scheduler: reminderScheduler, dao: database.wordDao, analytics: analytics)
       phase = .ready(
         Session(
           database: database, sync: sync, importOutcome: outcome, locations: locations, words: words,

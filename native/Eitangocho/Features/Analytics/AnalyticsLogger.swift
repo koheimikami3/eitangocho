@@ -205,4 +205,16 @@ struct AnalyticsLogger {
   func logReviewRequested(_ trigger: ReviewTrigger) {
     log("review_requested", ["trigger": snakeCase(trigger.rawValue)])
   }
+
+  /// 単語を足した直後の、学習のリマインダーの許可の案内に答えた(iOS だけ。ReminderPrompter)。
+  /// 「今はしない」が多ければ、案内の文言や出す時機を見直す(OS で許可されたかは reminder_status で見る)。
+  func logReminderPromptAnswered(accepted: Bool) {
+    log("reminder_prompt_answered", ["choice": accepted ? "accept" : "later"])
+  }
+
+  /// 学習のリマインダーの通知を押してアプリを開いた(iOS だけ)。`day` は何回目の通知か(1 始まり)。
+  /// 2 回目以降がほとんど開かれなければ、予約する回数(ReminderConfig.count)を減らす。
+  func logReminderOpened(day: Int) {
+    log("reminder_opened", ["day": day])
+  }
 }

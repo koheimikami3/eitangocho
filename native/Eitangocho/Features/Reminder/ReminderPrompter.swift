@@ -18,6 +18,7 @@ final class ReminderPrompter {
   private let client: any NotificationClient
   private let scheduler: ReminderScheduler
   private let dao: WordDao
+  private let analytics: AnalyticsLogger
   private let defaults: UserDefaults
   private let promptDelay: Duration
 
@@ -25,12 +26,13 @@ final class ReminderPrompter {
 
   /// `promptDelay` は既定値が本番の値で、テストからだけ縮める。
   init(
-    client: any NotificationClient, scheduler: ReminderScheduler, dao: WordDao, defaults: UserDefaults = .standard,
-    promptDelay: Duration = ReminderConfig.promptDelay
+    client: any NotificationClient, scheduler: ReminderScheduler, dao: WordDao, analytics: AnalyticsLogger,
+    defaults: UserDefaults = .standard, promptDelay: Duration = ReminderConfig.promptDelay
   ) {
     self.client = client
     self.scheduler = scheduler
     self.dao = dao
+    self.analytics = analytics
     self.defaults = defaults
     self.promptDelay = promptDelay
   }
@@ -50,6 +52,7 @@ final class ReminderPrompter {
       return
     }
     defaults.set(true, forKey: Self.shownKey)
+    analytics.logReminderPromptAnswered(accepted: accepted)
     guard accepted else {
       log("「今はしない」が選ばれました")
       return

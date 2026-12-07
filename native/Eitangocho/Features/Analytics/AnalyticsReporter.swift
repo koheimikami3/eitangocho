@@ -79,6 +79,21 @@ final class AnalyticsReporter {
     setProperty("att_status", status)
   }
 
+  /// 学習のリマインダーの状態(iOS だけ)。OS の許可は設定アプリでも変わるので、アクティブになるたびと、
+  /// 設定のトグルを変えたときに呼ぶ。許可される割合が低ければ、許可を求める時機や案内の文言を見直す。
+  func reportReminderStatus(enabled: Bool, authorization: NotificationAuthorization) {
+    setProperty("reminder_status", Self.reminderStatusValue(enabled: enabled, authorization: authorization))
+  }
+
+  /// `on`(届く)/ `off`(許可済みで設定をオフ)/ `denied`(OS で拒否)/ `not_determined`(まだ聞いていない)。
+  static func reminderStatusValue(enabled: Bool, authorization: NotificationAuthorization) -> String {
+    switch authorization {
+    case .notDetermined: "not_determined"
+    case .denied: "denied"
+    case .authorized: enabled ? "on" : "off"
+    }
+  }
+
   func reportScreen(_ view: MainView) {
     logger.logScreenView(screenName(view))
   }
