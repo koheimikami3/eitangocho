@@ -28,7 +28,7 @@ from validate import check_ko_pair, check_pair
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ["ngsl", "tsl-bsl-nawl", "phrasal-verbs", "cefrj", "phrasal-verbs-2", "idioms", "wordfreq",
-           "wordfreq-2", "claude-words", "claude-compounds", "claude-phrases"]
+           "wordfreq-2", "claude-words", "claude-compounds", "claude-phrases", "phrases"]
 LANGS = ("ja", "zhHant")
 # 韓国語の出力の置き場(collect_ko.py)。単語リストごとに分けず 1 か所に足していく
 KOREAN_SOURCE = "ko"
