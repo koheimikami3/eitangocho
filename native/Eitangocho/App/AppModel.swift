@@ -34,6 +34,8 @@ final class AppModel {
     let review: ReviewPrompter
     /// 登録の保存直後に 1 回だけ出す Pro の案内の判定(呼ぶのは iOS だけ。macOS は課金が無く、条件を満たさない)。
     let proPrompter: ProPrompter
+    /// 通知の許可の状態(学習のリマインダー。設定画面のトグルが読む。使うのは iOS だけ)。
+    let notificationClient: any NotificationClient
     /// 学習のリマインダーの予約(呼ぶのは iOS だけ)。
     let reminderScheduler: ReminderScheduler
     /// 単語を足した直後に 1 回だけ出す、リマインダーの許可の案内の判定(呼ぶのは iOS だけ)。
@@ -81,9 +83,6 @@ final class AppModel {
 
   /// ATT の要求の時機(iOS だけ)。
   let tracking: TrackingAuthorizer
-
-  /// 通知の許可の状態と予約(学習のリマインダー。使うのは iOS だけ)。
-  let notificationClient: any NotificationClient = SystemNotificationClient()
 
   /// リマインダーの通知を押されたことの受け口(iOS だけ OS に設定する)。
   @ObservationIgnored private let reminderDelegate = ReminderNotificationDelegate()
@@ -222,6 +221,7 @@ final class AppModel {
         purchase.isProUnlockedKnown && !purchase.proUnlocked && purchase.priceText != nil
       }
       let wordDao = database.wordDao
+      let notificationClient = SystemNotificationClient()
       let reminderScheduler = ReminderScheduler(client: notificationClient, settings: settings) {
         // 本文に入れる学習中の単語数。読めなければ 0(登録へ誘う本文になる)。
         (try? await wordDao.getAll())?.count { !$0.isLearned } ?? 0
@@ -235,7 +235,8 @@ final class AppModel {
           quiz: QuizModel(
             dao: database.wordDao, analytics: analytics, review: review, settings: settings,
             currentWords: { [words] in words.words }),
-          review: review, proPrompter: proPrompter, reminderScheduler: reminderScheduler,
+          review: review, proPrompter: proPrompter, notificationClient: notificationClient,
+          reminderScheduler: reminderScheduler,
           reminderPrompter: reminderPrompter))
       #if os(iOS)
         // 起動の流れが終わる前のアクティブ化(appDidBecomeActive)では予約し直せないので、ここでも行う。
