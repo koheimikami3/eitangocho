@@ -22,7 +22,8 @@ enum ReminderConfig {
   static let count = 3
 
   /// リマインダーの通知の ID の接頭辞。後ろに 1 始まりの何回目かを付ける(`reminder.1`)。
-  static let identifierPrefix = "reminder."
+  /// 通知の delegate(主スレッドの外で呼ばれる)からも読むので nonisolated にする。
+  nonisolated static let identifierPrefix = "reminder."
 
   /// 登録のシートなどが閉じてから許可の案内を出すまでの待ち時間(レビュー依頼・Pro の案内と同じ)。
   static let promptDelay: Duration = .seconds(1)

@@ -42,7 +42,7 @@ protocol NotificationClient {
 /// UserNotifications による実装。
 struct SystemNotificationClient: NotificationClient {
   /// 通知の userInfo に入れる、何回目の通知かのキー。押されたときに読む(ReminderNotificationDelegate)。
-  static let dayKey = "reminderDay"
+  nonisolated static let dayKey = "reminderDay"
 
   private var center: UNUserNotificationCenter { .current() }
 

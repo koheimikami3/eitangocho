@@ -4,6 +4,7 @@ import EitangochoWordInfo
 import Foundation
 import Observation
 import OSLog
+import UserNotifications
 
 #if os(iOS)
   import UIKit
@@ -33,6 +34,10 @@ final class AppModel {
     let review: ReviewPrompter
     /// 登録の保存直後に 1 回だけ出す Pro の案内の判定(呼ぶのは iOS だけ。macOS は課金が無く、条件を満たさない)。
     let proPrompter: ProPrompter
+    /// 学習のリマインダーの予約(呼ぶのは iOS だけ)。
+    let reminderScheduler: ReminderScheduler
+    /// 単語を足した直後に 1 回だけ出す、リマインダーの許可の案内の判定(呼ぶのは iOS だけ)。
+    let reminderPrompter: ReminderPrompter
   }
 
   /// 起動の失敗。
@@ -77,6 +82,15 @@ final class AppModel {
   /// ATT の要求の時機(iOS だけ)。
   let tracking: TrackingAuthorizer
 
+  /// 通知の許可の状態と予約(学習のリマインダー。使うのは iOS だけ)。
+  let notificationClient: any NotificationClient = SystemNotificationClient()
+
+  /// リマインダーの通知を押されたことの受け口(iOS だけ OS に設定する)。
+  @ObservationIgnored private let reminderDelegate = ReminderNotificationDelegate()
+
+  /// 起動の流れが終わる前にリマインダーの通知が押されたか。終わったらクイズを開く。
+  @ObservationIgnored private var opensQuizWhenReady = false
+
   /// 広告を出してよいか(iOS だけ)。
   let ads: AdsController
 
@@ -100,6 +114,11 @@ final class AppModel {
       // macOS には広告が無いので、ATT も聞かない(AdsController が iOS 以外では呼ばない)。
       tracking = TrackingAuthorizer(client: trackingClient) { true }
       ads = AdsController(purchase: purchase, tracking: tracking, sdk: NoAdsSDK(), platformSupported: false)
+    #endif
+    #if os(iOS)
+      // 押された通知でアプリが起きたときにも受け取れるよう、起動を終える前に設定する。
+      reminderDelegate.onOpen = { [weak self] _ in self?.openQuizFromReminder() }
+      UNUserNotificationCenter.current().delegate = reminderDelegate
     #endif
   }
 
@@ -202,6 +221,13 @@ final class AppModel {
       let proPrompter = ProPrompter(dao: database.wordDao, analytics: analytics) { [purchase] in
         purchase.isProUnlockedKnown && !purchase.proUnlocked && purchase.priceText != nil
       }
+      let wordDao = database.wordDao
+      let reminderScheduler = ReminderScheduler(client: notificationClient, settings: settings) {
+        // 本文に入れる学習中の単語数。読めなければ 0(登録へ誘う本文になる)。
+        (try? await wordDao.getAll())?.count { !$0.isLearned } ?? 0
+      }
+      let reminderPrompter = ReminderPrompter(
+        client: notificationClient, scheduler: reminderScheduler, dao: database.wordDao)
       phase = .ready(
         Session(
           database: database, sync: sync, importOutcome: outcome, locations: locations, words: words,
@@ -209,7 +235,16 @@ final class AppModel {
           quiz: QuizModel(
             dao: database.wordDao, analytics: analytics, review: review, settings: settings,
             currentWords: { [words] in words.words }),
-          review: review, proPrompter: proPrompter))
+          review: review, proPrompter: proPrompter, reminderScheduler: reminderScheduler,
+          reminderPrompter: reminderPrompter))
+      #if os(iOS)
+        // 起動の流れが終わる前のアクティブ化(appDidBecomeActive)では予約し直せないので、ここでも行う。
+        if opensQuizWhenReady {
+          opensQuizWhenReady = false
+          openQuizFromReminder()
+        }
+        await reminderScheduler.reschedule()
+      #endif
       await sync.start()
     }
   }
@@ -250,6 +285,20 @@ final class AppModel {
       tracking.appDidBecomeActive()
     #endif
     guard case .ready(let session) = phase else { return }
+    #if os(iOS)
+      // 開いた時刻から数えて予約し直す(毎日開く人には届く前に先送りされ続ける)。同期より先に行う(同期は待つことがある)。
+      await session.reminderScheduler.reschedule()
+    #endif
     await session.sync.appDidBecomeActive()
+  }
+
+  /// リマインダーの通知が押されたとき。クイズのタブを、タブを押したときと同じ経路で開く(本文がクイズへ誘うため)。
+  private func openQuizFromReminder() {
+    guard case .ready(let session) = phase else {
+      opensQuizWhenReady = true
+      return
+    }
+    session.quiz.enterFromTab()
+    shell.selectView(.quiz)
   }
 }

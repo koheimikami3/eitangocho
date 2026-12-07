@@ -8,6 +8,8 @@
   struct DiagnosticsView: View {
     let session: AppModel.Session
     @State private var model: DiagnosticsModel
+    /// 予約中の学習のリマインダー(翌日まで待たずに予約の時刻を確かめるため)。
+    @State private var reminders: [ReminderRequest] = []
 
     init(session: AppModel.Session) {
       self.session = session
@@ -22,8 +24,10 @@
         preferencesSection
         syncSection
         actionsSection
+        remindersSection
         wordsSection
       }
+      .task { reminders = await SystemNotificationClient().pendingReminders() }
       .task { await model.observe() }
     }
 
@@ -148,6 +152,23 @@
         }
       } header: {
         Text(verbatim: "単語(\(model.words.count))")
+      }
+    }
+
+    // MARK: - リマインダー
+
+    private var remindersSection: some View {
+      Section {
+        if reminders.isEmpty {
+          Text(verbatim: "予約なし")
+        }
+        ForEach(reminders, id: \.identifier) { reminder in
+          row(
+            reminder.identifier,
+            "\(reminder.fireDate.formatted(date: .abbreviated, time: .shortened)) \(reminder.body)")
+        }
+      } header: {
+        Text(verbatim: "学習のリマインダー(予約中)")
       }
     }
 
