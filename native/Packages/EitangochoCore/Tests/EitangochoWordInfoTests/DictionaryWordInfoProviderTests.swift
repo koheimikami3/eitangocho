@@ -331,6 +331,64 @@ struct DictionaryWordInfoProviderTests {
     #expect(tatoebaCalls.count == 1)
   }
 
+  private static let spellingFixture = """
+    {"version":1,"words":{"maximize":{"ipa":"/ˈmæksəˌmaɪz/","pos":["verb"],"exampleEn":"We maximize space.",\
+    "ja":{"meaning":"最大にする","exampleTranslation":"空間を最大限に使う。"},\
+    "zhHant":{"meaning":"最大化","exampleTranslation":"我們把空間最大化。"}},\
+    "Japan":{"ipa":"/dʒəˈpæn/","pos":["noun"],"exampleEn":"We visited Japan.",\
+    "ja":{"meaning":"日本","exampleTranslation":"日本を訪れた。"},"zhHant":{"meaning":"日本","exampleTranslation":"我們去了日本。"}},\
+    "Guinea":{"ipa":"/ˈɡɪni/","pos":["noun"],"exampleEn":"She lives in Guinea.",\
+    "ja":{"meaning":"ギニア","exampleTranslation":"彼女はギニアに住んでいる。"},"zhHant":{"meaning":"幾內亞","exampleTranslation":"她住在幾內亞。"}},\
+    "guinea":{"ipa":"/ˈɡɪni/","pos":["noun"],"exampleEn":"It cost a guinea.",\
+    "ja":{"meaning":"ギニー","exampleTranslation":"1 ギニーかかった。"},"zhHant":{"meaning":"基尼","exampleTranslation":"花了一基尼。"}}}}
+    """
+  private static let maximiseJsonl = #"{"word":"maximise","pos":"verb","senses":[{"glosses":["Non-Oxford British English standard spelling of maximize."],"tags":["UK","alt-of","nonstandard"],"alt_of":[{"word":"maximize"}]}]}"#
+
+  @Test("英綴り(語義がすべて綴り違い)は、米綴りの見出しの値を入力の見出しのまま返す")
+  func mapsBritishSpellingToPrebuiltEntry() async throws {
+    let provider = makeProvider(prebuilt: .init { Data(Self.spellingFixture.utf8) }, kaikki: ok(Self.maximiseJsonl))
+
+    let info = try #require(try await provider.fetch("maximise"))
+
+    #expect(info.word == "maximise")
+    #expect(info.meaning == "最大にする")
+    #expect(tatoebaCalls.count == 0)
+  }
+
+  @Test("英綴りの活用形は、英綴りの原形の綴り違いをたどって引き、見出しは英綴りの原形にする")
+  func mapsInflectedBritishSpelling() async throws {
+    let maximising = #"{"word":"maximising","pos":"verb","senses":[{"glosses":["present participle of maximise"],"tags":["form-of"],"form_of":[{"word":"maximise"}]}]}"#
+    try await database.dictionaryCacheDao.save("maximise", responseJson: "[\(Self.maximiseJsonl)]")
+    let provider = makeProvider(prebuilt: .init { Data(Self.spellingFixture.utf8) }, kaikki: ok(maximising))
+
+    let info = try #require(try await provider.fetch("maximising"))
+
+    #expect(info.word == "maximise")
+    #expect(info.meaning == "最大にする")
+  }
+
+  @Test("誤りの語義を持つ語は、綴り違いの行き先の値を返さない")
+  func keepsMisspellingOutOfSpellingVariants() {
+    let entries = KaikkiClient.parseJsonl(
+      #"{"word":"maximize","pos":"verb","senses":[{"glosses":["Misspelling of maximize."],"tags":["alt-of","misspelling"],"alt_of":[{"word":"maximize"}]}]}"#)
+    let colour = KaikkiClient.parseJsonl(
+      #"{"word":"colour","pos":"noun","senses":[{"glosses":["Commonwealth standard spelling of color."],"tags":["countable"]}]}"#)
+
+    #expect(DictionaryWordInfoProvider.spellingVariantTargets(entries, of: "maximse").isEmpty)
+    #expect(DictionaryWordInfoProvider.spellingVariantTargets(colour, of: "colour").isEmpty)
+  }
+
+  @Test("固有名詞は小文字で入力しても辞書の表記で返し、同じ綴りの小文字の見出しとは入力の表記で引き分ける")
+  func returnsCasedHeadword() async throws {
+    let provider = makeProvider(prebuilt: .init { Data(Self.spellingFixture.utf8) })
+
+    #expect(try await provider.fetch("japan")?.word == "Japan")
+    #expect(try await provider.fetch(" Japan ")?.word == "Japan")
+    #expect(try await provider.fetch("Guinea")?.meaning == "ギニア")
+    #expect(try await provider.fetch("guinea")?.word == "guinea")
+    #expect(kaikkiCalls.count == 0)
+  }
+
   @Test("辞書に無かった語に数えるのは、日本語・繁体字・韓国語で kaikki か EJDict に見出しがある語だけ")
   func prebuiltDictionaryMissFlag() async throws {
     try await seedEjdict(["milksop": "意気地なし"])

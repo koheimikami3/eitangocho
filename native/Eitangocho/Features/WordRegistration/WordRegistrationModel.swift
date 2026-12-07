@@ -157,8 +157,9 @@ final class WordRegistrationModel {
         return
       }
       // 活用形を辞書の原形に寄せたときは、原形で重複を見直す(run が登録済みなら ran で登録させない)。
-      // provider は小文字にした見出しを返すので、大文字の入力(Apple)は置き換えに数えない。
-      if info.word != headword.lowercased() {
+      // provider は小文字にした見出し(固有名詞は辞書の表記 Japan)を返すので、大文字・小文字の違い
+      // (Apple → apple、japan → Japan)は置き換えに数えない。
+      if info.word.lowercased() != headword.lowercased() {
         if await rejectIfDuplicate(info.word) {
           step = .input
           return

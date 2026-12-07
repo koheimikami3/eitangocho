@@ -60,14 +60,16 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
   ]
 
   public func fetch(_ word: String) async throws -> WordInfo? {
-    let normalized = normalizeHeadword(word).lowercased()
+    let typed = normalizeHeadword(word)
+    let normalized = typed.lowercased()
     let language = await getTranslationLanguage()
 
     // 0. 事前生成辞書に載っていれば、その値だけで返す。訳・例文・例文の訳を検査済みの値で
     //    揃えて作ってあり、取得経路で引き直すと質が下がるうえ通信が要るため。
+    //    入力の表記のまま引く(Guinea は国名、guinea は通貨で、大文字の見出しを別に持つため)。
     //    載っていなければ、書き方の違い(lookupVariants)でも引く。
-    //    見出しは入力のまま返す(書き方の違いで、原形への置き換えではないため)。
-    for spelling in [normalized] + Self.lookupVariants(of: normalized) {
+    //    見出しは入力のまま返す(書き方の違いで、原形への置き換えではないため)。固有名詞は辞書の表記にする。
+    for spelling in [typed] + Self.lookupVariants(of: normalized) {
       if let entry = await prebuiltDictionary.lookup(spelling, language: language) {
         return Self.wordInfo(normalized, entry, language: language)
       }
@@ -80,22 +82,32 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
     var entries: [KaikkiEntry]?
     var kaikkiFailure: (any Error)?
     do {
-      var entriesJson = try await cacheDao.find(normalized)
-      if entriesJson == nil {
-        entriesJson = try await kaikkiClient.fetchEntriesJson(normalized)
-        if let entriesJson { try await cacheDao.save(normalized, responseJson: entriesJson) }
-      }
-      entries = try entriesJson.map(KaikkiClient.parseEntries)
+      entries = try await kaikkiEntries(normalized)
     } catch let error as WordInfoError {
       kaikkiFailure = error
     }
 
-    // 1.5 活用形(ran・gave up)なら、その原形が事前生成辞書に載っていれば原形の値を返す。
-    //     WordInfo.word を原形にするので、登録の見出しも原形に置き換わる。
+    // 1.5 綴り違い(英綴りの maximise)なら、行き先(maximize)が事前生成辞書に載っていれば、その値を返す。
+    //     見出しは入力のまま返す(英綴りで覚えたい人の綴りを変えないため)。
+    //     活用形(ran・gave up)なら、その原形が事前生成辞書に載っていれば原形の値を返す。
+    //     WordInfo.word を原形にするので、登録の見出しも原形に置き換わる。原形が英綴り(maximising → maximise)で
+    //     辞書に無ければ、原形の綴り違いの行き先も 1 段だけ引く(見出しは英綴りの原形)。
     if let entries {
+      for target in Self.spellingVariantTargets(entries, of: normalized) {
+        if let entry = await prebuiltDictionary.lookup(target, language: language) {
+          return Self.wordInfo(normalized, entry, language: language)
+        }
+      }
       for base in Self.baseForms(entries, of: normalized) {
         if let entry = await prebuiltDictionary.lookup(base, language: language) {
           return Self.wordInfo(base, entry, language: language)
+        }
+        // 原形の kaikki が引けなくても、入力の語の自動入力は続ける
+        let baseEntries = (try? await kaikkiEntries(base)) ?? []
+        for target in Self.spellingVariantTargets(baseEntries, of: base) {
+          if let entry = await prebuiltDictionary.lookup(target, language: language) {
+            return Self.wordInfo(base, entry, language: language)
+          }
         }
       }
     }
@@ -282,6 +294,35 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
     return forms.map { head + $0 }
   }
 
+  /// kaikki の値。キャッシュ優先で、miss なら取得し成功時のみ保存する。見出しが無ければ nil。
+  private func kaikkiEntries(_ word: String) async throws -> [KaikkiEntry]? {
+    var entriesJson = try await cacheDao.find(word)
+    if entriesJson == nil {
+      entriesJson = try await kaikkiClient.fetchEntriesJson(word)
+      if let entriesJson { try await cacheDao.save(word, responseJson: entriesJson) }
+    }
+    return try entriesJson.map(KaikkiClient.parseEntries)
+  }
+
+  /// 語義がすべて綴り違い(`alt-of`)で誤り(`misspelling`)を含まないとき、その行き先を出てきた順に重複なく返す。
+  ///
+  /// 英綴り(`maximise` → `maximize`、`optimisation` → `optimization`)を米綴りの見出しに寄せるのに使う。
+  /// 誤りの語義を持つ語は綴りの候補(spellingSuggestions)に回す(誤った綴りで登録させないため)。
+  /// 自分の意味も持つ語(`colour` は語義の文が綴りの説明でも `alt-of` が付かない)は対象にしない。
+  static func spellingVariantTargets(_ entries: [KaikkiEntry], of word: String) -> [String] {
+    let senses = entries.flatMap(\.senses)
+    guard !senses.isEmpty, senses.allSatisfy({ $0.tags.contains("alt-of") }),
+      !senses.contains(where: { $0.tags.contains("misspelling") })
+    else { return [] }
+    var targets: [String] = []
+    for altOf in senses.flatMap(\.altOf) {
+      let target = normalizeHeadword(altOf.word ?? "").lowercased()
+      guard !target.isEmpty, target != word, !targets.contains(target) else { continue }
+      targets.append(target)
+    }
+    return targets
+  }
+
   /// 活用形の語義(`simple past of run`)が指す原形を、出てきた順に重複なく返す。
   ///
   /// `ran` は run と rin(古語)の両方を指すので、呼ぶ側が辞書に載る最初の語を採る。
@@ -300,9 +341,10 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
   }
 
   /// 事前生成辞書の値を WordInfo にする。
+  /// 見出しは `word`(入力か原形)だが、辞書の見出しが固有名詞(Japan)なら辞書の表記にする。
   static func wordInfo(_ word: String, _ entry: PrebuiltEntry, language: TranslationLanguage) -> WordInfo {
     WordInfo(
-      word: word,
+      word: entry.headword == entry.headword.lowercased() ? word : entry.headword,
       ipa: entry.ipa,
       partsOfSpeech: entry.partsOfSpeech,
       meaning: entry.meaning,

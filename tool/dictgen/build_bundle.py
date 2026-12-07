@@ -15,6 +15,9 @@ out/ は gitignore なので、コミットする正本は書き出した側。�
 - 英例文は言語間で共通にする決まり(fill-instructions.md)なので 1 つだけ持つ。違っていれば止まる
 - 出どころ(source)はアプリで使わないので書かない
 - 韓国語は既存の語に後から足すので、out/ko/ の出力を語の `ko` に足す(add_korean)。無ければ `ko` は書かない
+- 見出しは小文字にするが、固有名詞(大文字で始まり小文字を含む語。Japan・New York・Adam's apple)は表記のまま持つ
+  (headword_key)。同じ綴りの小文字の語(guinea)と意味が違うことがあり、アプリは入力の表記 → 小文字 →
+  大文字・小文字を区別しない、の順に引くため
 """
 
 import json
@@ -55,7 +58,7 @@ def main():
                 continue
             inputs = {row["word"]: row for row in json.loads(input_path.read_text(encoding="utf-8"))}
             for row in json.loads(output_path.read_text(encoding="utf-8")):
-                word = row["word"].strip().lower()
+                word = headword_key(row["word"])
                 if word in words:
                     problems.append(f"{word}: 2 つの出力に入っている")
                     continue
@@ -89,6 +92,12 @@ def main():
         print(f"IPA が空 {len(empty)}: {', '.join(empty)}")
     if with_korean:
         print(f"韓国語あり {with_korean} / {len(words)}")
+
+
+def headword_key(word):
+    """辞書の見出し。固有名詞(大文字で始まり小文字を含む語)は表記のまま、それ以外は小文字(I・TRUE は i・true)。"""
+    word = word.strip()
+    return word if word[:1].isupper() and word != word.upper() else word.lower()
 
 
 def add_korean(words, problems):
@@ -157,9 +166,11 @@ def fill_missing_ipa(words):
         return (ipa := derive(word, word_ipa)) and f"/{ipa}/"
 
     filled = 0
-    for word, entry in words.items():
+    for headword, entry in words.items():
         if entry["ipa"]:
             continue
+        # IPA の辞書・組み立ては小文字で引く(固有名詞の見出しも ipa-dict は小文字で持つ)
+        word = headword.lower()
         if word in WEB_IPA:
             ipa = f"/{WEB_IPA[word]}/"
         elif " " in word:

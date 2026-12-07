@@ -25,7 +25,7 @@ struct PrebuiltDictionaryTests {
   func notCovered() async {
     #expect(await PrebuiltDictionary.bundled.lookup("the", language: .es) == nil)
     #expect(await PrebuiltDictionary.bundled.lookup("the", language: .enDefinition) == nil)
-    #expect(await PrebuiltDictionary.bundled.lookup("serendipity", language: .ja) == nil)
+    #expect(await PrebuiltDictionary.bundled.lookup("floccinaucinihilipilification", language: .ja) == nil)
   }
 
   @Test("同梱の辞書から、綴りの誤りに近い見出しを近い順に返す")
@@ -70,6 +70,30 @@ struct PrebuiltDictionaryTests {
     #expect(await dictionary.lookup("a", language: .ko)?.exampleTranslation == "한예")
     #expect(await dictionary.lookup("b", language: .ko) == nil)
     #expect(await dictionary.lookup("b", language: .ja)?.meaning == "日")
+  }
+
+  @Test("大文字の見出しは入力の表記・小文字のどちらでも引け、同じ綴りの小文字の見出しとは別に引く")
+  func casedHeadwords() async {
+    let dictionary = PrebuiltDictionary {
+      Data(
+        #"""
+        {"version":1,"words":{
+        "Japan":{"ipa":"","pos":[],"exampleEn":"e","ja":{"meaning":"日本","exampleTranslation":""},
+        "zhHant":{"meaning":"日本","exampleTranslation":""}},
+        "Guinea":{"ipa":"","pos":[],"exampleEn":"e","ja":{"meaning":"ギニア","exampleTranslation":""},
+        "zhHant":{"meaning":"幾內亞","exampleTranslation":""}},
+        "guinea":{"ipa":"","pos":[],"exampleEn":"e","ja":{"meaning":"ギニー","exampleTranslation":""},
+        "zhHant":{"meaning":"基尼","exampleTranslation":""}}}}
+        """#.utf8)
+    }
+    #expect(await dictionary.lookup("Japan", language: .ja)?.headword == "Japan")
+    #expect(await dictionary.lookup("japan", language: .ja)?.headword == "Japan")
+    #expect(await dictionary.lookup("JAPAN", language: .ja)?.meaning == "日本")
+    #expect(await dictionary.lookup("Guinea", language: .ja)?.meaning == "ギニア")
+    #expect(await dictionary.lookup("guinea", language: .ja)?.meaning == "ギニー")
+    #expect(await dictionary.lookup("GUINEA", language: .ja)?.meaning == "ギニー")
+    #expect(await dictionary.contains("japan"))
+    #expect(await dictionary.nearestHeadwords(to: "japon", limit: 3) == ["Japan"])
   }
 
   @Test("版が違うファイルは空の辞書として扱う")
