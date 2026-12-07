@@ -26,6 +26,8 @@ final class SettingsStore {
     static let quizQuestionCount = "quizQuestionCount"
     /// 出題元ごとの「全部」の一巡を始めた日時(出題元の名前 → 1970 年からの秒)。
     static let quizCycleStarts = "quizCycleStarts"
+    /// 3.3.0 で足した(iOS の学習のリマインダー)。
+    static let reminderEnabled = "reminderEnabled"
   }
 
   private(set) var quizDirection: QuizDirection
@@ -60,6 +62,11 @@ final class SettingsStore {
   /// 訳の言語。未保存のときは端末の言語から決める(保存はしない)。
   private(set) var translationLanguage: TranslationLanguage
 
+  /// 学習のリマインダーをアプリの側でオンにしているか(iOS 専用)。実際に送るのは OS の通知の許可もあるときだけ
+  /// (ReminderScheduler)。既定をオンにするのは、許可を求める案内で「通知を受け取る」を選んだ人に、
+  /// 設定を触らせずに届けるため(許可が無いうちは何も送らない)。
+  private(set) var reminderEnabled: Bool
+
   @ObservationIgnored private let defaults: UserDefaults
 
   /// `preferredLanguages` は訳の言語が未保存のときの既定を決めるのに使う(テストで差し替える)。
@@ -88,6 +95,7 @@ final class SettingsStore {
     // 端末)は ja になり、OS のアプリ別の言語設定を変えたときも追従する。
     translationLanguage = value(
       Key.translationLanguage, default: AppLocale.defaultTranslationLanguage(for: preferredLanguages))
+    reminderEnabled = defaults.object(forKey: Key.reminderEnabled) as? Bool ?? true
   }
 
   func setTranslationLanguage(_ language: TranslationLanguage) {
@@ -156,6 +164,11 @@ final class SettingsStore {
   func setWordSortOrder(_ order: WordSortOrder) {
     defaults.set(order.rawValue, forKey: Key.wordSortOrder)
     wordSortOrder = order
+  }
+
+  func setReminderEnabled(_ value: Bool) {
+    defaults.set(value, forKey: Key.reminderEnabled)
+    reminderEnabled = value
   }
 
   func setUiScale(_ value: Double) {

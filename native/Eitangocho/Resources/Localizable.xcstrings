@@ -6108,6 +6108,126 @@
         }
       }
     },
+    "reminderBodyLearning" : {
+      "comment" : "学習のリマインダーの通知の本文。%lld は学習中の単語数(iOS)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have 1 word in Learning. Take a quiz to check you remember it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have %lld words in Learning. Take a quiz to check you remember them."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tienes 1 palabra en Aprendiendo. Haz un quiz para comprobar si la recuerdas."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tienes %lld palabras en Aprendiendo. Haz un quiz para comprobar si las recuerdas."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vous avez %lld mot en cours. Faites un quiz pour vérifier que vous le retenez."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vous avez %lld mots en cours. Faites un quiz pour vérifier que vous les retenez."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習中の単語が%lld語あります。クイズで覚えているか確かめましょう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "학습 중인 단어가 %lld개 있어요. 퀴즈로 기억하고 있는지 확인해 보세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "學習中的單字有 %lld 個。用測驗確認一下自己還記不記得吧"
+          }
+        }
+      }
+    },
+    "reminderBodyNoWords" : {
+      "comment" : "学習のリマインダーの通知の本文。学習中の単語が 0 語のとき(iOS)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add some new words and keep building your vocabulary."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade palabras nuevas y sigue ampliando tu vocabulario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez de nouveaux mots et continuez à enrichir votre vocabulaire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい単語を登録して、語彙を増やしましょう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 단어를 등록해서 어휘를 늘려 보세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登錄新的單字，增加你的字彙量吧"
+          }
+        }
+      }
+    },
     "removeBookmark" : {
       "comment" : "🔖 のボタンの読み上げ・macOS の右クリックのメニュー",
       "extractionState" : "manual",

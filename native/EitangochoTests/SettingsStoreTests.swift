@@ -36,6 +36,13 @@ final class SettingsStoreTests {
     // 訳の言語は端末の言語から決まる。英語の端末は日本語になる。
     #expect(settings.translationLanguage == .ja)
     #expect(settings.appearance == .light)
+    // 学習のリマインダーはアプリの側では既定でオン(送るのは OS の許可もあるときだけ)。
+    #expect(settings.reminderEnabled)
+  }
+
+  @Test func setReminderEnabledで更新され次回読み込みでも復元される() {
+    makeStore().setReminderEnabled(false)
+    #expect(!makeStore().reminderEnabled)
   }
 
   @Test func 訳の言語が未保存なら端末の言語から決めて保存しない() {
