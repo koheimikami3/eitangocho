@@ -1,0 +1,380 @@
+# 国名・地域名・都市名・言語名など、大文字で始まる固有名詞 371 語。v3.4.0 で足す。
+# 範囲(Claude が選んだ):
+#   - 国名: 国連加盟国と台湾・バチカン・パレスチナ・コソボ、イギリスの構成国、よく使う別名(Burma・Czechia・Korea)
+#   - 大陸・大洋・地域・山・川・島など、学校や旅行・ニュースで出てくる地名。日本の島・台湾の主要都市を含む
+#   - 都市: 各国の首都のうち有名なものと、世界の主要都市。日本・台湾・韓国の主要都市を含む
+#   - 言語名・国籍などの形容詞
+#   同梱辞書に小文字の見出しで同じ意味がある語(Japanese・Atlantic・Turkey)は除いた。
+#   小文字の見出しが別の意味の語(Guinea は通貨、Polish は「磨く」)は、大文字の見出しとして別に持つ。
+#   アプリは入力の大文字・小文字のまま引いてから、小文字・大文字を区別しない見出しで引く(china と入力すれば China)
+Afghanistan
+Albania
+Algeria
+Andorra
+Angola
+Antigua and Barbuda
+Argentina
+Armenia
+Australia
+Austria
+Azerbaijan
+Bahamas
+Bahrain
+Bangladesh
+Barbados
+Belarus
+Belgium
+Belize
+Benin
+Bhutan
+Bolivia
+Bosnia and Herzegovina
+Botswana
+Brazil
+Brunei
+Bulgaria
+Burkina Faso
+Burundi
+Cambodia
+Cameroon
+Canada
+Cape Verde
+Central African Republic
+Chad
+Chile
+China
+Colombia
+Comoros
+Congo
+Costa Rica
+Croatia
+Cuba
+Cyprus
+Czech Republic
+Czechia
+Democratic Republic of the Congo
+Denmark
+Djibouti
+Dominica
+Dominican Republic
+East Timor
+Ecuador
+Egypt
+El Salvador
+Equatorial Guinea
+Eritrea
+Estonia
+Eswatini
+Ethiopia
+Fiji
+Finland
+France
+Gabon
+Gambia
+Georgia
+Germany
+Ghana
+Greece
+Grenada
+Guatemala
+Guinea
+Guinea-Bissau
+Guyana
+Haiti
+Honduras
+Hungary
+Iceland
+India
+Indonesia
+Iran
+Iraq
+Ireland
+Israel
+Italy
+Ivory Coast
+Jamaica
+Japan
+Jordan
+Kazakhstan
+Kenya
+Kiribati
+Kosovo
+Kuwait
+Kyrgyzstan
+Laos
+Latvia
+Lebanon
+Lesotho
+Liberia
+Libya
+Liechtenstein
+Lithuania
+Luxembourg
+Madagascar
+Malawi
+Malaysia
+Maldives
+Mali
+Malta
+Marshall Islands
+Mauritania
+Mauritius
+Mexico
+Micronesia
+Moldova
+Monaco
+Mongolia
+Montenegro
+Morocco
+Mozambique
+Myanmar
+Burma
+Namibia
+Nauru
+Nepal
+Netherlands
+New Zealand
+Nicaragua
+Niger
+Nigeria
+North Korea
+North Macedonia
+Norway
+Oman
+Pakistan
+Palau
+Palestine
+Panama
+Papua New Guinea
+Paraguay
+Peru
+Philippines
+Poland
+Portugal
+Qatar
+Romania
+Russia
+Rwanda
+Saint Kitts and Nevis
+Saint Lucia
+Saint Vincent and the Grenadines
+Samoa
+San Marino
+Saudi Arabia
+Senegal
+Serbia
+Seychelles
+Sierra Leone
+Singapore
+Slovakia
+Slovenia
+Solomon Islands
+Somalia
+South Africa
+South Korea
+Korea
+South Sudan
+Spain
+Sri Lanka
+Sudan
+Suriname
+Sweden
+Switzerland
+Syria
+Taiwan
+Tajikistan
+Tanzania
+Thailand
+Togo
+Tonga
+Trinidad and Tobago
+Tunisia
+Turkmenistan
+Tuvalu
+Uganda
+Ukraine
+United Arab Emirates
+United Kingdom
+Britain
+Great Britain
+England
+Scotland
+Wales
+Northern Ireland
+United States
+America
+Uruguay
+Uzbekistan
+Vanuatu
+Vatican City
+Venezuela
+Vietnam
+Yemen
+Zambia
+Zimbabwe
+Greenland
+Puerto Rico
+Hong Kong
+Macau
+Tibet
+Africa
+Antarctica
+Asia
+Europe
+North America
+South America
+Latin America
+Central America
+Oceania
+Antarctic
+Atlantic Ocean
+Pacific Ocean
+Indian Ocean
+Arctic Ocean
+Southern Ocean
+Mediterranean Sea
+Caribbean
+Middle East
+Far East
+East Asia
+Southeast Asia
+South Asia
+Central Asia
+Eastern Europe
+Western Europe
+Scandinavia
+Balkans
+Siberia
+Sahara
+Himalayas
+Alps
+Andes
+Rocky Mountains
+Mount Everest
+Mount Fuji
+Amazon
+Nile
+Mississippi
+Thames
+Yangtze
+Great Barrier Reef
+Grand Canyon
+Niagara Falls
+Hawaii
+Alaska
+California
+Texas
+Florida
+New York
+Okinawa
+Hokkaido
+Kyushu
+Shikoku
+Honshu
+Crete
+Sicily
+Bali
+Tokyo
+Osaka
+Kyoto
+Yokohama
+Nagoya
+Sapporo
+Kobe
+Fukuoka
+Hiroshima
+Nagasaki
+Nara
+Taipei
+Kaohsiung
+Taichung
+Tainan
+Seoul
+Busan
+Beijing
+Shanghai
+Shenzhen
+Guangzhou
+Bangkok
+Hanoi
+Ho Chi Minh City
+Manila
+Jakarta
+Kuala Lumpur
+New Delhi
+Delhi
+Mumbai
+Dubai
+Istanbul
+Jerusalem
+Cairo
+Nairobi
+Cape Town
+Moscow
+London
+Paris
+Berlin
+Rome
+Madrid
+Barcelona
+Lisbon
+Amsterdam
+Brussels
+Vienna
+Prague
+Budapest
+Warsaw
+Athens
+Stockholm
+Oslo
+Copenhagen
+Helsinki
+Dublin
+Edinburgh
+Geneva
+Venice
+Florence
+Milan
+Munich
+Oxford
+Cambridge
+Washington
+Los Angeles
+San Francisco
+Chicago
+Boston
+Seattle
+Las Vegas
+Miami
+Toronto
+Vancouver
+Montreal
+Mexico City
+Rio de Janeiro
+Buenos Aires
+Sydney
+Melbourne
+Auckland
+Cantonese
+Taiwanese
+Bengali
+Urdu
+Malay
+Tagalog
+Polish
+Swahili
+Sanskrit
+Esperanto
+Saudi
+Kenyan
+Romanian
+Peruvian
+Chilean
+Colombian
+Singaporean
+Mongolian
+Tibetan
+Hawaiian
+Scandinavian
+Latino
+Celsius
