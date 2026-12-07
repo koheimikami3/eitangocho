@@ -22,6 +22,50 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 3.3.0 (build 37)
+
+iOS のみ(macOS は出していない。macOS は 3.1.0 のまま)。リマインド機能は、単語を登録したあとに通知の許可を聞き、
+しばらく開いていないと、最後に開いた時間帯に合わせて朝 8 時か夜 8 時に通知すること(設定でオン・オフ)。アップデート後の変更点のダイアログ、
+案内のダイアログの幅、計測の追加は掲載していない。同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+日本語:
+
+```
+リマインド機能を追加しました。しばらくアプリを開いていないときに、単語の復習を通知でお知らせします。
+```
+
+繁體中文:
+
+```
+新增提醒功能。一段時間沒打開 App 時，會以通知提醒你複習單字。
+```
+
+Español:
+
+```
+Añadimos la función de recordatorios. Si llevas un tiempo sin abrir la app, te avisaremos con una notificación para repasar tus palabras.
+```
+
+Français:
+
+```
+Ajout d'une fonction de rappel. Si vous n'avez pas ouvert l'app depuis un moment, une notification vous invite à réviser vos mots.
+```
+
+English:
+
+```
+Added reminders. If you haven't opened the app for a while, you'll get a notification to review your words.
+```
+
+한국어:
+
+```
+리마인더 기능을 추가했어요. 한동안 앱을 열지 않으면 단어를 복습하도록 알림을 보내 드려요.
+```
+
+---
+
 ## 3.2.0 (build 36)
 
 iOS のみ(macOS は出していない。macOS は 3.1.0 のまま)。「細かな不具合」は、バナーの読み込みで右下の ＋ が跳ね上がっていた件。

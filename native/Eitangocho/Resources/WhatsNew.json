@@ -1,4 +1,26 @@
 {
+  "3.3.0": {
+    "ios": {
+      "ja": [
+        "リマインド機能を追加しました。しばらくアプリを開いていないときに、単語の復習を通知でお知らせします。"
+      ],
+      "zh-Hant": [
+        "新增提醒功能。一段時間沒打開 App 時，會以通知提醒你複習單字。"
+      ],
+      "ko": [
+        "리마인더 기능을 추가했어요. 한동안 앱을 열지 않으면 단어를 복습하도록 알림을 보내 드려요."
+      ],
+      "en": [
+        "Added reminders. If you haven't opened the app for a while, you'll get a notification to review your words."
+      ],
+      "es": [
+        "Añadimos la función de recordatorios. Si llevas un tiempo sin abrir la app, te avisaremos con una notificación para repasar tus palabras."
+      ],
+      "fr": [
+        "Ajout d'une fonction de rappel. Si vous n'avez pas ouvert l'app depuis un moment, une notification vous invite à réviser vos mots."
+      ]
+    }
+  },
   "3.2.0": {
     "ios": {
       "ja": [
