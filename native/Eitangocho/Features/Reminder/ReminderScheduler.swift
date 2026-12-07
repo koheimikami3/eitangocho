@@ -57,7 +57,7 @@ final class ReminderScheduler {
     log("リマインダーを予約しました: \(dates.map(\.description).joined(separator: ", "))")
   }
 
-  /// 通知の本文。学習中の単語があればその数を入れてクイズへ誘い、無ければ登録へ誘う。
+  /// 通知の本文。学習中の単語があればその数を入れて復習へ誘い、無ければ登録へ誘う。
   static func body(learningCount: Int) -> String {
     learningCount > 0
       ? String(localized: .reminderBodyLearning(learningCount)) : String(localized: .reminderBodyNoWords)

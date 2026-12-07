@@ -6244,13 +6244,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "You have 1 word in Learning. Take a quiz to check you remember it."
+                  "value" : "You have 1 word in Learning. Review it before you forget."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "You have %lld words in Learning. Take a quiz to check you remember them."
+                  "value" : "You have %lld words in Learning. Review them before you forget."
                 }
               }
             }
@@ -6262,13 +6262,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tienes 1 palabra en Aprendiendo. Haz un quiz para comprobar si la recuerdas."
+                  "value" : "Tienes 1 palabra en Aprendiendo. Repásala antes de olvidarla."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tienes %lld palabras en Aprendiendo. Haz un quiz para comprobar si las recuerdas."
+                  "value" : "Tienes %lld palabras en Aprendiendo. Repásalas antes de olvidarlas."
                 }
               }
             }
@@ -6280,13 +6280,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vous avez %lld mot en cours. Faites un quiz pour vérifier que vous le retenez."
+                  "value" : "Vous avez %lld mot en cours. Révisez-le avant de l’oublier."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vous avez %lld mots en cours. Faites un quiz pour vérifier que vous les retenez."
+                  "value" : "Vous avez %lld mots en cours. Révisez-les avant de les oublier."
                 }
               }
             }
@@ -6295,61 +6295,61 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習中の単語が%lld語あります。クイズで覚えているか確かめましょう"
+            "value" : "学習中の単語が%lld語あります。忘れないうちに復習しましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습 중인 단어가 %lld개 있어요. 퀴즈로 기억하고 있는지 확인해 보세요"
+            "value" : "학습 중인 단어가 %lld개 있어요. 잊기 전에 복습해요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "學習中的單字有 %lld 個。用測驗確認一下自己還記不記得吧"
+            "value" : "學習中的單字有 %lld 個。趁還沒忘記，來複習吧。"
           }
         }
       }
     },
     "reminderBodyNoWords" : {
-      "comment" : "学習のリマインダーの通知の本文。学習中の単語が 0 語のとき(iOS)",
+      "comment" : "学習のリマインダーの通知の本文。学習中の単語が 0 語のとき(未登録・すべて学習済み)(iOS)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add some new words and keep building your vocabulary."
+            "value" : "No words in Learning. Add some new words."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade palabras nuevas y sigue ampliando tu vocabulario."
+            "value" : "No hay palabras en Aprendiendo. Añade palabras nuevas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez de nouveaux mots et continuez à enrichir votre vocabulaire."
+            "value" : "Aucun mot en cours. Ajoutez de nouveaux mots."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい単語を登録して、語彙を増やしましょう"
+            "value" : "学習中の単語はありません。新しい単語を登録しましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 단어를 등록해서 어휘를 늘려 보세요"
+            "value" : "학습 중인 단어가 없어요. 새 단어를 등록해요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "登錄新的單字，增加你的字彙量吧"
+            "value" : "沒有學習中的單字。來登錄新的單字吧。"
           }
         }
       }
@@ -8246,48 +8246,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "學習提醒"
-          }
-        }
-      }
-    },
-    "studyReminderCaption" : {
-      "comment" : "設定の学習のリマインダーの下の説明(iOS)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you don’t open the app, you’ll get a reminder the next day, for up to 3 days, at 8 AM or 8 PM depending on when you usually use it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si no abres la app, recibirás un recordatorio al día siguiente, durante un máximo de 3 días, a las 8:00 o a las 20:00 según cuándo sueles usarla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si vous n’ouvrez pas l’app, vous recevrez un rappel le lendemain, pendant 3 jours au plus, à 8 h ou à 20 h selon le moment où vous l’utilisez."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アプリを開かない日が続くと、次の日から最大3日、使っていた時間帯に合わせて朝8時か夜8時にお知らせします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앱을 열지 않는 날이 이어지면 다음 날부터 최대 3일 동안, 사용하던 시간대에 맞춰 오전 8시나 오후 8시에 알려 드려요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果連續幾天沒打開 App，會從隔天起最多 3 天，依你使用的時段在早上 8 點或晚上 8 點通知你。"
           }
         }
       }

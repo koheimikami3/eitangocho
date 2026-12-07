@@ -61,14 +61,11 @@ struct SystemNotificationClient: NotificationClient {
   }
 
   func add(_ request: ReminderRequest) async throws {
-    let content = UNMutableNotificationContent()
-    content.body = request.body
-    content.sound = .default
-    content.userInfo = [Self.dayKey: request.day]
     // 端末のタイムゾーンでの日時で予約する(旅行先でも「朝 8 時」に届くように)。
     let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: request.fireDate)
     let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-    try await center.add(UNNotificationRequest(identifier: request.identifier, content: content, trigger: trigger))
+    try await center.add(
+      UNNotificationRequest(identifier: request.identifier, content: Self.content(for: request), trigger: trigger))
   }
 
   func removePending(identifiers: [String]) {
@@ -87,4 +84,29 @@ struct SystemNotificationClient: NotificationClient {
     }
     .sorted { $0.fireDate < $1.fireDate }
   }
+
+  private static func content(for request: ReminderRequest) -> UNNotificationContent {
+    let content = UNMutableNotificationContent()
+    content.body = request.body
+    content.sound = .default
+    content.userInfo = [dayKey: request.day]
+    return content
+  }
 }
+
+#if DEBUG
+  extension SystemNotificationClient {
+    /// Dev ビルドの診断画面から、予約中のリマインダーと同じ中身の通知をすぐ出す(翌日まで待たずに見た目と押したときの動きを確かめるため)。
+    ///
+    /// ID は `ReminderConfig.debugIdentifierPrefix` で始め、予約し直し(ReminderScheduler)で消されず、
+    /// 前面にあっても出す(ReminderNotificationDelegate)。押したときの扱いは本物と同じになる(同じ接頭辞の下にあるため)。
+    func fireNow(_ reminder: ReminderRequest) async throws {
+      // 0 秒は OS が受け付けないので、最小に近い 1 秒後に出す。
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+      try await center.add(
+        UNNotificationRequest(
+          identifier: ReminderConfig.debugIdentifierPrefix + UUID().uuidString, content: Self.content(for: reminder),
+          trigger: trigger))
+    }
+  }
+#endif

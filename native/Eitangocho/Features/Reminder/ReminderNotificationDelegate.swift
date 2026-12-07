@@ -10,10 +10,16 @@ final class ReminderNotificationDelegate: NSObject, UNUserNotificationCenterDele
   var onOpen: ((Int) -> Void)?
 
   /// 前面にある間に届いた通知は出さない。リマインダーは開かない日のためのもので、使っている最中に出しても邪魔になるだけ。
+  /// Dev ビルドの診断画面から出した確認用の通知だけは、画面を開いたまま見られるよう出す。
   nonisolated func userNotificationCenter(
     _ center: UNUserNotificationCenter, willPresent notification: UNNotification
   ) async -> UNNotificationPresentationOptions {
-    []
+    #if DEBUG
+      if notification.request.identifier.hasPrefix(ReminderConfig.debugIdentifierPrefix) {
+        return [.banner, .list, .sound]
+      }
+    #endif
+    return []
   }
 
   nonisolated func userNotificationCenter(

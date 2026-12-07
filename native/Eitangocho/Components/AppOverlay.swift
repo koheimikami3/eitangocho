@@ -161,6 +161,14 @@ final class AppOverlay {
     dialogs.removeAll { $0.id == id }
   }
 
+  /// 重ねているものを閉じて下の画面に戻す(リマインダーの通知から開いたとき)。
+  /// 閉じられないダイアログ(ATT・通知の許可の案内など、答えを待っているもの)は残す。外すと待っている処理が止まったままになるため。
+  func dismissAll() {
+    closeMenu()
+    dialogs.removeAll { $0.dismissible }
+    dismissSheet()
+  }
+
   /// スナックバーを出す。出ている間に次を出したら入れ替える(Flutter は順番待ちにするが、
   /// このアプリで続けて出すのは書き出しを繰り返したときだけなので、新しい方だけを見せる)。
   func showSnackBar(_ message: String) {

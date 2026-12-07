@@ -163,12 +163,19 @@
           Text(verbatim: "予約なし")
         }
         ForEach(reminders, id: \.identifier) { reminder in
-          row(
-            reminder.identifier,
-            "\(reminder.fireDate.formatted(date: .abbreviated, time: .shortened)) \(reminder.body)")
+          Button {
+            Task { try? await SystemNotificationClient().fireNow(reminder) }
+          } label: {
+            row(
+              reminder.identifier,
+              "\(reminder.fireDate.formatted(date: .abbreviated, time: .shortened)) \(reminder.body)")
+          }
+          .tint(.primary)
         }
       } header: {
         Text(verbatim: "学習のリマインダー(予約中)")
+      } footer: {
+        Text(verbatim: "押すと同じ中身の通知をすぐ出します(予約はそのまま)。通知を押すと学習中のタブが開きます。")
       }
     }
 

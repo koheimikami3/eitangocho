@@ -25,6 +25,12 @@ enum ReminderConfig {
   /// 通知の delegate(主スレッドの外で呼ばれる)からも読むので nonisolated にする。
   nonisolated static let identifierPrefix = "reminder."
 
+  #if DEBUG
+    /// Dev ビルドの診断画面からすぐ出す確認用の通知の ID の接頭辞。押したときの扱いを本物とそろえるため
+    /// `identifierPrefix` の下に置く。
+    nonisolated static let debugIdentifierPrefix = identifierPrefix + "debug."
+  #endif
+
   /// 登録のシートなどが閉じてから許可の案内を出すまでの待ち時間(レビュー依頼・Pro の案内と同じ)。
   static let promptDelay: Duration = .seconds(1)
 

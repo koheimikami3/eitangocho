@@ -88,7 +88,7 @@ final class AppModel {
   @ObservationIgnored private let reminderDelegate = ReminderNotificationDelegate()
 
   /// 起動の流れが終わる前にリマインダーの通知が押されたか。終わったらクイズを開く。
-  @ObservationIgnored private var opensQuizWhenReady = false
+  @ObservationIgnored private var opensLearningWhenReady = false
 
   /// 広告を出してよいか(iOS だけ)。
   let ads: AdsController
@@ -118,7 +118,7 @@ final class AppModel {
       // 押された通知でアプリが起きたときにも受け取れるよう、起動を終える前に設定する。
       reminderDelegate.onOpen = { [weak self] day in
         self?.analytics.logReminderOpened(day: day)
-        self?.openQuizFromReminder()
+        self?.openLearningFromReminder()
       }
       UNUserNotificationCenter.current().delegate = reminderDelegate
     #endif
@@ -243,9 +243,9 @@ final class AppModel {
           reminderPrompter: reminderPrompter))
       #if os(iOS)
         // 起動の流れが終わる前のアクティブ化(appDidBecomeActive)では予約し直せないので、ここでも行う。
-        if opensQuizWhenReady {
-          opensQuizWhenReady = false
-          openQuizFromReminder()
+        if opensLearningWhenReady {
+          opensLearningWhenReady = false
+          openLearningFromReminder()
         }
         await reminderScheduler.reschedule()
       #endif
@@ -296,13 +296,16 @@ final class AppModel {
     await session.sync.appDidBecomeActive()
   }
 
-  /// リマインダーの通知が押されたとき。クイズのタブを、タブを押したときと同じ経路で開く(本文がクイズへ誘うため)。
-  private func openQuizFromReminder() {
-    guard case .ready(let session) = phase else {
-      opensQuizWhenReady = true
+  /// リマインダーの通知が押されたとき。重ねているシートなどを閉じ、学習中のタブを開く。
+  /// クイズではなく学習中にするのは、本文が学習中の単語の話で、復習のしかた(カード・クイズ)は本人が選べるため。
+  /// 学習中が 0 語の通知(登録へ誘う)でも、空の画面の登録ボタンからそのまま進める。
+  private func openLearningFromReminder() {
+    guard case .ready = phase else {
+      opensLearningWhenReady = true
       return
     }
-    session.quiz.enterFromTab()
-    shell.selectView(.quiz)
+    // 設定・登録などのシートを開いたままアプリを離れていても、学習中の画面が見えるようにする。
+    overlay.dismissAll()
+    shell.selectView(.learning)
   }
 }
