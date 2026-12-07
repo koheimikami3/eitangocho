@@ -13,7 +13,7 @@ final class ReminderPrompterTests {
   private let settings: SettingsStore
   private let client = FakeNotificationClient()
   private let analytics = FakeAnalyticsClient()
-  private var askCount = 0
+  private var showCount = 0
 
   init() throws {
     defaults = UserDefaults(suiteName: suiteName)!
@@ -40,74 +40,76 @@ final class ReminderPrompterTests {
     }
   }
 
-  /// 足した直後の呼び出し。`answer` は案内への答え(nil はほかの表示があって出せなかった)。
-  private func wordsAdded(_ prompter: ReminderPrompter, answer: Bool?) async {
+  /// 足した直後の呼び出し。`shown` は案内を出せたか(false はほかの表示があって出せなかった)。
+  private func wordsAdded(_ prompter: ReminderPrompter, shown: Bool = true) async {
     await prompter.onWordsAdded {
-      if answer != nil { askCount += 1 }
-      return answer
+      if shown { showCount += 1 }
+      return shown
     }
   }
 
-  @Test func 受け取るを選ぶとOSの許可を求めて許可されたら予約する() async throws {
+  @Test func 案内の後にOSの許可を求めて許可されたら予約する() async throws {
     try await seedWords(1)
-    await wordsAdded(makePrompter(), answer: true)
+    await wordsAdded(makePrompter())
 
-    #expect(askCount == 1)
+    #expect(showCount == 1)
     #expect(client.requestCount == 1)
     #expect(client.scheduled.count == ReminderConfig.count)
-    #expect(analytics.eventsNamed("reminder_prompt_answered") == [["choice": "accept"]])
+    #expect(analytics.eventsNamed("reminder_prompt_answered") == [["choice": "allow"]])
   }
 
   @Test func OSで拒否されたら予約しない() async throws {
     try await seedWords(1)
     client.grantsOnRequest = false
-    await wordsAdded(makePrompter(), answer: true)
+    await wordsAdded(makePrompter())
 
     #expect(client.requestCount == 1)
     #expect(client.scheduled.isEmpty)
+    #expect(analytics.eventsNamed("reminder_prompt_answered") == [["choice": "deny"]])
   }
 
-  @Test func 今はしないを選ぶとOSの許可は求めず二度と出さない() async throws {
+  @Test func 一度出したら二度と出さない() async throws {
     try await seedWords(1)
     let prompter = makePrompter()
 
-    await wordsAdded(prompter, answer: false)
-    #expect(client.requestCount == 0, "OS の 1 回きりの機会を残す")
-
-    await wordsAdded(prompter, answer: true)
-    #expect(askCount == 1)
+    await wordsAdded(prompter)
+    // OS の答えが未回答のまま残った場合(ダイアログの途中でアプリを閉じたなど)でも、案内はもう出さない。
+    client.status = .notDetermined
+    await wordsAdded(prompter)
+    #expect(showCount == 1)
   }
 
   @Test func ほかの表示で出せなかったときは記録せず次に足したときに出す() async throws {
     try await seedWords(1)
     let prompter = makePrompter()
 
-    await wordsAdded(prompter, answer: nil)
+    await wordsAdded(prompter, shown: false)
     #expect(defaults.bool(forKey: ReminderPrompter.shownKey) == false)
+    #expect(client.requestCount == 0)
     #expect(analytics.eventsNamed("reminder_prompt_answered").isEmpty)
 
-    await wordsAdded(prompter, answer: true)
-    #expect(askCount == 1)
+    await wordsAdded(prompter)
+    #expect(showCount == 1)
   }
 
   @Test func OSの許可にもう答えていれば出さない() async throws {
     try await seedWords(1)
     for status in [NotificationAuthorization.authorized, .denied] {
       client.status = status
-      await wordsAdded(makePrompter(), answer: true)
+      await wordsAdded(makePrompter())
     }
-    #expect(askCount == 0)
+    #expect(showCount == 0)
   }
 
   @Test func レビュー依頼の節目の回は譲って次に回す() async throws {
     try await seedWords(50)
     let prompter = makePrompter()
 
-    await wordsAdded(prompter, answer: true)
-    #expect(askCount == 0)
+    await wordsAdded(prompter)
+    #expect(showCount == 0)
 
     try await database.wordDao.insertWord(NewWord(word: "extra", meaning: "追加"))
-    await wordsAdded(prompter, answer: true)
-    #expect(askCount == 1)
+    await wordsAdded(prompter)
+    #expect(showCount == 1)
   }
 }

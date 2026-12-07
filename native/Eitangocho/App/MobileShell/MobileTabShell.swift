@@ -228,8 +228,8 @@
     /// 単語を足した直後に、条件を満たせばリマインダーの許可の案内を 1 回だけ出す(条件は ReminderPrompter)。
     private func promptReminderIfNeeded(session: AppModel.Session) async {
       await session.reminderPrompter.onWordsAdded {
-        guard !overlayCovers else { return nil }
-        return await MobileReminderPromptDialog.ask()
+        guard !overlayCovers else { return false }
+        return await MobileReminderPromptDialog.show(overlay: model.overlay)
       }
     }
 

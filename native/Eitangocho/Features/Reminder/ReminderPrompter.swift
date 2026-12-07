@@ -6,13 +6,13 @@ import OSLog
 ///
 /// 起動直後に OS のダイアログを出さないのは、何のアプリか分からないうちに聞くと拒否されやすく、
 /// 拒否されると OS の設定アプリでしか戻せないため。単語を足した直後なら「この単語を忘れないように」と
-/// 目的が伝わる。先にアプリの案内で「通知を受け取る」「今はしない」を選ばせ、受け取る人にだけ OS のダイアログを出す
-/// (「今はしない」の人には OS の 1 回きりの機会を残し、設定からオンにできるようにする)。
+/// 目的が伝わる。OS のダイアログの前に、何のための通知かを伝えるアプリの案内(「次へ」だけ)を挟む
+/// (ATT の案内と同じ作り)。
 ///
 /// 参照モデルは `ProPrompter`(保存直後に呼ぶ・待ってから出す・ほかの表示があれば次に回す)。
 /// **案内の失敗でアプリを止めない**。判定の失敗は握ってログだけ出す。
 final class ReminderPrompter {
-  /// UserDefaults のキー。案内に答えたら true(どちらを選んでも二度と出さない)。
+  /// UserDefaults のキー。案内を出したら true(OS のダイアログでどちらを選んでも二度と出さない)。
   static let shownKey = "reminderPromptShown"
 
   private let client: any NotificationClient
@@ -39,25 +39,21 @@ final class ReminderPrompter {
 
   /// 単語登録の保存直後・単語セットを足してシートを閉じた直後に呼ぶ。条件を満たせば待ってから `ask` を呼ぶ。
   ///
-  /// `ask` は案内を出して答えを待ち、「通知を受け取る」なら true、「今はしない」なら false を返す。
-  /// ほかのシート・ダイアログが出ていて出せなかったときは nil を返す。そのときは記録せず、次に足したときにまた試す。
-  func onWordsAdded(ask: () async -> Bool?) async {
+  /// `show` は案内を出して「次へ」が押されるまで待ち、出せたら true を返す。
+  /// ほかのシート・ダイアログが出ていて出せなかったときは false を返す。そのときは記録せず、次に足したときにまた試す。
+  func onWordsAdded(show: () async -> Bool) async {
     guard await shouldPrompt() else { return }
     // シートが閉じる動きが落ち着いてから重ねる。
     try? await Task.sleep(for: promptDelay)
     // 待っている間に設定から許可された場合に備えて、出す直前にもう一度見る。
     guard await client.authorization() == .notDetermined else { return }
-    guard let accepted = await ask() else {
+    guard await show() else {
       log("ほかの表示が出ているため見送ります")
       return
     }
     defaults.set(true, forKey: Self.shownKey)
-    analytics.logReminderPromptAnswered(accepted: accepted)
-    guard accepted else {
-      log("「今はしない」が選ばれました")
-      return
-    }
     let granted = await client.requestAuthorization()
+    analytics.logReminderPromptAnswered(granted: granted)
     log(granted ? "通知が許可されました" : "通知が許可されませんでした")
     if granted { await scheduler.reschedule() }
   }

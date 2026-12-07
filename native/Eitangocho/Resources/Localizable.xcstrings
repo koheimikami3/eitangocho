@@ -6354,170 +6354,128 @@
         }
       }
     },
-    "reminderPromptAccept" : {
-      "comment" : "通知の許可を求める前の案内のボタン。押すと OS の通知の許可のダイアログが出る(iOS)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn On"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activer"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知を受け取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "알림 받기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收通知"
-          }
-        }
-      }
-    },
     "reminderPromptBody" : {
-      "comment" : "通知の許可を求める前に出す案内の本文(iOS)",
+      "comment" : "通知の許可を求める前に出す案内の本文(iOS)。ATT の案内の本文と同じ型。［］内はシステムのダイアログの許可ボタンの文言に合わせる",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll only remind you on days you don’t open the app. If you open it every day, you won’t get any."
+            "value" : "So you don’t forget your words, we’ll remind you to review when you haven’t opened the app for a while.\n\nIf you choose [Allow] on the next screen, you’ll receive notifications."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo te avisaremos los días que no abras la app. Si la abres todos los días, no recibirás ninguno."
+            "value" : "Para que no olvides tus palabras, te recordaremos repasar cuando lleves un tiempo sin abrir la app.\n\nSi eliges [Permitir] en la siguiente pantalla, recibirás notificaciones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous vous préviendrons seulement les jours où vous n’ouvrez pas l’app. Si vous l’ouvrez chaque jour, vous n’en recevrez aucun."
+            "value" : "Pour ne pas oublier vos mots, nous vous rappellerons de réviser si vous n’avez pas ouvert l’app depuis un moment.\n\nSi vous choisissez [Autoriser] sur l’écran suivant, vous recevrez des notifications."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリを開かない日が続いたときだけ、通知でお知らせします。毎日開いていれば届きません。"
+            "value" : "単語を忘れないよう、しばらくアプリを開いていないときに復習をお知らせします。\n\n次の画面で［許可］を選ぶと、通知が届くようになります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앱을 열지 않는 날이 이어질 때만 알림을 보내요. 매일 열면 알림이 오지 않아요."
+            "value" : "단어를 잊지 않도록, 한동안 앱을 열지 않으면 복습 알림을 보내 드려요.\n\n다음 화면에서 [허용]을 선택하면 알림을 받을 수 있어요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有在連續幾天沒打開 App 時才會通知你。每天都打開的話就不會收到。"
+            "value" : "為了不讓你忘記單字，一段時間沒打開 App 時，我們會提醒你複習。\n\n在下一個畫面選擇［允許］後，就會收到通知。"
           }
         }
       }
     },
-    "reminderPromptLater" : {
-      "comment" : "通知の許可を求める前の案内のボタン。閉じるだけ(後で設定からオンにできる)(iOS)",
+    "reminderPromptNext" : {
+      "comment" : "通知の許可を求める前の案内のボタン(押すと OS の通知の許可のダイアログが出る)(iOS)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not Now"
+            "value" : "Next"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora no"
+            "value" : "Siguiente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas maintenant"
+            "value" : "Suivant"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今はしない"
+            "value" : "次へ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나중에"
+            "value" : "다음"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暫時不要"
+            "value" : "下一步"
           }
         }
       }
     },
     "reminderPromptTitle" : {
-      "comment" : "単語を足した直後に、通知の許可を求める前に出す案内の見出し(iOS)",
+      "comment" : "単語を足した直後に、通知の許可を求める前に出す案内の見出し(iOS)。ATT の案内の見出し(trackingPromptTitle)と同じ型",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get study reminders?"
+            "value" : "About notifications"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Quieres recordatorios de estudio?"
+            "value" : "Sobre las notificaciones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recevoir des rappels d’étude ?"
+            "value" : "À propos des notifications"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習をお知らせしましょうか?"
+            "value" : "通知について"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습 알림을 받을까요?"
+            "value" : "알림 안내"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要接收學習提醒嗎？"
+            "value" : "關於通知"
           }
         }
       }
