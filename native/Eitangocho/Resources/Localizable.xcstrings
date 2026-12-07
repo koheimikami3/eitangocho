@@ -9989,6 +9989,48 @@
         }
       }
     },
+    "whatsNewClosing" : {
+      "comment" : "変更点のダイアログで、箇条書きのあとに置く結びの一文。アプリ名はホーム画面の名前にそろえる",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you for using English Vocab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por usar Vocab Inglés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merci d'utiliser Vocab Anglais."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これからもシンプル英単語帳をよろしくお願いします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로도 영어 단어장을 잘 부탁드려요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後也請多多支持英文單字本。"
+          }
+        }
+      }
+    },
     "whatsNewTitle" : {
       "comment" : "アップデート後の最初の起動で出す変更点のダイアログの見出し。%@ は版(3.3.0 の形)",
       "extractionState" : "manual",

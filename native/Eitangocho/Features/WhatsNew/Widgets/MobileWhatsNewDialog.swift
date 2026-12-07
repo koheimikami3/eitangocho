@@ -26,6 +26,10 @@
                   .fixedSize(horizontal: false, vertical: true)
               }
             }
+            // 機能を並べただけで終わらないよう、どの版でも同じ結びの一文を置く(箇条の点は付けない)。
+            AppText(.whatsNewClosing, style: AppTextStyle(size: 14))
+              .fixedSize(horizontal: false, vertical: true)
+              .padding(.top, 8)
           }
           .foregroundStyle(palette.textAlpha(70))
           .frame(maxWidth: .infinity, alignment: .leading)
