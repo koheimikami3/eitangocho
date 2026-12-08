@@ -31,7 +31,8 @@ from validate import check_ko_pair, check_pair
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ["ngsl", "tsl-bsl-nawl", "phrasal-verbs", "cefrj", "phrasal-verbs-2", "idioms", "wordfreq",
-           "wordfreq-2", "claude-words", "claude-compounds", "claude-phrases", "phrases"]
+           "wordfreq-2", "claude-words", "claude-compounds", "claude-phrases", "phrases", "ga-misses", "proper-nouns",
+           "collocations", "wordfreq-3"]
 LANGS = ("ja", "zhHant")
 # 韓国語の出力の置き場(collect_ko.py)。単語リストごとに分けず 1 か所に足していく
 KOREAN_SOURCE = "ko"
@@ -42,6 +43,8 @@ ALT_OF_MIN_SIMILARITY = 0.7
 # kaikki の IPA のうち使わず、kaikki に無い語と同じ順で埋め直すもの。英音(ɒ・əʊ・r の無い ɑː)、
 # 途中で切れた値(/ə-/)、IPA でない表記(/ˈdôr-ˌkē-pər/)、細かすぎる補助記号(/t̪oː/)、閉じの前の空白
 UNUSABLE_IPA = re.compile(r"ɒ|əʊ|ɑː(?!ɹ)|[-ôēīä̝̞̟̪ʰᵻᵿɣ]| /$")
+# 収集で同じ綴りの小文字の語の IPA が入った固有名詞(Polish に polish /ˈpɑlɪʃ/)。空にして WEB_IPA で埋め直す
+WRONG_KAIKKI_IPA = {"Polish"}
 DEST = ROOT.parent.parent / "native/Packages/EitangochoCore/Sources/EitangochoWordInfo/Resources/prebuilt-dictionary.json"
 # アプリの PrebuiltDictionary が読める形の版。形を変えたら上げ、アプリ側も合わせる
 VERSION = 1
@@ -78,8 +81,8 @@ def main():
     if problems:
         print("\n".join(problems), file=sys.stderr)
         sys.exit("問題があるので書かなかった")
-    for entry in words.values():
-        if UNUSABLE_IPA.search(entry["ipa"]):
+    for word, entry in words.items():
+        if UNUSABLE_IPA.search(entry["ipa"]) or word in WRONG_KAIKKI_IPA:
             entry["ipa"] = ""
     filled = fill_missing_ipa(words)
     DEST.parent.mkdir(parents=True, exist_ok=True)

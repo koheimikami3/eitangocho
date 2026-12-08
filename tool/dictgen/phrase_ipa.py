@@ -353,6 +353,32 @@ WEB_IPA = {
     # 強勢の位置が決まった語尾(-ation・-ical・-istic)を足した
     "demystification": "diˌmɪstəfəˈkeɪʃən", "choreographical": "ˌkɔɹiəˈɡɹæfɪkəl",
     "maternalistic": "məˌtɝnəˈlɪstɪk", "wordage": "ˈwɝdɪd͡ʒ", "unenviably": "ʌnˈɛnviəbli", "uptime": "ˈʌpˌtaɪm",
+    # v3.4.0 で足した語(2026-12-09)。kaikki が英音だけ・ipa-dict に無い語と、組み立てを誤った句
+    # (Sri の綴りを略語として読んだ・Southeast を崩した)。Claude が米音を書いた(Web では確かめていない)
+    "snuggly": "ˈsnʌɡli", "vocab": "ˈvoʊkæb", "scepter": "ˈsɛptɚ", "faerie": "ˈfɛɹi", "artefact": "ˈɑɹtəˌfækt",
+    "crosshairs": "ˈkɹɔsˌhɛɹz", "gramophone": "ˈɡɹæməˌfoʊn", "marquise": "mɑɹˈkiz",
+    "reproducible": "ˌɹipɹəˈdusəbəl", "chalky": "ˈt͡ʃɔki", "colic": "ˈkɑlɪk", "rajah": "ˈɹɑd͡ʒə",
+    "discontinuous": "ˌdɪskənˈtɪnjuəs", "chamomile": "ˈkæməˌmaɪl", "tradesman": "ˈtɹeɪdzmən",
+    "misdirection": "ˌmɪsdəˈɹɛkʃən", "woodbine": "ˈwʊdˌbaɪn", "legation": "lɪˈɡeɪʃən", "linesman": "ˈlaɪnzmən",
+    "locum": "ˈloʊkəm", "transfiguration": "ˌtɹænsfɪɡjəˈɹeɪʃən", "globalism": "ˈɡloʊbəˌlɪzəm",
+    "fondant": "ˈfɑndənt", "mockup": "ˈmɑkˌʌp", "toddy": "ˈtɑdi", "copulation": "ˌkɑpjəˈleɪʃən",
+    "escapist": "ɪˈskeɪpɪst", "kola": "ˈkoʊlə", "raga": "ˈɹɑɡə", "transposition": "ˌtɹænspəˈzɪʃən",
+    "newsfeed": "ˈnuzˌfid", "enduro": "ɪnˈdʊɹoʊ", "sublimation": "ˌsʌbləˈmeɪʃən", "annunciation": "əˌnʌnsiˈeɪʃən",
+    "enthroned": "ɪnˈθɹoʊnd", "getup": "ˈɡɛtˌʌp", "jacquard": "d͡ʒəˈkɑɹd", "subjection": "səbˈd͡ʒɛkʃən",
+    "oxygenation": "ˌɑksɪd͡ʒəˈneɪʃən", "illiberal": "ɪˈlɪbɚəl", "decolonization": "diˌkɑlənəˈzeɪʃən",
+    "anticoagulant": "ˌæntikoʊˈæɡjələnt", "draughtsman": "ˈdɹæftsmən", "frictional": "ˈfɹɪkʃənəl",
+    "propulsive": "pɹəˈpʌlsɪv", "serialization": "ˌsɪɹiələˈzeɪʃən", "sinusitis": "ˌsaɪnəˈsaɪtɪs",
+    "effusion": "ɪˈfjuʒən", "misaligned": "ˌmɪsəˈlaɪnd", "promulgation": "ˌpɹɑməlˈɡeɪʃən",
+    "exportation": "ˌɛkspɔɹˈteɪʃən", "perfecto": "pɚˈfɛktoʊ", "carbonaceous": "ˌkɑɹbəˈneɪʃəs",
+    "convenor": "kənˈvinɚ", "anterior cruciate ligament": "ænˈtɪɹiɚ ˈkɹuʃiət ˈlɪɡəmənt",
+    "shiitake mushroom": "ʃɪˈtɑki ˈmʌʃɹum", "coworking space": "ˈkoʊˌwɝkɪŋ ˈspeɪs", "sd card": "ˌɛsˈdi ˈkɑɹd",
+    "wi-fi password": "ˈwaɪˌfaɪ ˈpæsˌwɝd",
+    # 固有名詞(見出しは大文字だが、ここは小文字で引く)。polish は大文字の Polish(ポーランドの)の値で、
+    # 小文字の polish(磨く)は kaikki の値があるので使わない(build_bundle.py の WRONG_KAIKKI_IPA)
+    "eswatini": "ˌɛswɑˈtini", "guinea-bissau": "ˈɡɪni bɪˈsaʊ",
+    "saint vincent and the grenadines": "seɪnt ˈvɪnsənt ænd ðə ˈɡɹɛnədinz", "shikoku": "ʃɪˈkoʊku",
+    "busan": "buˈsɑn", "sri lanka": "ˌsɹiˈlɑŋkə", "las vegas": "lɑs ˈveɪɡəs", "southeast asia": "ˌsaʊθˈist ˈeɪʒə",
+    "polish": "ˈpoʊlɪʃ",
 }
 
 # 句を組み立てるときだけ使う語の IPA。kaikki の先頭の値が句の意味と合わないもの(bow to の bow は「弓」の発音ではない)、
