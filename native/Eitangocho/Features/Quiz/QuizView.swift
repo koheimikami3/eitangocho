@@ -9,6 +9,8 @@
     let settings: SettingsStore
     /// 登録が 0 語のときの入口の「単語を登録」。
     let onRegister: () -> Void
+    /// 登録が 0 語のときの入口の「単語セットから」。nil なら出さない。
+    var onAddWordSet: (() -> Void)?
 
     @Environment(\.uiScale) private var px
 
@@ -32,7 +34,7 @@
     private var content: some View {
       switch quiz.phase {
       case .entrance:
-        QuizEntrance(quiz: quiz, settings: settings, onRegister: onRegister)
+        QuizEntrance(quiz: quiz, settings: settings, onRegister: onRegister, onAddWordSet: onAddWordSet)
       case .done:
         QuizResultView(
           okCount: quiz.okCount, forgotWords: quiz.forgotWords, cycleNote: quiz.cycleNote,

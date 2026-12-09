@@ -6,6 +6,8 @@ struct LearningWordsView: View {
   let store: WordStore
   let shell: MainShellModel
   let settings: SettingsStore
+  /// 0 語の画面の「単語セットから」。nil なら出さない(辞書が訳を持たない言語)。
+  var onAddWordSet: (() -> Void)?
 
   @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
@@ -17,7 +19,10 @@ struct LearningWordsView: View {
       CircularProgress(color: colors.accent)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     } else if words.isEmpty {
-      LearningEmptyState { shell.selectView(.registration) }
+      // 検索で見つからないだけのときは単語セットの 2 択を出さない(探しに来た人には目的がずれるため。iOS と同じ)。
+      let searching = !shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      LearningEmptyState(
+        onRegister: { shell.selectView(.registration) }, onAddWordSet: searching ? nil : onAddWordSet)
     } else {
       ScrollView {
         CardGrid(minWidth: px(AppDimensions.cardMinWidth), gap: px(AppDimensions.gridGap)) {

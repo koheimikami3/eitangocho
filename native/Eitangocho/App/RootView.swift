@@ -118,7 +118,9 @@ struct RootView: View {
     fileprivate func mainContent(_ view: MainView, session: AppModel.Session) -> some View {
       switch view {
       case .learning:
-        LearningWordsView(store: session.words, shell: model.shell, settings: model.settings)
+        LearningWordsView(
+          store: session.words, shell: model.shell, settings: model.settings,
+          onAddWordSet: wordSetAction(session: session))
       case .allWords:
         AllWordsView(store: session.words, shell: model.shell, settings: model.settings)
       case .registration:
@@ -126,11 +128,29 @@ struct RootView: View {
           shell: model.shell, settings: model.settings, dao: session.database.wordDao, wordInfo: session.wordInfo,
           analytics: model.analytics, review: session.review)
       case .quiz:
-        QuizView(quiz: session.quiz, settings: model.settings) { model.shell.selectView(.registration) }
+        QuizView(
+          quiz: session.quiz, settings: model.settings, onRegister: { model.shell.selectView(.registration) },
+          onAddWordSet: wordSetAction(session: session))
       case .settings:
         SettingsView(
           settings: model.settings, sync: session.sync, exportService: WordExportService(database: session.database))
       }
+    }
+
+    /// 0 語の画面の「単語セットから」。訳の言語を辞書が持たないときは nil にして出さない(iOS の MobileTabShell と同じ)。
+    fileprivate func wordSetAction(session: AppModel.Session) -> (() -> Void)? {
+      guard WordSetModel.isAvailable(for: model.settings.translationLanguage) else { return nil }
+      return { openWordSets(session: session) }
+    }
+
+    /// 単語セットのダイアログを開く(主画面の切り替えに現れないので、開いたことをここで送る。iOS と同じ)。
+    fileprivate func openWordSets(session: AppModel.Session) {
+      model.analytics.logScreenView("word_sets")
+      let settings = model.settings
+      let wordSets = WordSetModel(
+        dao: session.database.wordDao, analytics: model.analytics,
+        currentLanguage: { settings.translationLanguage })
+      WordSetDialog.present(model: wordSets, overlay: model.overlay) {}
     }
   }
 #endif
