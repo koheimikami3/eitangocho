@@ -6,6 +6,8 @@ import SwiftUI
 struct WordRegistrationView: View {
   let shell: MainShellModel
   let settings: SettingsStore
+  /// 保存できた直後に呼ぶ(リマインダーの許可の案内を出すため)。
+  let onRegistered: () -> Void
 
   @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
@@ -14,10 +16,11 @@ struct WordRegistrationView: View {
 
   init(
     shell: MainShellModel, settings: SettingsStore, dao: WordDao, wordInfo: any WordInfoProvider,
-    analytics: AnalyticsLogger, review: ReviewPrompter
+    analytics: AnalyticsLogger, review: ReviewPrompter, onRegistered: @escaping () -> Void = {}
   ) {
     self.shell = shell
     self.settings = settings
+    self.onRegistered = onRegistered
     _model = State(
       initialValue: WordRegistrationModel(dao: dao, wordInfo: wordInfo, analytics: analytics, review: review) {
         settings.translationLanguage
@@ -120,7 +123,9 @@ struct WordRegistrationView: View {
       }
       Spacer().frame(height: px(16))
       HStack(spacing: 0) {
-        AppFilledButton(label: String(localized: .registerButton)) { Task { await model.save() } }
+        AppFilledButton(label: String(localized: .registerButton)) {
+          Task { if await model.save() { onRegistered() } }
+        }
         Spacer().frame(width: px(10))
         AppOutlinedButton(label: String(localized: .back)) { model.backToInput() }
         Spacer().frame(width: px(12))

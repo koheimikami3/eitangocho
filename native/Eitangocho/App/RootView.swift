@@ -126,14 +126,18 @@ struct RootView: View {
       case .registration:
         WordRegistrationView(
           shell: model.shell, settings: model.settings, dao: session.database.wordDao, wordInfo: session.wordInfo,
-          analytics: model.analytics, review: session.review)
+          analytics: model.analytics, review: session.review
+        ) {
+          Task { await promptReminderIfNeeded(session: session) }
+        }
       case .quiz:
         QuizView(
           quiz: session.quiz, settings: model.settings, onRegister: { model.shell.selectView(.registration) },
           onAddWordSet: wordSetAction(session: session))
       case .settings:
         SettingsView(
-          settings: model.settings, sync: session.sync, exportService: WordExportService(database: session.database))
+          settings: model.settings, sync: session.sync, exportService: WordExportService(database: session.database),
+          notificationClient: session.notificationClient, reminderScheduler: session.reminderScheduler)
       }
     }
 
@@ -150,7 +154,21 @@ struct RootView: View {
       let wordSets = WordSetModel(
         dao: session.database.wordDao, analytics: model.analytics,
         currentLanguage: { settings.translationLanguage })
-      WordSetDialog.present(model: wordSets, overlay: model.overlay) {}
+      WordSetDialog.present(model: wordSets, overlay: model.overlay) {
+        // 足せたらダイアログは閉じる。閉じてから案内を重ねる。
+        Task { await promptReminderIfNeeded(session: session) }
+      }
+    }
+
+    /// 単語を足した直後に、条件を満たせばリマインダーの許可の案内を 1 回だけ出す(条件は ReminderPrompter。iOS と同じ)。
+    /// ほかのダイアログが出ていれば出さず、次に足したときに回す。
+    fileprivate func promptReminderIfNeeded(session: AppModel.Session) async {
+      await session.reminderPrompter.onWordsAdded { [model] in
+        let overlay = model.overlay
+        guard overlay.sheet == nil, overlay.pages.isEmpty, overlay.dialogs.isEmpty else { return false }
+        await ReminderPromptDialog.show(overlay: overlay)
+        return true
+      }
     }
   }
 #endif

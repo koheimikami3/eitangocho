@@ -2,13 +2,16 @@
   import EitangochoSync
   import SwiftUI
 
-  /// macOS 版の設定画面(Pro・表示・外観・テーマカラー・訳の言語・データ・サポート・情報)。変更は即保存。
+  /// macOS 版の設定画面(Pro・表示・外観・テーマカラー・訳の言語・通知・データ・サポート・情報)。変更は即保存。
   /// クイズの出題の向きは 2.18.0 でクイズの入口へ移した(iOS と同じ)。
   /// Flutter 版の SettingsView。
   struct SettingsView: View {
     let settings: SettingsStore
     let sync: SyncController
     let exportService: WordExportService
+    /// 通知の許可の状態と、学習のリマインダーの予約(「通知」の欄)。
+    let notificationClient: any NotificationClient
+    let reminderScheduler: ReminderScheduler
 
     @Environment(\.colors) private var colors
     @Environment(\.uiScale) private var px
@@ -54,6 +57,8 @@
           SettingsSection(title: String(localized: .sectionTranslation)) {
             translationLanguages
           }
+          // iOS と同じく、学習の設定の後・データの前に置く。
+          ReminderRows(client: notificationClient, scheduler: reminderScheduler, settings: settings)
           // iCloud 同期と書き出し / 読み込みは、どちらも単語帳そのものの持ち出しを扱うため 1 枚のカードにまとめる。
           SettingsSection(title: String(localized: .sectionData)) {
             SettingsCard {
