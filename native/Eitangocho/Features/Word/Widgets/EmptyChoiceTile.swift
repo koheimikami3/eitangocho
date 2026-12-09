@@ -33,7 +33,9 @@ struct EmptyChoiceTile: View {
     .overlay(shape.strokeBorder(isHovered ? colors.borderStrong : .clear, lineWidth: px(1)))
     .appShadows(colors.elevation, in: shape, scale: px.factor)
     .hoverTap($isHovered, in: shape, action: action)
-    .pointerStyle(.link)
+    #if os(macOS)
+      .pointerStyle(.link)
+    #endif
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
   }
