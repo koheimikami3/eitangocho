@@ -22,6 +22,100 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 3.4.0 (build 38)
+
+iOS・macOS 共通(両方 build 38)。入った内容が違うので文面を分ける。「自動入力」は同梱の辞書を 29,993 語に増やしたこと
+(熟語・コロケーション・国名や都市名を含む。足した語に韓国語の訳は無い)。英綴り(活用形も)・大文字の見出しの引き方の修正、発音記号の修正は掲載していない。
+macOS は 3.1.0 以来の版で、iOS の 3.2.0・3.3.0 の単語セット・リマインド機能・変更点のダイアログを入れた。
+単語セットの行は 3.2.0 と同じく日本語・繁体字・韓国語だけ。同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+### iOS
+
+日本語:
+
+```
+自動入力できる英単語と熟語を増やしました。
+```
+
+繁體中文:
+
+```
+增加了可自動填入的英文單字與慣用語。
+```
+
+Español:
+
+```
+Aumentamos las palabras y expresiones que se completan automáticamente.
+```
+
+Français:
+
+```
+Plus de mots et d'expressions remplis automatiquement.
+```
+
+English:
+
+```
+Autofill now covers more words and idioms.
+```
+
+한국어:
+
+```
+자동 입력되는 영어 단어와 숙어를 늘렸어요.
+```
+
+### macOS
+
+日本語:
+
+```
+レベル別の単語セットから、単語をまとめて追加できるようにしました。
+リマインド機能を追加しました。しばらくアプリを開いていないときに、単語の復習を通知でお知らせします。
+自動入力できる英単語と熟語を増やしました。
+```
+
+繁體中文:
+
+```
+新增依程度分類的單字集，可一次加入多個單字。
+新增提醒功能。一段時間沒打開 App 時，會以通知提醒你複習單字。
+增加了可自動填入的英文單字與慣用語。
+```
+
+Español:
+
+```
+Añadimos la función de recordatorios. Si llevas un tiempo sin abrir la app, te avisaremos con una notificación para repasar tus palabras.
+Aumentamos las palabras y expresiones que se completan automáticamente.
+```
+
+Français:
+
+```
+Ajout d'une fonction de rappel. Si vous n'avez pas ouvert l'app depuis un moment, une notification vous invite à réviser vos mots.
+Plus de mots et d'expressions remplis automatiquement.
+```
+
+English:
+
+```
+Added reminders. If you haven't opened the app for a while, you'll get a notification to review your words.
+Autofill now covers more words and idioms.
+```
+
+한국어:
+
+```
+수준별 단어 세트에서 단어를 한꺼번에 추가할 수 있게 했어요.
+리마인더 기능을 추가했어요. 한동안 앱을 열지 않으면 단어를 복습하도록 알림을 보내 드려요.
+자동 입력되는 영어 단어와 숙어를 늘렸어요.
+```
+
+---
+
 ## 3.3.0 (build 37)
 
 iOS のみ(macOS は出していない。macOS は 3.1.0 のまま)。リマインド機能は、単語を登録したあとに通知の許可を聞き、

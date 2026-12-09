@@ -1,4 +1,55 @@
 {
+  "3.4.0": {
+    "ios": {
+      "ja": [
+        "自動入力できる英単語と熟語を増やしました。"
+      ],
+      "zh-Hant": [
+        "增加了可自動填入的英文單字與慣用語。"
+      ],
+      "ko": [
+        "자동 입력되는 영어 단어와 숙어를 늘렸어요."
+      ],
+      "en": [
+        "Autofill now covers more words and idioms."
+      ],
+      "es": [
+        "Aumentamos las palabras y expresiones que se completan automáticamente."
+      ],
+      "fr": [
+        "Plus de mots et d'expressions remplis automatiquement."
+      ]
+    },
+    "macos": {
+      "ja": [
+        "レベル別の単語セットから、単語をまとめて追加できるようにしました。",
+        "リマインド機能を追加しました。しばらくアプリを開いていないときに、単語の復習を通知でお知らせします。",
+        "自動入力できる英単語と熟語を増やしました。"
+      ],
+      "zh-Hant": [
+        "新增依程度分類的單字集，可一次加入多個單字。",
+        "新增提醒功能。一段時間沒打開 App 時，會以通知提醒你複習單字。",
+        "增加了可自動填入的英文單字與慣用語。"
+      ],
+      "ko": [
+        "수준별 단어 세트에서 단어를 한꺼번에 추가할 수 있게 했어요.",
+        "리마인더 기능을 추가했어요. 한동안 앱을 열지 않으면 단어를 복습하도록 알림을 보내 드려요.",
+        "자동 입력되는 영어 단어와 숙어를 늘렸어요."
+      ],
+      "en": [
+        "Added reminders. If you haven't opened the app for a while, you'll get a notification to review your words.",
+        "Autofill now covers more words and idioms."
+      ],
+      "es": [
+        "Añadimos la función de recordatorios. Si llevas un tiempo sin abrir la app, te avisaremos con una notificación para repasar tus palabras.",
+        "Aumentamos las palabras y expresiones que se completan automáticamente."
+      ],
+      "fr": [
+        "Ajout d'une fonction de rappel. Si vous n'avez pas ouvert l'app depuis un moment, une notification vous invite à réviser vos mots.",
+        "Plus de mots et d'expressions remplis automatiquement."
+      ]
+    }
+  },
   "3.3.0": {
     "ios": {
       "ja": [
