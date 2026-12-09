@@ -105,6 +105,12 @@ struct RootView: View {
       ) { view in
         mainContent(view, session: session)
       }
+      // アップデート後の最初の起動なら、その版の変更点を出す(条件は WhatsNewPrompter)。
+      // macOS には広告・ATT の判定が無いので、iOS と違って待たずに出す。版を記録済みなので 2 回は出ない。
+      .task {
+        guard let lines = session.whatsNew.linesToShow(importOutcome: session.importOutcome) else { return }
+        WhatsNewDialog.present(version: session.whatsNew.currentVersion, lines: lines, overlay: model.overlay)
+      }
     #else
       MobileTabShell(model: model, session: session)
     #endif

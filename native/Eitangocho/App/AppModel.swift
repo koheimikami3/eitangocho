@@ -40,7 +40,7 @@ final class AppModel {
     let reminderScheduler: ReminderScheduler
     /// 単語を足した直後に 1 回だけ出す、リマインダーの許可の案内の判定。
     let reminderPrompter: ReminderPrompter
-    /// アップデート後の最初の起動で出す変更点の判定(呼ぶのは iOS だけ)。
+    /// アップデート後の最初の起動で出す変更点の判定。
     let whatsNew: WhatsNewPrompter
   }
 
