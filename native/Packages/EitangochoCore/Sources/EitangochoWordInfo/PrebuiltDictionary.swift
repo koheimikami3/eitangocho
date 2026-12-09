@@ -4,6 +4,8 @@ import OSLog
 
 /// 同梱の事前生成辞書(`Resources/prebuilt-dictionary.json`)の 1 語。
 public struct PrebuiltEntry: Equatable, Sendable {
+  /// 辞書の見出し。固有名詞(Japan・New York)は大文字を含む表記で、それ以外は小文字。
+  public var headword: String
   public var ipa: String
   public var partsOfSpeech: [PartOfSpeech]
   public var meaning: String
@@ -17,6 +19,9 @@ public struct PrebuiltEntry: Equatable, Sendable {
 /// 訳と例文の訳は日本語・繁体字・韓国語を持つ。それ以外の訳の言語では引かない。
 /// 韓国語は全語には無いので省略可で読み、無い語は載っていない語と同じに扱う(今の取得経路に任せる)。
 ///
+/// 見出しは小文字だが、固有名詞は大文字を含む表記のまま持つ(Guinea と guinea のように、同じ綴りの小文字の語と
+/// 意味が違うものがあるため)。引くときは入力の表記 → 小文字 → 大文字・小文字を区別しない、の順に探す。
+///
 /// 約 8 MB あるので起動時には読まず、最初に引いたときに読み込んで持ち続ける。
 public actor PrebuiltDictionary {
   private static let logger = Logger(subsystem: "com.kohei.mikami.eitangocho", category: "prebuilt-dictionary")
@@ -26,6 +31,8 @@ public actor PrebuiltDictionary {
 
   private let load: @Sendable () throws -> Data
   private var words: [String: Word]?
+  /// 大文字を含む見出しの、小文字 → 見出し(japan → Japan)。辞書と一緒に作る。
+  private var casedHeadwords: [String: String] = [:]
 
   /// アプリに同梱した辞書。
   public static let bundled = PrebuiltDictionary {
@@ -40,13 +47,16 @@ public actor PrebuiltDictionary {
     self.load = load
   }
 
-  /// 見出し語(trim・小文字化済み)の値を `language` で返す。辞書に無い語・対象外の言語は nil。
+  /// 見出し語(trim 済み。大文字・小文字はどちらでもよい)の値を `language` で返す。辞書に無い語・対象外の言語は nil。
   public func lookup(_ word: String, language: TranslationLanguage) -> PrebuiltEntry? {
     // 対象外の言語では、使わない辞書(約 8 MB)を読み込まない
-    guard Self.covers(language), let entry = loadedWords()[word], let translation = entry.translation(language) else {
+    guard Self.covers(language), let headword = resolve(word), let entry = loadedWords()[headword],
+      let translation = entry.translation(language)
+    else {
       return nil
     }
     return PrebuiltEntry(
+      headword: headword,
       ipa: entry.ipa,
       partsOfSpeech: entry.pos.compactMap(PartOfSpeech.init(rawValue:)),
       meaning: translation.meaning,
@@ -64,7 +74,18 @@ public actor PrebuiltDictionary {
 
   /// 見出しがあるか(言語を問わない)。綴りの候補を出すかを決めるのに使う。
   public func contains(_ word: String) -> Bool {
-    loadedWords()[word] != nil
+    resolve(word) != nil
+  }
+
+  /// 入力の表記 → 小文字 → 大文字・小文字を区別しない、の順に探した見出し。無ければ nil。
+  /// 小文字を先に見るのは、Turkey と入力しても小文字の turkey(七面鳥 / トルコ)を引くため。
+  /// 大文字の見出しだけの語(Japan)は、japan と入力しても引ける。
+  private func resolve(_ word: String) -> String? {
+    let words = loadedWords()
+    if words[word] != nil { return word }
+    let lowercased = word.lowercased()
+    if words[lowercased] != nil { return lowercased }
+    return casedHeadwords[lowercased]
   }
 
   /// 綴りが近い見出し(空白を含まない語だけ)を、近い順に最大 `limit` 語返す。綴りの誤りの候補に使う。
@@ -76,8 +97,9 @@ public actor PrebuiltDictionary {
     let target = Array(word)
     let maxDistance = target.count <= 5 ? 1 : 2
     var found: [(word: String, distance: Int, sameFirst: Bool)] = []
-    for headword in loadedWords().keys where !headword.contains(" ") && headword != word {
-      let candidate = Array(headword)
+    for headword in loadedWords().keys where !headword.contains(" ") && headword.lowercased() != word {
+      // 大文字の見出し(Japan)も小文字で比べる(大文字・小文字の違いを綴りの違いに数えない)
+      let candidate = Array(headword.lowercased())
       guard abs(candidate.count - target.count) <= maxDistance else { continue }
       let distance = Self.editDistance(target, candidate)
       if distance <= maxDistance {
@@ -125,6 +147,9 @@ public actor PrebuiltDictionary {
       Self.logger.error("事前生成辞書を読めない: \(String(describing: error), privacy: .public)")
     }
     words = loaded
+    for headword in loaded.keys where headword != headword.lowercased() {
+      casedHeadwords[headword.lowercased()] = headword
+    }
     return loaded
   }
 

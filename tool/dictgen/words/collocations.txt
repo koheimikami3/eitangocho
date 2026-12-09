@@ -1,0 +1,616 @@
+# Claude の判断で足した複合名詞・コロケーション・決まった言い方 598 語。場面の順。v3.4.0 で足す。
+# 範囲: 既存の単語リストと同梱辞書に無く(ハイフン・空白の違いも同じ語とみなす)、各語の意味を足しても分からないか、
+#   決まった言い方として覚える句。家・料理・買い物・交通・学校・仕事・IT・健康・趣味・人間関係・社会・自然・時間の場面ごとに考えて選び、
+#   語の足し算で意味が分かる句(sunny day・wash the dishes)は除いた。
+#   アプリの自動入力の計測(autofill_dictionary_miss)で辞書に無かった句に、この種類(rock climbing・power outage)が多かったため。
+# 家・家事
+laundry detergent
+fabric softener
+clothes peg
+compost bin
+kitchen counter
+electric kettle
+toaster oven
+plastic wrap
+aluminum foil
+tin foil
+zip-top bag
+power strip
+smoke detector
+fire extinguisher
+fire alarm
+space heater
+air purifier
+water heater
+sliding door
+spare room
+utility room
+walk-in closet
+fitted sheet
+duvet cover
+tissue paper
+cotton swab
+welcome mat
+house plant
+flower bed
+lawn mower
+garden hose
+watering can
+hang out the laundry
+load the dishwasher
+change the sheets
+# 料理・食べ物
+fish sauce
+oyster sauce
+hot sauce
+brown sugar
+baking soda
+baking powder
+cottage cheese
+ice pop
+sunny side up
+hard-boiled egg
+soft-boiled egg
+pancake mix
+jelly beans
+corn flakes
+dark chocolate
+milk chocolate
+iced tea
+draft beer
+cocktail party
+set meal
+soup of the day
+daily special
+tasting menu
+food truck
+food stall
+street food
+comfort food
+health food
+whole grain
+whole wheat
+sticky rice
+ground beef
+minced meat
+pork chop
+lamb chop
+spare ribs
+chili pepper
+green onion
+bok choy
+napa cabbage
+shiitake mushroom
+bamboo shoot
+order takeout
+split the bill
+leave a tip
+book a table
+preheat the oven
+bring to a boil
+season to taste
+pinch of salt
+loaf of bread
+bar of chocolate
+shopping list
+# 買い物・お金
+consumption tax
+tax-free
+checkout counter
+self-checkout
+gift certificate
+gift wrapping
+store credit
+loyalty card
+point card
+promo code
+free shipping
+cash on delivery
+window shopping
+impulse buy
+bargain hunter
+clearance sale
+end-of-season sale
+buy one get one free
+back order
+price range
+price cut
+return policy
+savings account
+checking account
+bank transfer
+wire transfer
+direct deposit
+direct debit
+monthly payment
+down payment
+installment plan
+credit score
+credit limit
+spending money
+spare change
+loose change
+piggy bank
+ATM card
+cash machine
+living expenses
+student loan
+# 交通・旅行
+taxi stand
+taxi rank
+round-trip ticket
+commuter pass
+season ticket
+fare adjustment
+ticket gate
+ticket machine
+ticket office
+express train
+local train
+sleeper train
+business class
+economy class
+priority seat
+reserved seat
+non-reserved seat
+standing room
+speeding ticket
+parking ticket
+parking meter
+driving school
+license plate
+rearview mirror
+side mirror
+spare tire
+car rental
+road trip
+toll road
+toll gate
+bike path
+one-way street
+boarding gate
+departure lounge
+arrival hall
+carry-on bag
+checked baggage
+luggage tag
+passport control
+customs officer
+direct flight
+nonstop flight
+red-eye flight
+window shade
+package tour
+guided tour
+day trip
+sightseeing spot
+tourist trap
+bed and breakfast
+front desk
+room service
+late checkout
+currency exchange
+travel light
+catch a train
+miss the train
+hail a taxi
+give someone a ride
+pick someone up
+drop someone off
+run a red light
+change lanes
+# 学校・勉強
+graduate school
+grad school
+medical school
+cram school
+boarding school
+public school
+private school
+winter break
+class representative
+student ID
+grade point average
+make-up exam
+mock exam
+practice test
+passing grade
+true or false
+fill in the blank
+group project
+pair work
+oral presentation
+book report
+research paper
+term paper
+due date
+deadline extension
+extra credit
+foreign student
+international student
+language school
+language exchange
+body language
+flash card
+reading comprehension
+listening comprehension
+part of speech
+past tense
+present tense
+future tense
+irregular verb
+proper noun
+correction fluid
+highlighter pen
+ring binder
+clear file
+student discount
+cheat on a test
+skip class
+raise your hand
+pull an all-nighter
+learn by heart
+# 仕事・会社
+job opening
+job seeker
+job description
+job title
+job security
+job satisfaction
+career change
+career path
+career ladder
+entry-level
+side job
+side hustle
+temp job
+summer job
+dream job
+day job
+paid leave
+paternity leave
+parental leave
+annual leave
+business hours
+office hours
+working hours
+working day
+day shift
+shift work
+remote work
+home office
+coworking space
+open office
+office supplies
+new hire
+pay cut
+pension plan
+trade union
+hourly wage
+annual income
+take-home pay
+bonus season
+performance review
+team leader
+team building
+team player
+department head
+section chief
+board of directors
+conference call
+business partner
+business plan
+business model
+business owner
+small business
+family business
+startup company
+sales target
+market share
+market research
+target audience
+customer base
+press release
+annual report
+quarterly report
+progress report
+status update
+action item
+to-do list
+time management
+work-life balance
+first impression
+make a plan
+hold a meeting
+attend a meeting
+take charge of
+get promoted
+get fired
+get hired
+quit a job
+apply for a job
+hand in one's notice
+# IT・ネット
+smartphone app
+missed call
+voice message
+group chat
+video chat
+chat room
+social network
+news feed
+screen name
+web browser
+search results
+search bar
+password reset
+two-factor authentication
+security code
+verification code
+privacy policy
+terms of service
+user account
+free trial
+subscription plan
+in-app purchase
+app store
+software update
+system update
+operating system
+flash drive
+memory card
+SD card
+USB cable
+charging cable
+power bank
+screen protector
+lock screen
+home screen
+dark mode
+airplane mode
+battery life
+Wi-Fi password
+wireless network
+internet connection
+high-speed internet
+data plan
+mobile data
+online banking
+online course
+game console
+machine learning
+big data
+cloud storage
+data center
+computer virus
+spam email
+phishing scam
+fake news
+viral video
+live broadcast
+comment section
+like button
+share button
+copy and paste
+cut and paste
+drag and drop
+take a screenshot
+charge one's phone
+# 体・健康
+family doctor
+general practitioner
+health checkup
+heart rate
+body temperature
+headache medicine
+over-the-counter
+prescription drug
+intensive care
+health insurance card
+hospital stay
+sick day
+pollen allergy
+morning sickness
+motion sickness
+car sickness
+sea sickness
+mosquito bite
+insect bite
+bad breath
+dark circles
+crow's feet
+double chin
+lower back pain
+stiff shoulders
+sprained ankle
+broken bone
+contact lens
+hearing aid
+eating disorder
+sleep deprivation
+lack of sleep
+stretching exercise
+gym membership
+personal trainer
+balanced diet
+healthy diet
+make a full recovery
+see a doctor
+# 趣味・スポーツ・娯楽
+crossword puzzle
+musical instrument
+electric guitar
+acoustic guitar
+drum set
+sheet music
+music festival
+music video
+concert hall
+film festival
+romantic comedy
+animated film
+TV show
+TV series
+reality show
+talk show
+game show
+season finale
+spoiler alert
+fan club
+fan art
+autograph session
+home team
+away team
+home game
+away game
+gold medal
+silver medal
+bronze medal
+free kick
+corner kick
+batting average
+match point
+game point
+yoga mat
+fitness club
+hiking trail
+camping site
+fishing rod
+art gallery
+selfie stick
+hot air balloon
+bird watching
+star gazing
+go for a run
+go for a swim
+play catch
+ride a bike
+# 人間関係・気持ち
+childhood friend
+mutual friend
+extended family
+eldest son
+eldest daughter
+half brother
+half sister
+in-laws
+first date
+long-distance relationship
+wedding reception
+engagement ring
+farewell party
+Valentine's Day
+Mother's Day
+Father's Day
+thank-you note
+greeting card
+fall out with
+make up with
+ask someone out
+keep a secret
+feel down
+feel blue
+feel lonely
+feel left out
+mixed feelings
+hurt feelings
+inferiority complex
+guilty pleasure
+# 社会・ニュース
+breaking news
+news anchor
+news conference
+public opinion
+opinion poll
+general election
+local election
+election campaign
+voter turnout
+ballot box
+political party
+ruling party
+opposition party
+foreign minister
+head of state
+national holiday
+public holiday
+national flag
+civil rights
+equal rights
+gender equality
+same-sex marriage
+age limit
+aging society
+birth rate
+death toll
+population growth
+fossil fuel
+nuclear weapon
+wind power
+electric vehicle
+food waste
+endangered species
+weather report
+flood warning
+tsunami warning
+evacuation center
+emergency kit
+power cut
+water shortage
+food shortage
+labor shortage
+supply chain
+trade war
+inflation rate
+unemployment rate
+tax cut
+tax increase
+income tax
+housing market
+crime rate
+court case
+prison sentence
+jury duty
+legal age
+drunk driving
+hit-and-run
+car theft
+identity theft
+online fraud
+terrorist attack
+peace talks
+refugee camp
+foreign aid
+charity event
+volunteer work
+fund-raising event
+public service
+social welfare
+social security
+nursing home
+elderly care
+working mother
+stay-at-home dad
+# 自然・天気
+lightning strike
+gust of wind
+new moon
+solar eclipse
+lunar eclipse
+mountain range
+sea breeze
+tide pool
+high tide
+low tide
+cherry blossom viewing
+autumn leaves
+fall foliage
+guide dog
+golden retriever
+# 時間・日常の表現
+first thing in the morning
+day after tomorrow
+day before yesterday
+all day long
+on a business trip
+congratulations on
