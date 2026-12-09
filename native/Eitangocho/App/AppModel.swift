@@ -34,13 +34,13 @@ final class AppModel {
     let review: ReviewPrompter
     /// 登録の保存直後に 1 回だけ出す Pro の案内の判定(呼ぶのは iOS だけ。macOS は課金が無く、条件を満たさない)。
     let proPrompter: ProPrompter
-    /// 通知の許可の状態(学習のリマインダー。設定画面のトグルが読む。使うのは iOS だけ)。
+    /// 通知の許可の状態(学習のリマインダー。設定画面のトグルが読む)。
     let notificationClient: any NotificationClient
-    /// 学習のリマインダーの予約(呼ぶのは iOS だけ)。
+    /// 学習のリマインダーの予約。
     let reminderScheduler: ReminderScheduler
-    /// 単語を足した直後に 1 回だけ出す、リマインダーの許可の案内の判定(呼ぶのは iOS だけ)。
+    /// 単語を足した直後に 1 回だけ出す、リマインダーの許可の案内の判定。
     let reminderPrompter: ReminderPrompter
-    /// アップデート後の最初の起動で出す変更点の判定(呼ぶのは iOS だけ)。
+    /// アップデート後の最初の起動で出す変更点の判定。
     let whatsNew: WhatsNewPrompter
   }
 
@@ -86,7 +86,7 @@ final class AppModel {
   /// ATT の要求の時機(iOS だけ)。
   let tracking: TrackingAuthorizer
 
-  /// リマインダーの通知を押されたことの受け口(iOS だけ OS に設定する)。
+  /// リマインダーの通知を押されたことの受け口。
   @ObservationIgnored private let reminderDelegate = ReminderNotificationDelegate()
 
   /// 起動の流れが終わる前にリマインダーの通知が押されたか。終わったらクイズを開く。
@@ -116,14 +116,12 @@ final class AppModel {
       tracking = TrackingAuthorizer(client: trackingClient) { true }
       ads = AdsController(purchase: purchase, tracking: tracking, sdk: NoAdsSDK(), platformSupported: false)
     #endif
-    #if os(iOS)
-      // 押された通知でアプリが起きたときにも受け取れるよう、起動を終える前に設定する。
-      reminderDelegate.onOpen = { [weak self] day in
-        self?.analytics.logReminderOpened(day: day)
-        self?.openLearningFromReminder()
-      }
-      UNUserNotificationCenter.current().delegate = reminderDelegate
-    #endif
+    // 押された通知でアプリが起きたときにも受け取れるよう、起動を終える前に設定する。
+    reminderDelegate.onOpen = { [weak self] day in
+      self?.analytics.logReminderOpened(day: day)
+      self?.openLearningFromReminder()
+    }
+    UNUserNotificationCenter.current().delegate = reminderDelegate
   }
 
   nonisolated private static let logger = Logger(subsystem: "com.kohei.mikami.eitangocho", category: "startup")
@@ -243,14 +241,12 @@ final class AppModel {
           review: review, proPrompter: proPrompter, notificationClient: notificationClient,
           reminderScheduler: reminderScheduler,
           reminderPrompter: reminderPrompter, whatsNew: WhatsNewPrompter()))
-      #if os(iOS)
-        // 起動の流れが終わる前のアクティブ化(appDidBecomeActive)では予約し直せないので、ここでも行う。
-        if opensLearningWhenReady {
-          opensLearningWhenReady = false
-          openLearningFromReminder()
-        }
-        await reminderScheduler.reschedule()
-      #endif
+      // 起動の流れが終わる前のアクティブ化(appDidBecomeActive)では予約し直せないので、ここでも行う。
+      if opensLearningWhenReady {
+        opensLearningWhenReady = false
+        openLearningFromReminder()
+      }
+      await reminderScheduler.reschedule()
       await sync.start()
     }
   }
@@ -291,10 +287,9 @@ final class AppModel {
       tracking.appDidBecomeActive()
     #endif
     guard case .ready(let session) = phase else { return }
-    #if os(iOS)
-      // 開いた時刻から数えて予約し直す(毎日開く人には届く前に先送りされ続ける)。同期より先に行う(同期は待つことがある)。
-      await session.reminderScheduler.reschedule()
-    #endif
+    // 開いた時刻から数えて予約し直す(毎日開く人には届く前に先送りされ続ける)。同期より先に行う(同期は待つことがある)。
+    // macOS はアプリの前面化(EitangochoApp の didBecomeActive)を開いたとみなす。
+    await session.reminderScheduler.reschedule()
     await session.sync.appDidBecomeActive()
   }
 

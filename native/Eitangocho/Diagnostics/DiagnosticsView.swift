@@ -186,24 +186,35 @@
     private var whatsNewSection: some View {
       Section {
         row("前回起動した版", session.whatsNew.lastVersion ?? "記録なし")
-        #if os(iOS)
-          if let overlay, let notes = WhatsNewNotes.bundled, let version = notes.latestVersion,
-            // 今の言語の文面が無い版(不具合の修正だけの言語)でも見た目を確かめられるよう、日本語で代える。
-            let lines = notes.lines(version: version, platform: .ios, language: AppLocale.current)
-              ?? notes.lines(version: version, platform: .ios, language: .ja)
-          {
-            Button {
+        if let overlay, let notes = WhatsNewNotes.bundled, let version = notes.latestVersion,
+          let lines = Self.previewLines(notes, version: version)
+        {
+          Button {
+            #if os(iOS)
               MobileWhatsNewDialog.present(version: version, lines: lines, overlay: overlay)
-            } label: {
-              Text(verbatim: "\(version) の変更点を出す")
-            }
+            #else
+              WhatsNewDialog.present(version: version, lines: lines, overlay: overlay)
+            #endif
+          } label: {
+            Text(verbatim: "\(version) の変更点を出す")
           }
-        #endif
+        }
       } header: {
         Text(verbatim: "変更点のダイアログ")
       } footer: {
         Text(verbatim: "WhatsNew.json のいちばん新しい版の文面を、今の版に関わらずすぐ出します。")
       }
+    }
+
+    /// 見た目を確かめるための文面。今の言語の文面が無い版(不具合の修正だけの言語)は日本語で、
+    /// この OS の文面が無い版(片方の OS だけで出した版)は iOS の文面で代える。
+    private static func previewLines(_ notes: WhatsNewNotes, version: String) -> [String]? {
+      for platform in [WhatsNewNotes.Platform.current, .ios] {
+        for language in [AppLocale.current, .ja] {
+          if let lines = notes.lines(version: version, platform: platform, language: language) { return lines }
+        }
+      }
+      return nil
     }
 
     private func countsRow(_ counts: DatabaseImportRecord.Counts) -> some View {

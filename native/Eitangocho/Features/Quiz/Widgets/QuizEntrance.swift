@@ -11,6 +11,8 @@
     let settings: SettingsStore
     /// 登録が 0 語のときの「単語を登録」。
     let onRegister: () -> Void
+    /// 登録が 0 語のときの「単語セットから」。nil なら出さない(辞書が訳を持たない言語)。
+    var onAddWordSet: (() -> Void)?
 
     @Environment(\.colors) private var colors
     @Environment(\.uiScale) private var px
@@ -30,13 +32,8 @@
       let source = pickedSource ?? quiz.entranceSource(proUnlocked: proUnlocked)
       let count = pickedCount ?? quiz.entranceCount(proUnlocked: proUnlocked)
       if !quiz.hasAnyWords {
-        // 登録が 0 語なら、出題元を選んでも出せるものが無いので登録へ案内する。
-        VStack(spacing: px(14)) {
-          AppText(.quizNoWords, style: AppTextStyle(size: 14, height: 1.7))
-            .foregroundStyle(colors.textTertiary)
-            .multilineTextAlignment(.center)
-          AppFilledButton(label: String(localized: .addWord), fontSize: 13, action: onRegister)
-        }
+        // 登録が 0 語なら、出題元を選んでも出せるものが無いので登録へ案内する(学習中の空の画面と同じ 2 択。iOS と同じ)。
+        LearningEmptyState(message: .quizNoWords, screen: .quiz, onRegister: onRegister, onAddWordSet: onAddWordSet)
       } else {
         let available = quiz.availableCount(source: source, count: count)
         let start: (() -> Void)? =
