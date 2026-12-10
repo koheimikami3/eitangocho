@@ -56,6 +56,12 @@ final class AnalyticsReporter {
     setProperty("bookmark_count_bucket", wordCountBucket(count))
   }
 
+  /// 作ったグループの数(ブックマークは含めない。登録単語数と同じ区間)。グループ(Pro の目玉機能)が使われているかを見る。
+  /// 初回の読み込みが終わる前は呼ばない(0 個と区別がつかないため)。
+  func reportGroupCount(_ count: Int) {
+    setProperty("group_count_bucket", wordCountBucket(count))
+  }
+
   /// 同期の有効 / 無効。Flutter 版は保存値の復元を待ってから送るが、Swift 版の SyncController は
   /// 生成時に保存値を読み終えているので待たない。
   func reportSyncEnabled(_ enabled: Bool) {

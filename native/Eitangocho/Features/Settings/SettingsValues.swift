@@ -138,7 +138,7 @@ enum QuizSource: Hashable, Sendable {
   var lockedOption: QuizLockedOption? {
     switch self {
     case .learning, .learned: nil
-    case .group: .sourceBookmarks
+    case .group: .sourceGroup
     case .all: .sourceAll
     }
   }

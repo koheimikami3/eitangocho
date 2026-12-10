@@ -59,7 +59,8 @@ enum ProPurchaseSource: String, Sendable {
 
 /// クイズの入口で押された鍵付きの項目(quiz_option_locked_tapped の option)。
 enum QuizLockedOption: String, Sendable {
-  case sourceBookmarks
+  /// 出題元のグループ(ブックマーク・利用者のグループ)。3.5.0 まではブックマークだけで source_bookmarks と送っていた。
+  case sourceGroup
   case sourceAll
   case countThirty
   case countFifty
