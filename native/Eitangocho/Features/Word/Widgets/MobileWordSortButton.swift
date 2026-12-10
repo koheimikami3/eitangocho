@@ -3,10 +3,9 @@
 
   /// iOS 版ヘッダの並び替えボタン(全単語のときだけ出す。Flutter 版の MobileWordSortButton)。
   ///
-  /// 現在の並び順をラベルにしたピル形。どの順で並んでいるかがボタンを見るだけで分かるので、
-  /// 既定以外のときに色で知らせる必要は無い。
-  /// 地はヘッダの 🔍・⚙、左の絞り込みと同じガラスにし、色は付けない(試作。アクセント色を付けると、
-  /// 右下の ＋ と青が競うため)。
+  /// 並び替えのアイコンだけの丸にする(並び順の文字のピルだと幅を取り、左のグループのチップが入らなかったため。
+  /// 2026-12-10 のユーザー判断)。今の並び順は開いたメニューのチェックで分かり、既定(登録日が新しい順)以外のときは
+  /// アクセント色を付けたガラス(左の 🔖・チップで絞っているときと同じ)にして、並び順を変えていることを知らせる。
   /// 押すと OS 標準のメニューで並び順を選ぶ(試作)。8 つから 1 つ選ぶだけなので、下からせり上がるシートより
   /// 押した所に開くメニューの方が軽く、ファイル・メモなどの並び替えとも同じ作法になる。
   struct MobileWordSortButton: View {
@@ -37,24 +36,26 @@
           }
         }
       } label: {
-        // 開くことを示す下向きの矢印は付けない(先頭の並び替えのアイコンと飾りが重なるため。押せることはピル形で分かる)。
-        let content = HStack(spacing: 6) {
-          MaterialIconView(.sort, size: 14, color: palette.text)
-          AppText(settings.wordSortOrder.label, style: AppTextStyle(size: 12, weight: .w700))
-            .foregroundStyle(palette.text)
-        }
-        .padding(.horizontal, 14)
-        // 高さは左の絞り込みの丸と揃える。
-        .frame(height: MobileGroupFilterBar.diameter)
+        let changed = settings.wordSortOrder != .newest
+        // 大きさは左の 🔖 の丸と揃える。
+        let content = MaterialIconView(.sort, size: 18, color: changed ? .white : palette.text)
+          .frame(width: MobileGroupFilterBar.diameter, height: MobileGroupFilterBar.diameter)
+          .contentShape(Circle())
         if #available(iOS 26, *) {
-          content.glassEffect(.regular.interactive(), in: .capsule)
+          content.glassEffect(changed ? .regular.tint(palette.accent).interactive() : .regular.interactive(), in: .circle)
+        } else if changed {
+          content
+            .background(Circle().fill(palette.buttonFill))
+            .appShadows(palette.buttonShadow, in: Circle(), scale: 1)
         } else {
           // iOS 18 はガラスが無いので、🔍 などの丸と同じく面の色をカードと同じ影で浮かせる。
           content
-            .background(Capsule().fill(palette.surface))
-            .appShadows(palette.elevation, in: Capsule(), scale: 1)
+            .background(Circle().fill(palette.surface))
+            .appShadows(palette.elevation, in: Circle(), scale: 1)
         }
       }
+      // アイコンだけなので、読み上げでは今の並び順まで名乗る。
+      .accessibilityLabel(Text(.sortOrderLabel(settings.wordSortOrder.label)))
     }
 
     /// その並び順を選んでいるか。選んだら並び順を切り替える(選んでいるものを押し直しても外れない)。

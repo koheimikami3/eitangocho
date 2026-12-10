@@ -120,9 +120,9 @@
       ).count
     }
 
-    /// 全単語の並び替えの行。左に 🔖 とグループのチップ(入り切らなければ横にスクロール)、右に現在の並び順のボタン。
+    /// 全単語の並び替えの行。左に 🔖 とグループのチップ(入り切らなければ横にスクロール)、右端に並び替えの丸。
     /// 絞った件数はこの行に置かず、タイトルの脇(検索中は検索欄)に出す。
-    /// 並び替えのボタンは縮めず、チップの方がその手前で切れる。
+    /// 並び替えの丸は縮めず、チップの方がその手前で切れる。
     private var sortRow: some View {
       HStack(spacing: 8) {
         MobileGroupFilterBar(shell: shell, store: words, onEditGroups: onEditGroups)
