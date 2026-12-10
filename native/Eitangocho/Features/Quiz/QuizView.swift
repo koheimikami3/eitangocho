@@ -72,6 +72,7 @@
           back: isJaToEn ? word.word : word.meaning,
           exampleEn: word.exampleEn,
           exampleTranslation: word.exampleTranslation,
+          note: word.note,
           englishWord: word.word)
         Spacer().frame(height: px(16))
         QuizAnswerButtons(

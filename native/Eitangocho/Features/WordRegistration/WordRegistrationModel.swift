@@ -73,6 +73,8 @@ final class WordRegistrationModel {
   var meaning = "" { didSet { clearBadgeIfEmpty(.meaning, meaning) } }
   var exampleEn = "" { didSet { clearBadgeIfEmpty(.exampleEn, exampleEn) } }
   var exampleTranslation = "" { didSet { clearBadgeIfEmpty(.exampleTranslation, exampleTranslation) } }
+  /// メモ。自動入力の対象にしないので、バッジも付かない。
+  var note = ""
 
   /// 「自動入力」バッジを出している欄。取得結果で埋めたときに立て、その欄を空にしたら消す。
   private(set) var autoFilledFields: Set<Field> = []
@@ -275,7 +277,8 @@ final class WordRegistrationModel {
           // audioUrl はフォームに出さない。今の辞書は音声の URL を返さないため常に空になるが、
           // 経路だけ残している(docs/design.md)。
           audioUrl: fetched?.audioUrl ?? "",
-          groupIds: groupIds
+          groupIds: groupIds,
+          note: note.trimmingCharacters(in: .whitespacesAndNewlines)
         ))
     } catch {
       return false
@@ -352,6 +355,7 @@ final class WordRegistrationModel {
     meaning = ""
     exampleEn = ""
     exampleTranslation = ""
+    note = ""
     autoFilledFields = []
   }
 

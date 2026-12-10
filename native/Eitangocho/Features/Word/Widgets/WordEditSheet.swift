@@ -21,6 +21,7 @@
     @State private var meaning: String
     @State private var exampleEn: String
     @State private var exampleTranslation: String
+    @State private var note: String
     @State private var partsOfSpeech: Set<PartOfSpeech>
     /// 入れている利用者のグループの ID(ブックマークは除く。ブックマークは右上の 🔖 で即時に書く)。
     @State private var groupIds: Set<String>
@@ -36,6 +37,7 @@
       _meaning = State(initialValue: word.meaning)
       _exampleEn = State(initialValue: word.exampleEn)
       _exampleTranslation = State(initialValue: word.exampleTranslation)
+      _note = State(initialValue: word.note)
       _partsOfSpeech = State(initialValue: Set(word.partsOfSpeech))
       _groupIds = State(initialValue: Self.userGroupIds(word))
     }
@@ -86,6 +88,7 @@
                 label: String(localized: .fieldExampleTranslation(languageLabel)), text: $exampleTranslation,
                 lineLimit: 2...Int.max)
             }
+            MobileLabeledField(label: String(localized: .fieldNote), text: $note, lineLimit: 2...Int.max)
             // 無料の人にも出す(「＋ 新しいグループ」から Pro の案内に進めるよう、機能があることを見せる)。
             VStack(alignment: .leading, spacing: 7) {
               MobileFieldLabel(label: String(localized: .groupsTitle))
@@ -158,7 +161,8 @@
           partsOfSpeech: partsOfSpeech.ordered(basedOn: word.partsOfSpeech),
           exampleEn: exampleEn.trimmingCharacters(in: .whitespacesAndNewlines),
           exampleTranslation: exampleTranslation.trimmingCharacters(in: .whitespacesAndNewlines),
-          groupIds: editedGroupIds
+          groupIds: editedGroupIds,
+          note: note.trimmingCharacters(in: .whitespacesAndNewlines)
         ))
       if saved { dismiss() }
     }

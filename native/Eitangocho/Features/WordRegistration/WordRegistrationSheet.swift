@@ -185,6 +185,7 @@
               label: String(localized: .fieldExampleTranslation(languageLabel)), text: $model.exampleTranslation,
               lineLimit: 2...Int.max, autoFilled: model.showsBadge(.exampleTranslation))
           }
+          MobileLabeledField(label: String(localized: .fieldNote), text: $model.note, lineLimit: 2...Int.max)
           // グループを 1 つも作っていない人には出さない(無料の大多数の登録の画面を長くしないため。
           // グループがあることは編集シートの欄で知らせる)。
           if !words.groups.isEmpty {

@@ -122,6 +122,8 @@ struct WordRegistrationView: View {
           lineLimit: 2...Int.max
         ) { badge(.exampleTranslation) }
       }
+      Spacer().frame(height: px(16))
+      LabeledTextField(label: String(localized: .fieldNote), text: $model.note, lineLimit: 2...Int.max)
       #if os(macOS)
         // グループを 1 つも作っていない人には出さない(無料の大多数の登録の画面を長くしないため。iOS と同じ)。
         if !words.groups.isEmpty {

@@ -155,6 +155,7 @@
             back: isJaToEn ? word.word : word.meaning,
             exampleEn: word.exampleEn,
             exampleTranslation: word.exampleTranslation,
+            note: word.note,
             englishWord: word.word)
           .id(quiz.index)
           .zIndex(-Double(quiz.index))

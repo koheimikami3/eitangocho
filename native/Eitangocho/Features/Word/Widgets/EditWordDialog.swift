@@ -23,6 +23,7 @@ struct EditWordDialog: View {
   @State private var meaning: String
   @State private var exampleEn: String
   @State private var exampleTranslation: String
+  @State private var note: String
   @State private var partsOfSpeech: Set<PartOfSpeech>
   /// 入れている利用者のグループの ID(ブックマークは除く。ブックマークは見出しの 🔖 で即時に書く)。
   @State private var groupIds: Set<String>
@@ -40,6 +41,7 @@ struct EditWordDialog: View {
     _meaning = State(initialValue: word.meaning)
     _exampleEn = State(initialValue: word.exampleEn)
     _exampleTranslation = State(initialValue: word.exampleTranslation)
+    _note = State(initialValue: word.note)
     _partsOfSpeech = State(initialValue: Set(word.partsOfSpeech))
     _groupIds = State(initialValue: Self.userGroupIds(word))
   }
@@ -115,6 +117,8 @@ struct EditWordDialog: View {
           label: String(localized: .fieldExampleTranslation(String(localized: language.shortLabel))),
           text: $exampleTranslation, lineLimit: 2...Int.max)
       }
+      Spacer().frame(height: px(16))
+      LabeledTextField(label: String(localized: .fieldNote), text: $note, lineLimit: 2...Int.max)
       #if os(macOS)
         // 無料の人にも出す(「＋ 新しいグループ」から Pro の案内に進めるよう、機能があることを見せる。iOS と同じ)。
         Spacer().frame(height: px(16))
@@ -170,7 +174,8 @@ struct EditWordDialog: View {
         partsOfSpeech: partsOfSpeech.ordered(basedOn: word.partsOfSpeech),
         exampleEn: exampleEn.trimmingCharacters(in: .whitespacesAndNewlines),
         exampleTranslation: exampleTranslation.trimmingCharacters(in: .whitespacesAndNewlines),
-        groupIds: editedGroupIds
+        groupIds: editedGroupIds,
+        note: note.trimmingCharacters(in: .whitespacesAndNewlines)
       ))
     if saved { dismiss() }
   }
