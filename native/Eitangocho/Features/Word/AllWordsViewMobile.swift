@@ -12,16 +12,24 @@
     @Environment(\.palette) private var palette
 
     var body: some View {
+      let groupId = store.liveGroupFilter(shell.groupFilter)
       let words = WordListing.filteredAll(
-        store.words, query: shell.searchQuery, order: settings.wordSortOrder, bookmarksOnly: shell.bookmarksOnly)
+        store.words, query: shell.searchQuery, order: settings.wordSortOrder, groupId: groupId)
       if !store.isLoaded {
         MobileLoadingIndicator()
       } else if words.isEmpty {
-        // ブックマークで絞っていて 1 語も付いていなければ、🔖 の付け方を案内する(単語が無いのではないため)。
-        // 付いていても検索で 0 語になったときは、この案内は出さない。
-        let noBookmarks =
-          shell.bookmarksOnly && !store.words.isEmpty && !store.words.contains(where: \.isBookmarked)
-        AppText(noBookmarks ? .noBookmarksYet : .noWordsYet, style: AppTextStyle(size: 14, height: 1.6))
+        // グループで絞っていて 1 語も入っていなければ、そう伝える(単語が無いのではないため)。
+        // 入っていても検索で 0 語になったときは、この案内は出さない。
+        let emptyGroup = groupId.flatMap { id in
+          !store.words.isEmpty && WordListing.inGroup(store.words, id).isEmpty ? id : nil
+        }
+        let message: LocalizedStringResource =
+          switch emptyGroup {
+          case nil: .noWordsYet
+          case WordGroup.bookmarkID: .noBookmarksYet
+          default: .noWordsInGroupYet
+          }
+        AppText(message, style: AppTextStyle(size: 14, height: 1.6))
           .foregroundStyle(palette.textAlpha(45))
           .multilineTextAlignment(.center)
           .padding(32)
@@ -42,17 +50,17 @@
           // 一番下までスクロールしたとき、最後の行と右下の ＋ の間を学習中(カードの下の余白)と同じだけ空ける。
           .padding(.bottom, AppDimensions.mobilePadding)
         }
-        // 絞り込み(検索・ブックマーク)が変わったら、スクロールを作り直して先頭から見せる。
+        // 絞り込み(検索・グループ)が変わったら、スクロールを作り直して先頭から見せる。
         // 下までスクロールした状態で件数が大きく減ると、LazyVStack は前の位置のまま中身の無い範囲を描き、
         // 単語があるのに一覧が空に見えることがある(2026-11-08 のユーザーの報告)。
-        .id(FilterKey(query: shell.searchQuery, bookmarksOnly: shell.bookmarksOnly))
+        .id(FilterKey(query: shell.searchQuery, groupId: groupId))
       }
     }
 
     /// スクロールを作り直すきっかけ(一覧の中身が入れ替わる絞り込み)。
     private struct FilterKey: Hashable {
       let query: String
-      let bookmarksOnly: Bool
+      let groupId: String?
     }
   }
 #endif

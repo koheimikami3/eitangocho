@@ -112,9 +112,10 @@
       return HStack(spacing: 8) {
         MobileBookmarksFilterButton(shell: shell)
           .fixedSize()
-        if !query.isEmpty || shell.bookmarksOnly {
+        if !query.isEmpty || words.liveGroupFilter(shell.groupFilter) != nil {
           let shown = WordListing.filteredAll(
-            words.words, query: shell.searchQuery, order: settings.wordSortOrder, bookmarksOnly: shell.bookmarksOnly
+            words.words, query: shell.searchQuery, order: settings.wordSortOrder,
+            groupId: words.liveGroupFilter(shell.groupFilter)
           ).count
           AppText(String(localized: .showingWordCount(shown)), style: AppTextStyle(size: 12))
             .foregroundStyle(palette.textAlpha(45))

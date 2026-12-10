@@ -41,10 +41,10 @@
           // 出題元は 2×2 のタイル(試作)。名前・語数・鍵を 1 枚に載せ、縦を詰めて入口がスクロールなしで収まりやすくする。
           MobileQuizEntranceGroup(title: String(localized: .quizSourceHeader)) {
             LazyVGrid(columns: Self.tileColumns, spacing: 10) {
-              ForEach(QuizSource.allCases, id: \.self) { option in
+              ForEach([QuizSource.learning, .learned, .bookmarks, .all], id: \.self) { option in
                 let lock = locksPro ? option.lockedOption : nil
                 MobileQuizSourceTile(
-                  label: String(localized: option.label), count: quiz.wordCount(option), selected: option == source,
+                  label: option.label(groups: quiz.groups), count: quiz.wordCount(option), selected: option == source,
                   locked: lock != nil
                 ) {
                   if let lock { offerPro(lock) } else { pickedSource = option }

@@ -3,25 +3,34 @@ import Foundation
 import Observation
 import OSLog
 
-/// 登録単語の一覧を DB から見張り、画面に配る(Flutter 版の wordListProvider)。
-/// 学習済みの切り替え・編集・削除もここから DB に書く(画面から DB を直接触らない)。
+/// 登録単語と利用者が作ったグループの一覧を DB から見張り、画面に配る(Flutter 版の wordListProvider)。
+/// 学習済みの切り替え・編集・削除、グループの作成・変更もここから DB に書く(画面から DB を直接触らない)。
+///
+/// グループを別の Store にしないのは、使う画面(全単語・編集・登録・クイズ)がどれも単語の一覧と一緒に使い、
+/// 語数もここの単語から数えるため。
 @Observable
 final class WordStore {
   /// 登録日の新しい順の全件。
   private(set) var words: [Word] = []
+
+  /// 利用者が作ったグループ(削除したものを除く、作った順)。ブックマークは含まない。
+  private(set) var groups: [WordGroup] = []
 
   /// 初回の読み込みが終わったか。終わる前に空の状態(「単語がまだありません」)を
   /// 一瞬出さないよう、画面はこれが false の間は読み込み中の表示を出す。
   private(set) var isLoaded = false
 
   @ObservationIgnored let dao: WordDao
+  @ObservationIgnored private let groupDao: WordGroupDao
   @ObservationIgnored private let analytics: AnalyticsLogger
   @ObservationIgnored private var observation: Task<Void, Never>?
+  @ObservationIgnored private var groupObservation: Task<Void, Never>?
 
   private static let logger = Logger(subsystem: "com.kohei.mikami.eitangocho", category: "words")
 
-  init(dao: WordDao, analytics: AnalyticsLogger) {
+  init(dao: WordDao, groupDao: WordGroupDao, analytics: AnalyticsLogger) {
     self.dao = dao
+    self.groupDao = groupDao
     self.analytics = analytics
   }
 
@@ -39,6 +48,54 @@ final class WordStore {
         Self.logger.error("単語の一覧を読めない: \(String(describing: error), privacy: .public)")
       }
     }
+    let groupValues = groupDao.observeAll()
+    groupObservation = Task { [weak self] in
+      do {
+        for try await groups in groupValues { self?.groups = groups }
+      } catch {
+        Self.logger.error("グループの一覧を読めない: \(String(describing: error), privacy: .public)")
+      }
+    }
+  }
+
+  // MARK: - グループ
+
+  /// 絞り込み・出題元に選んでいるグループの ID を、今もあるものに限る(ほかの端末で消されたら nil)。
+  /// ブックマークは消えないのでそのまま返す。
+  func liveGroupFilter(_ groupId: String?) -> String? {
+    guard let groupId else { return nil }
+    if groupId == WordGroup.bookmarkID || groups.contains(where: { $0.id == groupId }) { return groupId }
+    return nil
+  }
+
+  /// グループの名前を確かめる。前後の空白を除いて空・長すぎ・ほかのグループと重複なら理由を返す。
+  /// `excluding` は名前を変えるグループ自身(自分の名前と重複扱いにしない)。
+  func validateGroupName(_ name: String, excluding id: String? = nil) -> GroupNameError? {
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty { return .empty }
+    if trimmed.count > WordGroup.maxNameLength { return .tooLong }
+    let key = WordGroup.nameKey(trimmed)
+    if groups.contains(where: { $0.id != id && WordGroup.nameKey($0.name) == key }) { return .duplicate }
+    return nil
+  }
+
+  /// グループを作る。作れたらそのグループ(名前は呼び出し側が `validateGroupName` で確かめておく)。
+  func createGroup(named name: String) async -> WordGroup? {
+    do {
+      return try await groupDao.insert(name: name)
+    } catch {
+      Self.logger.error("グループを作れない: \(String(describing: error), privacy: .public)")
+      return nil
+    }
+  }
+
+  func renameGroup(_ group: WordGroup, to name: String) async -> Bool {
+    await perform { try await groupDao.rename(id: group.id, to: name) }
+  }
+
+  /// グループを消す。単語は消さない(単語に残る ID は WordGroupDao.delete の説明のとおり書き換えない)。
+  func deleteGroup(_ group: WordGroup) async {
+    await perform { try await groupDao.delete(id: group.id) }
   }
 
   /// 一覧・カードの「覚えた」チェックの操作(Flutter 版の toggleWordLearned)。
@@ -89,4 +146,11 @@ final class WordStore {
       return false
     }
   }
+}
+
+/// グループの名前が使えない理由。
+enum GroupNameError: Equatable, Sendable {
+  case empty
+  case tooLong
+  case duplicate
 }

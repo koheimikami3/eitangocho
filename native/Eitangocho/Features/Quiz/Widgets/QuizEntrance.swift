@@ -46,7 +46,7 @@
                   ForEach(row, id: \.self) { option in
                     let lock = locksPro ? option.lockedOption : nil
                     QuizSourceTile(
-                      label: String(localized: option.label), count: quiz.wordCount(option),
+                      label: option.label(groups: quiz.groups), count: quiz.wordCount(option),
                       selected: option == source, locked: lock != nil
                     ) {
                       if let lock { offerPro(lock) } else { pickedSource = option }

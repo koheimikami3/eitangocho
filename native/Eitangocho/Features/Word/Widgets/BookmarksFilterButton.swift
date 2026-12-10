@@ -1,3 +1,4 @@
+import EitangochoData
 import SwiftUI
 
 /// macOS 版の全単語のブックマークの絞り込み(ツールバーの並び替えのボタンの左。iOS の MobileBookmarksFilterButton と同じ役割)。
@@ -17,11 +18,11 @@ struct BookmarksFilterButton: View {
   }
 
   var body: some View {
-    let isOn = shell.bookmarksOnly
+    let isOn = shell.groupFilter == WordGroup.bookmarkID
     BookmarkIcon(filled: isOn, color: isOn ? Color.white : colors.textAlpha(isHovered ? 75 : 55), height: px(16))
       .frame(width: px(Self.diameter), height: px(Self.diameter))
       .modifier(Surface(isOn: isOn, isHovered: isHovered))
-      .hoverTap($isHovered, in: Circle()) { shell.setBookmarksOnly(!isOn) }
+      .hoverTap($isHovered, in: Circle()) { shell.setGroupFilter(isOn ? nil : WordGroup.bookmarkID) }
       #if os(macOS)
         .pointerStyle(.link)
       #endif

@@ -107,7 +107,7 @@ struct WordListingTests {
       bookmarked[index].groupIds = [WordGroup.bookmarkID]
     }
     #expect(
-      WordListing.filteredAll(bookmarked, query: "a", order: .alphabetical, bookmarksOnly: true).map(\.word)
+      WordListing.filteredAll(bookmarked, query: "a", order: .alphabetical, groupId: WordGroup.bookmarkID).map(\.word)
         == ["banana", "date"])
     // 絞らなければ、ブックマークかどうかは並びに関係しない。
     #expect(WordListing.filteredAll(bookmarked, query: "a", order: .alphabetical).count == 3)

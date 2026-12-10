@@ -1,4 +1,5 @@
 #if os(iOS)
+  import EitangochoData
   import SwiftUI
 
   /// iOS 版の全単語のブックマークの絞り込み(並び替えの行の左。🔖 だけの丸いボタン)。
@@ -15,12 +16,12 @@
     static let diameter: CGFloat = 36
 
     var body: some View {
-      let isOn = shell.bookmarksOnly
+      let isOn = shell.groupFilter == WordGroup.bookmarkID
       MobileGlassCircleButton(
         accessibilityLabel: String(localized: .bookmarksFilter), size: Self.diameter, prominent: isOn,
         customIcon: AnyView(BookmarkIcon(filled: isOn, color: isOn ? Color.white : palette.text, height: 16))
       ) {
-        shell.setBookmarksOnly(!isOn)
+        shell.setGroupFilter(isOn ? nil : WordGroup.bookmarkID)
       }
       .accessibilityAddTraits(isOn ? .isSelected : [])
     }
