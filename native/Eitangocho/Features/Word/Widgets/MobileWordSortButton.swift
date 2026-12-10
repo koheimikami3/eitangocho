@@ -5,7 +5,7 @@
   ///
   /// 現在の並び順をラベルにしたピル形。どの順で並んでいるかがボタンを見るだけで分かるので、
   /// 既定以外のときに色で知らせる必要は無い。
-  /// 地はヘッダの 🔍・⚙、左のブックマークと同じガラスにし、色は付けない(試作。アクセント色を付けると、
+  /// 地はヘッダの 🔍・⚙、左の絞り込みと同じガラスにし、色は付けない(試作。アクセント色を付けると、
   /// 右下の ＋ と青が競うため)。
   /// 押すと OS 標準のメニューで並び順を選ぶ(試作)。8 つから 1 つ選ぶだけなので、下からせり上がるシートより
   /// 押した所に開くメニューの方が軽く、ファイル・メモなどの並び替えとも同じ作法になる。
@@ -44,8 +44,8 @@
             .foregroundStyle(palette.text)
         }
         .padding(.horizontal, 14)
-        // 高さは左のブックマークの丸と揃える。
-        .frame(height: MobileBookmarksFilterButton.diameter)
+        // 高さは左の絞り込みの丸と揃える。
+        .frame(height: MobileGroupFilterButton.diameter)
         if #available(iOS 26, *) {
           content.glassEffect(.regular.interactive(), in: .capsule)
         } else {

@@ -14,12 +14,16 @@
     let dismiss: () -> Void
 
     @Environment(\.palette) private var palette
+    @Environment(\.purchase) private var purchase
+    @Environment(\.appOverlay) private var overlay
     @State private var wordText: String
     @State private var ipa: String
     @State private var meaning: String
     @State private var exampleEn: String
     @State private var exampleTranslation: String
     @State private var partsOfSpeech: Set<PartOfSpeech>
+    /// 入れている利用者のグループの ID(ブックマークは除く。ブックマークは右上の 🔖 で即時に書く)。
+    @State private var groupIds: Set<String>
     @State private var errorMessage: String?
 
     init(word: Word, store: WordStore, language: TranslationLanguage, dismiss: @escaping () -> Void) {
@@ -33,6 +37,11 @@
       _exampleEn = State(initialValue: word.exampleEn)
       _exampleTranslation = State(initialValue: word.exampleTranslation)
       _partsOfSpeech = State(initialValue: Set(word.partsOfSpeech))
+      _groupIds = State(initialValue: Self.userGroupIds(word))
+    }
+
+    private static func userGroupIds(_ word: Word) -> Set<String> {
+      Set(word.groupIds.filter { $0 != WordGroup.bookmarkID })
     }
 
     /// 例文の訳の欄を出すか。英語の語義では出さないが、切り替える前に登録した例文の訳がある単語では、消さずに直せるよう出す。
@@ -77,6 +86,17 @@
                 label: String(localized: .fieldExampleTranslation(languageLabel)), text: $exampleTranslation,
                 lineLimit: 2...Int.max)
             }
+            // 無料の人にも出す(「＋ 新しいグループ」から Pro の案内に進めるよう、機能があることを見せる)。
+            VStack(alignment: .leading, spacing: 7) {
+              MobileFieldLabel(label: String(localized: .groupsTitle))
+              MobileGroupChipSelector(groups: store.groups, selected: groupIds) { group in
+                if groupIds.contains(group.id) { groupIds.remove(group.id) } else { groupIds.insert(group.id) }
+              } onAdd: {
+                MobileGroupNameDialog.presentCreate(store: store, purchase: purchase, overlay: overlay) { created in
+                  groupIds.insert(created.id)
+                }
+              }
+            }
           }
           if let errorMessage {
             AppText(errorMessage, style: AppTextStyle(size: 12))
@@ -108,6 +128,13 @@
       MobileDeleteConfirmDialog.present(word, store: store, onDeleted: dismiss)
     }
 
+    /// 保存するグループ。付け外ししていなければ nil(書き換えない)。
+    /// 並びはグループの並び(作った順)にし、消えたグループの ID はこのとき落とす。
+    private var editedGroupIds: [String]? {
+      guard groupIds != Self.userGroupIds(word) else { return nil }
+      return store.groups.map(\.id).filter(groupIds.contains)
+    }
+
     private func save() async {
       let headword = normalizeHeadword(wordText)
       let trimmedMeaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -130,7 +157,8 @@
           // 編集前の並びを保ち、足した品詞だけ規定の順で後ろに置く(押した順で保存すると、付け外しだけでバッジの色が変わる)。
           partsOfSpeech: partsOfSpeech.ordered(basedOn: word.partsOfSpeech),
           exampleEn: exampleEn.trimmingCharacters(in: .whitespacesAndNewlines),
-          exampleTranslation: exampleTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
+          exampleTranslation: exampleTranslation.trimmingCharacters(in: .whitespacesAndNewlines),
+          groupIds: editedGroupIds
         ))
       if saved { dismiss() }
     }

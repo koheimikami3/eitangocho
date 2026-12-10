@@ -30,7 +30,9 @@
     var body: some View {
       let shell = model.shell
       VStack(spacing: 0) {
-        MobileHeader(shell: shell, settings: model.settings, words: session.words, onSettings: openSettings)
+        MobileHeader(
+          shell: shell, settings: model.settings, words: session.words, onSettings: openSettings,
+          onEditGroups: openGroups)
           // ヘッダの下端の線をコンテンツの上に描く。
           .zIndex(1)
         TabView(selection: selection) {
@@ -172,7 +174,7 @@
       model.analytics.logScreenView("registration")
       model.overlay.presentSheet { [model, session] dismiss in
         WordRegistrationSheet(
-          settings: model.settings, dao: session.database.wordDao, wordInfo: session.wordInfo,
+          settings: model.settings, words: session.words, dao: session.database.wordDao, wordInfo: session.wordInfo,
           analytics: model.analytics, review: session.review, dismiss: dismiss,
           onRegistered: { headword in
             celebrate(headword)
@@ -242,6 +244,14 @@
       await session.reminderPrompter.onWordsAdded {
         guard !overlayCovers else { return false }
         return await MobileReminderPromptDialog.show(overlay: model.overlay)
+      }
+    }
+
+    /// 全単語の絞り込みのメニューの「グループを編集…」。グループの編集シートを開く。
+    private func openGroups() {
+      model.analytics.logScreenView("groups")
+      model.overlay.presentSheet { [session] dismiss in
+        MobileGroupsSheet(store: session.words, dismiss: dismiss)
       }
     }
 

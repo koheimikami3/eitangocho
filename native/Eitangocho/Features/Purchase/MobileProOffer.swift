@@ -26,8 +26,10 @@
           MobileProFeatureRow(label: String(localized: .proFeatureNoAds), upcoming: false)
           MobileProFeatureRow(
             label: String(localized: .proFeatureThemeColors(ThemeColor.allCases.count)), upcoming: false)
-          // クイズの入口のブックマーク・すべて・50問・全部(2.18.0)。
+          // クイズの入口のグループ(ブックマーク)・すべて・50問・全部(2.18.0)。
           MobileProFeatureRow(label: String(localized: .proFeatureQuizOptions), upcoming: false)
+          // グループの作成(3.5.0)。
+          MobileProFeatureRow(label: String(localized: .proFeatureGroups), upcoming: false)
           // 機能が増えることだけを伝え、この買い切りに含めるとは約束しない(将来の別売りの余地を残す)。
           // 機能を足したら、この行の上に 1 行増やす。
           MobileProFeatureRow(label: String(localized: .proFeatureMore), upcoming: true)

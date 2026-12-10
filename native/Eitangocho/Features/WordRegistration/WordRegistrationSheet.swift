@@ -9,18 +9,23 @@
   /// 開くたびに新しいモデルで始める(前回の入力を残さない)。
   struct WordRegistrationSheet: View {
     let settings: SettingsStore
+    /// グループの欄に並べるグループ(作ったものも含めて一覧の値で見る)。
+    let words: WordStore
     let dismiss: () -> Void
     /// 保存してシートを閉じた後に、登録した見出し語を渡して呼ぶ(カードの演出・Pro の案内など、閉じた後に重ねるもの)。
     let onRegistered: (String) -> Void
 
     @Environment(\.palette) private var palette
+    @Environment(\.purchase) private var purchase
+    @Environment(\.appOverlay) private var overlay
     @State private var model: WordRegistrationModel
 
     init(
-      settings: SettingsStore, dao: WordDao, wordInfo: any WordInfoProvider, analytics: AnalyticsLogger,
+      settings: SettingsStore, words: WordStore, dao: WordDao, wordInfo: any WordInfoProvider, analytics: AnalyticsLogger,
       review: ReviewPrompter, dismiss: @escaping () -> Void, onRegistered: @escaping (String) -> Void = { _ in }
     ) {
       self.settings = settings
+      self.words = words
       self.dismiss = dismiss
       self.onRegistered = onRegistered
       _model = State(
@@ -179,6 +184,18 @@
             MobileLabeledField(
               label: String(localized: .fieldExampleTranslation(languageLabel)), text: $model.exampleTranslation,
               lineLimit: 2...Int.max, autoFilled: model.showsBadge(.exampleTranslation))
+          }
+          // グループを 1 つも作っていない人には出さない(無料の大多数の登録の画面を長くしないため。
+          // グループがあることは編集シートの欄で知らせる)。
+          if !words.groups.isEmpty {
+            VStack(alignment: .leading, spacing: 7) {
+              MobileFieldLabel(label: String(localized: .groupsTitle))
+              MobileGroupChipSelector(groups: words.groups, selected: Set(model.groupIds)) { model.toggleGroup($0.id) } onAdd: {
+                MobileGroupNameDialog.presentCreate(store: words, purchase: purchase, overlay: overlay) { created in
+                  model.toggleGroup(created.id)
+                }
+              }
+            }
           }
         }
         if let errorMessage = errorText(language) {
