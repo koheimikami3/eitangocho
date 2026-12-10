@@ -20,10 +20,14 @@
         // 並び替えは全単語だけ(学習中は登録順のカード表示のまま)。右寄せで置き、
         // 既定の倍率でウィンドウを最小幅まで狭めると収まらないので、そのときは並び順の文字を省略して縮む。
         if shell.view == .allWords {
-          Spacer(minLength: px(16))
-          GroupFilterButton(shell: shell, store: words)
+          // 🔖・グループのチップは右寄せで置き、入り切らなければ横にスクロールする。
+          // 並び替えのボタンに優先して幅を渡し、狭まったときはチップの方から縮める。
+          GroupFilterBar(shell: shell, store: words)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.leading, px(16))
           Spacer().frame(width: px(8))
           WordSortButton(settings: settings)
+            .layoutPriority(1)
           Spacer().frame(width: px(10))
         } else {
           Spacer(minLength: 0)

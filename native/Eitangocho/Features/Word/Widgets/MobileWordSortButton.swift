@@ -45,7 +45,7 @@
         }
         .padding(.horizontal, 14)
         // 高さは左の絞り込みの丸と揃える。
-        .frame(height: MobileGroupFilterButton.diameter)
+        .frame(height: MobileGroupFilterBar.diameter)
         if #available(iOS 26, *) {
           content.glassEffect(.regular.interactive(), in: .capsule)
         } else {

@@ -63,7 +63,7 @@
     @ViewBuilder
     private func titleRowContent(_ view: MainView, showSearchAndAdd: Bool) -> some View {
       if showSearchAndAdd && shell.isSearchOpen {
-        MobileSearchField(shell: shell, namespace: glassNamespace)
+        MobileSearchField(shell: shell, namespace: glassNamespace, resultCount: searchResultCount(view))
       } else {
         HStack(spacing: 8) {
           // 件数はタイトルとベースラインで揃える(上下中央だと小さい件数がタイトルの中ほどに浮く)。
@@ -95,35 +95,37 @@
     private func title(_ view: MainView) -> LocalizedStringResource { view.mobileTitle }
 
     /// 件数はタイトルの脇に小さく出す(学習中 / 全単語のみ。検索で絞り込む前の件数)。
+    /// 全単語をグループで絞っている間は「絞った件数 / 全件」にする(下の行はチップと並び替えで埋まるため、
+    /// 絞った件数はここで伝える。2026-12-10 のユーザー判断)。
     private func count(_ view: MainView) -> String {
       switch view {
-      case .learning: String(localized: .wordCount(WordListing.learning(words.words).count))
-      case .allWords: String(localized: .wordCount(words.words.count))
-      default: ""
+      case .learning: return String(localized: .wordCount(WordListing.learning(words.words).count))
+      case .allWords:
+        let total = words.words.count
+        guard let groupId = words.liveGroupFilter(shell.groupFilter) else { return String(localized: .wordCount(total)) }
+        return String(localized: .filteredWordCount(WordListing.inGroup(words.words, groupId).count, total))
+      default: return ""
       }
     }
 
-    /// 全単語の並び替えの行。左にグループの絞り込みと表示中の件数(検索で絞り込んだ後)、右に現在の並び順のボタン。
-    ///
-    /// 件数は検索かグループで絞り込んでいるときだけ出す。絞り込んでいなければタイトルの脇の件数と同じ数の重複になり、
-    /// 検索中はタイトルの行が検索欄に置き換わって、絞り込んだ件数を伝えられるのがここだけになるため。
-    /// グループで絞った件数はタイトルの脇の件数(全単語の数)と違うので出す(ブックマークのときの 2026-11-08 のユーザー判断)。
-    /// ボタンは縮めず、幅が足りなければ件数の末尾を省略する(長い訳の言語・長い並び順の文言のとき)。
+    /// 全単語の検索欄に出す、検索(とグループの絞り込み)で残った件数。検索語が空・学習中なら出さない
+    /// (検索中はタイトルの行が検索欄に置き換わり、タイトルの脇の件数が見えなくなるため)。
+    private func searchResultCount(_ view: MainView) -> Int? {
+      guard view == .allWords, !shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        return nil
+      }
+      return WordListing.filteredAll(
+        words.words, query: shell.searchQuery, order: settings.wordSortOrder,
+        groupId: words.liveGroupFilter(shell.groupFilter)
+      ).count
+    }
+
+    /// 全単語の並び替えの行。左に 🔖 とグループのチップ(入り切らなければ横にスクロール)、右に現在の並び順のボタン。
+    /// 絞った件数はこの行に置かず、タイトルの脇(検索中は検索欄)に出す。
+    /// 並び替えのボタンは縮めず、チップの方がその手前で切れる。
     private var sortRow: some View {
-      let query = shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-      return HStack(spacing: 8) {
-        MobileGroupFilterButton(shell: shell, store: words, onEditGroups: onEditGroups)
-          .fixedSize()
-        if !query.isEmpty || words.liveGroupFilter(shell.groupFilter) != nil {
-          let shown = WordListing.filteredAll(
-            words.words, query: shell.searchQuery, order: settings.wordSortOrder,
-            groupId: words.liveGroupFilter(shell.groupFilter)
-          ).count
-          AppText(String(localized: .showingWordCount(shown)), style: AppTextStyle(size: 12))
-            .foregroundStyle(palette.textAlpha(45))
-            .lineLimit(1)
-        }
-        Spacer(minLength: 0)
+      HStack(spacing: 8) {
+        MobileGroupFilterBar(shell: shell, store: words, onEditGroups: onEditGroups)
         MobileWordSortButton(settings: settings)
           .fixedSize()
       }
