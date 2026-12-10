@@ -130,6 +130,36 @@ struct WordExportServiceTests {
     #expect(word.isBookmarked)
   }
 
+  @Test("メモは書き出しの note に出て、取り込むと戻る")
+  func roundTripsNote() async throws {
+    try await dao.insertWord(NewWord(word: "apple", meaning: "りんご", note: "赤い"), now: Self.base)
+    try await insert("banana")
+
+    let json = try await service.exportJson()
+    let words = try #require(try object(json)["words"] as? [[String: Any]])
+    let notesByWord = Dictionary(uniqueKeysWithValues: words.map { ($0["word"] as? String ?? "", $0["note"] as? String) })
+    #expect(notesByWord["apple"] == "赤い")
+    // メモが空でも書く(消したことを伝えるため)。
+    #expect(notesByWord["banana"] == "")
+
+    for word in try await dao.getAll() { try await dao.deleteWord(id: word.id) }
+    try await service.importJson(json)
+    #expect(try await dao.getAll().first { $0.word == "apple" }?.note == "赤い")
+  }
+
+  @Test("新しいファイルの note で上書きし、note の無いファイルでは手元のメモを残す", arguments: [false, true])
+  func importsNote(hasKey: Bool) async throws {
+    try await dao.insertWord(NewWord(word: "apple", meaning: "りんご", note: "赤い"), now: Self.base)
+
+    var newer = entry("apple", "リンゴ", updatedAt: Self.day(1))
+    if hasKey { newer["note"] = "青い" }
+    try await service.importJson(v1([newer]))
+
+    let word = try #require(try await dao.getAll().first)
+    #expect(word.meaning == "リンゴ")
+    #expect(word.note == (hasKey ? "青い" : "赤い"))
+  }
+
   // MARK: - グループ
 
   @Test("グループは削除したものも含めて書き出され、取り込むと戻る")

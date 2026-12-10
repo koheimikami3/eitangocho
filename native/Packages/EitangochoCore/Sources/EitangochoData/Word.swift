@@ -44,6 +44,9 @@ public struct Word: Identifiable, Hashable, Sendable {
   /// 知らない ID も書き換えずに持つ(新しい版が足したグループを古い版で消さないため)。
   public var groupIds: [String]
 
+  /// 利用者が自由に書くメモ(覚え方など)。自動入力の対象にしない。
+  public var note: String
+
   /// ブックマークか(ブックマークのグループに属するか)。
   public var isBookmarked: Bool { groupIds.contains(WordGroup.bookmarkID) }
 
@@ -62,7 +65,8 @@ public struct Word: Identifiable, Hashable, Sendable {
     correctCount: Int = 0,
     createdAt: Date,
     updatedAt: Date,
-    groupIds: [String] = []
+    groupIds: [String] = [],
+    note: String = ""
   ) {
     self.id = id
     self.word = word
@@ -79,6 +83,7 @@ public struct Word: Identifiable, Hashable, Sendable {
     self.createdAt = createdAt
     self.updatedAt = updatedAt
     self.groupIds = groupIds
+    self.note = note
   }
 }
 
@@ -159,7 +164,8 @@ extension Word: FetchableRecord {
       correctCount: row["correct_count"],
       createdAt: DatabaseTimestamp.date(row["created_at"]),
       updatedAt: DatabaseTimestamp.date(row["updated_at"]),
-      groupIds: WordGroup.decodeIds((row["group_ids"] as String?) ?? "")
+      groupIds: WordGroup.decodeIds((row["group_ids"] as String?) ?? ""),
+      note: (row["note"] as String?) ?? ""
     )
   }
 }

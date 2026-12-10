@@ -13,7 +13,7 @@ public final class AppDatabase: Sendable {
   /// v7 までは drift の `schemaVersion` と同じ番号。v8 からは Swift 版だけが上げる。
   /// v9: 単語の属するグループ(`group_ids`。お気に入りもその 1 つ)。
   /// v10: 利用者が作るグループ(`word_groups`)。
-  public static let schemaVersion = 10
+  public static let schemaVersion = 11
 
   public let writer: any DatabaseWriter
 
@@ -95,7 +95,8 @@ public final class AppDatabase: Sendable {
           "correct_count" INTEGER NOT NULL DEFAULT 0,
           "created_at" INTEGER NOT NULL,
           "updated_at" INTEGER NOT NULL,
-          "group_ids" TEXT NOT NULL DEFAULT ''
+          "group_ids" TEXT NOT NULL DEFAULT '',
+          "note" TEXT NOT NULL DEFAULT ''
         );
         CREATE TABLE "deleted_words" (
           "word" TEXT NOT NULL,
@@ -170,6 +171,10 @@ public final class AppDatabase: Sendable {
     // v9 → v10: 利用者が作るグループの表を足す(表があれば作らない)。
     if version < 10 {
       try createWordGroups(db)
+    }
+    // v10 → v11: 単語のメモの列を足す(v9 と同じく、列があれば足さない)。
+    if version < 11, try !db.columns(in: "words").contains(where: { $0.name == "note" }) {
+      try db.execute(sql: #"ALTER TABLE "words" ADD COLUMN "note" TEXT NOT NULL DEFAULT ''"#)
     }
   }
 }

@@ -116,13 +116,16 @@ struct ExportFile: Encodable {
     /// nil はキーが無い(グループを知らない Flutter 版などが書いた)ことを表し、取り込みではこちらのグループを残す。
     /// 形式の version は上げない(古い版はこのキーを無視して読める。docs/design.md「ネイティブ版への引き継ぎ」)。
     var groupIds: [String]?
+    /// メモ。v11 で足した任意のキー。nil はキーが無い(メモを知らない版が書いた)ことを表し、
+    /// 取り込みではこちらのメモを残す(`groupIds` と同じ扱い。形式の version は上げない)。
+    var note: String?
 
     private enum CodingKeys: String, CodingKey {
       case word
       case meaning = "japanese"
       case ipa, partsOfSpeech, exampleEn
       case exampleTranslation = "exampleJa"
-      case translationLanguage, audioUrl, isLearned, lastReviewedAt, correctCount, createdAt, updatedAt, groupIds
+      case translationLanguage, audioUrl, isLearned, lastReviewedAt, correctCount, createdAt, updatedAt, groupIds, note
     }
 
     init(_ word: Word) {
@@ -140,6 +143,7 @@ struct ExportFile: Encodable {
       createdAt = word.createdAt
       updatedAt = word.updatedAt
       groupIds = word.groupIds
+      note = word.note
     }
 
     /// JSON の 1 行を読む。Flutter 版(json_serializable)が読めない行は読めない扱いにする:
@@ -223,6 +227,8 @@ struct ExportFile: Encodable {
         let ids = list.compactMap { $0 as? String }
         groupIds = ids.count == list.count ? ids : nil
       }
+      // グループと同じく、型が違っても行ごと捨てず「キーが無い」と同じに扱う。
+      note = object[CodingKeys.note.rawValue] as? String
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -243,6 +249,8 @@ struct ExportFile: Encodable {
       try container.encode(updatedAt.map(ExportDate.format), forKey: .updatedAt)
       // グループが無くても空の配列を書く(キーが無いと「グループを知らない版が書いた」と読まれ、外したことが伝わらない)。
       try container.encode(groupIds ?? [], forKey: .groupIds)
+      // メモが空でも書く(キーが無いと「メモを知らない版が書いた」と読まれ、消したことが伝わらない)。
+      try container.encode(note ?? "", forKey: .note)
     }
   }
 }

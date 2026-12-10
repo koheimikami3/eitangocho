@@ -128,6 +128,22 @@ struct WordDaoTests {
     #expect(try await dao.getAll().first?.groupIds == ["bookmark", "g1"])
   }
 
+  @Test("登録と編集でメモを書き、編集の note が nil ならメモを変えない")
+  func writesNote() async throws {
+    let id = try await dao.insertWord(NewWord(word: "apple", meaning: "りんご", note: "赤い"))
+    #expect(try await dao.getAll().first?.note == "赤い")
+
+    try await rename(id, to: "Apple", now: .now)
+    #expect(try await dao.getAll().first?.note == "赤い")
+
+    try await dao.updateWord(
+      id: id,
+      WordEdit(
+        word: "apple", meaning: "りんご", ipa: "", partsOfSpeech: [], exampleEn: "", exampleTranslation: "",
+        note: ""))
+    #expect(try await dao.getAll().first?.note == "")
+  }
+
   private func rename(_ id: Int64, to word: String, now: Date) async throws {
     try await dao.updateWord(
       id: id, WordEdit(word: word, meaning: "りんご", ipa: "", partsOfSpeech: [], exampleEn: "", exampleTranslation: ""),
