@@ -18,6 +18,8 @@
     let back: String
     let exampleEn: String
     let exampleTranslation: String
+    /// 単語のメモ。答えを出したあと、例文の下に出す(空なら出さない)。
+    let note: String
     /// 発音の対象(表裏に関わらず常に英単語)。
     let englishWord: String
 
@@ -118,6 +120,12 @@
               style: AppTextStyle(size: 14, height: 1.6)
             )
             .foregroundStyle(colors.textSecondary)
+          }
+          let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+          if !trimmedNote.isEmpty {
+            Spacer().frame(height: px(16))
+            AppText(trimmedNote, style: AppTextStyle(size: 14, height: 1.6))
+              .foregroundStyle(colors.textSecondary)
           }
         }
       }

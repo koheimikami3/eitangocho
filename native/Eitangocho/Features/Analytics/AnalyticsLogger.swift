@@ -133,7 +133,7 @@ struct AnalyticsLogger {
     var parameters: [String: AnyHashable] = [
       "trigger": quizTriggerValue(trigger),
       "review_gap_bucket": reviewGapBucket(questions.map(\.lastReviewedAt), now: now),
-      "source": source?.rawValue ?? "forgotten",
+      "source": source?.analyticsValue ?? "forgotten",
     ]
     if let count { parameters["question_count"] = quizQuestionCountValue(count) }
     log("quiz_started", parameters)

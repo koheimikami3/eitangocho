@@ -47,6 +47,13 @@
           }
         }
       }
+      // 結果の画面の右上の ×(入口へ戻る)。出題中の × と同じ位置・見た目にする(3.5.0 で「条件を変える」のボタンの代わり)。
+      .overlay(alignment: .topTrailing) {
+        if quiz.phase == .done, interstitial?.isHoldingResult != true {
+          MobileQuizQuitButton { quiz.showEntrance() }
+            .padding(20)
+        }
+      }
       // 答えている間に、結果の画面のレクタングルとインタースティシャルを読み込んでおく
       // (レクタングルは幅に関わらず同じ大きさなので幅は使わない)。
       .onChange(of: quiz.phase == .active, initial: true) { _, active in
@@ -68,8 +75,7 @@
         } else {
           MobileQuizResultView(
             okCount: quiz.okCount, forgotWords: quiz.forgotWords, cycleNote: quiz.cycleNote,
-            onRetry: { quiz.retryForgotten() }, onContinue: { quiz.continueRound() },
-            onChangeConditions: { quiz.showEntrance() }, onOpenPro: onOpenSettings)
+            onContinue: { quiz.continueRound() }, onOpenPro: onOpenSettings)
         }
       case .active:
         // 出題中は body で別に組む(スクロールさせないため)。
@@ -106,6 +112,24 @@
     }
   }
 
+  /// 入口へ戻る ×(出題中の上の段と、結果の画面の右上)。確認なしで戻る(答えは 1 問ごとに記録済みで失われないため)。
+  private struct MobileQuizQuitButton: View {
+    let action: () -> Void
+
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+      MobilePressable(action: action) {
+        Image(systemName: "xmark")
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(palette.textAlpha(45))
+          .frame(width: 32, height: 32)
+          .contentShape(Rectangle())
+      }
+      .accessibilityLabel(Text(.quizQuit))
+    }
+  }
+
   /// 出題中の進捗・カード・回答ボタン。
   private struct MobileActiveQuiz: View {
     let quiz: QuizModel
@@ -129,13 +153,7 @@
             AppText(roundLabel, style: AppTextStyle(size: 12))
               .lineLimit(1)
               .frame(maxWidth: .infinity, alignment: .leading)
-            MobilePressable(action: onQuit) {
-              Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .semibold))
-                .frame(width: 32, height: 32)
-                .contentShape(Rectangle())
-            }
-            .accessibilityLabel(Text(.quizQuit))
+            MobileQuizQuitButton(action: onQuit)
           }
           // 残りの量を感覚で分からせる進捗のバー(試作)。数字はバーの横に添える。
           HStack(spacing: 10) {
@@ -155,6 +173,7 @@
             back: isJaToEn ? word.word : word.meaning,
             exampleEn: word.exampleEn,
             exampleTranslation: word.exampleTranslation,
+            note: word.note,
             englishWord: word.word)
           .id(quiz.index)
           .zIndex(-Double(quiz.index))

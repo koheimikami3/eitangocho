@@ -67,22 +67,24 @@ final class QuizModel {
   @ObservationIgnored private let analytics: AnalyticsLogger
   @ObservationIgnored private let review: ReviewPrompter
   @ObservationIgnored private let currentWords: () -> [Word]
+  @ObservationIgnored private let currentGroups: () -> [WordGroup]
   /// 入口で選んだ条件と「全部」の一巡の保存先。テストでは nil でよい(条件を覚えず、全部は毎回出題元の全体から選ぶ)。
   @ObservationIgnored private let settings: SettingsStore?
 
   private static let logger = Logger(subsystem: "com.kohei.mikami.eitangocho", category: "quiz")
 
   /// `currentWords` は今ある単語すべて。始めるたびに読んで出題元の単語を選び、ほかの画面から戻ってきたときにも
-  /// 読んで残りの出題に削除・編集を反映する。
+  /// 読んで残りの出題に削除・編集を反映する。`currentGroups` は利用者が作ったグループ(出題元の名前と、消えたグループの判定)。
   init(
     dao: WordDao, analytics: AnalyticsLogger, review: ReviewPrompter, settings: SettingsStore? = nil,
-    currentWords: @escaping () -> [Word]
+    currentWords: @escaping () -> [Word], currentGroups: @escaping () -> [WordGroup] = { [] }
   ) {
     self.settings = settings
     self.dao = dao
     self.analytics = analytics
     self.review = review
     self.currentWords = currentWords
+    self.currentGroups = currentGroups
   }
 
   /// 出題中の単語。
@@ -102,11 +104,18 @@ final class QuizModel {
   /// 入口で選ばれている出題元。保存した出題元が Pro の項目で、今 Pro でなければ(返金など)既定に戻して見せる。
   /// 保存した値は消さない(買い直したら戻るように。テーマカラーと同じ考え方)。
   /// `proUnlocked` が nil(購入状態がまだ分からない)の間は保存した値のまま(Pro の人の条件を戻さないように)。
+  /// 保存したグループが消えていたら(ほかの端末で消したときも)ブックマークに戻して見せる。
   func entranceSource(proUnlocked: Bool?) -> QuizSource {
     let words = currentWords()
-    let saved = settings?.quizSource ?? Self.defaultSource(words)
+    var saved = settings?.quizSource ?? Self.defaultSource(words)
+    if case .group(let id) = saved, id != WordGroup.bookmarkID, !currentGroups().contains(where: { $0.id == id }) {
+      saved = .bookmarks
+    }
     return saved.requiresPro && proUnlocked == false ? Self.defaultSource(words) : saved
   }
+
+  /// 利用者が作ったグループ(入口のグループの選択肢)。
+  var groups: [WordGroup] { currentGroups() }
 
   /// 入口で選ばれている問題数。Pro の項目で今 Pro でなければ 10 問に戻して見せる(nil の間は保存した値のまま)。
   func entranceCount(proUnlocked: Bool?) -> QuizQuestionCount {
@@ -359,7 +368,7 @@ extension QuizModel {
     switch round {
     case .retry: return String(localized: .quizSourceForgotten)
     case .source(let source, let count):
-      let name = String(localized: source.label)
+      let name = source.label(groups: currentGroups())
       guard count == .all, let progress = cycleProgress(source) else { return name }
       return name + " · " + String(localized: .quizCycleProgress(progress.done, progress.total))
     case nil: return ""

@@ -76,12 +76,12 @@ final class SettingsStore {
       defaults.string(forKey: key).flatMap { T(rawValue: $0) } ?? fallback
     }
     quizDirection = value(Key.quizDirection, default: .enToJa)
-    quizSource = defaults.string(forKey: Key.quizSource).flatMap(QuizSource.init(rawValue:))
+    quizSource = defaults.string(forKey: Key.quizSource).flatMap(QuizSource.init(storageKey:))
     quizQuestionCount = value(Key.quizQuestionCount, default: .ten)
     let starts = defaults.dictionary(forKey: Key.quizCycleStarts) as? [String: Double] ?? [:]
     quizCycleStarts = Dictionary(
       uniqueKeysWithValues: starts.compactMap { key, seconds in
-        QuizSource(rawValue: key).map { ($0, Date(timeIntervalSince1970: seconds)) }
+        QuizSource(storageKey: key).map { ($0, Date(timeIntervalSince1970: seconds)) }
       })
     showIpa = defaults.object(forKey: Key.showIpa) as? Bool ?? true
     deeplApiKey = defaults.string(forKey: Key.deeplApiKey) ?? ""
@@ -109,7 +109,7 @@ final class SettingsStore {
   }
 
   func setQuizSource(_ source: QuizSource) {
-    defaults.set(source.rawValue, forKey: Key.quizSource)
+    defaults.set(source.storageKey, forKey: Key.quizSource)
     quizSource = source
   }
 
@@ -122,7 +122,7 @@ final class SettingsStore {
   func setQuizCycleStart(_ source: QuizSource, _ date: Date) {
     quizCycleStarts[source] = date
     defaults.set(
-      Dictionary(uniqueKeysWithValues: quizCycleStarts.map { ($0.key.rawValue, $0.value.timeIntervalSince1970) }),
+      Dictionary(uniqueKeysWithValues: quizCycleStarts.map { ($0.key.storageKey, $0.value.timeIntervalSince1970) }),
       forKey: Key.quizCycleStarts)
   }
 

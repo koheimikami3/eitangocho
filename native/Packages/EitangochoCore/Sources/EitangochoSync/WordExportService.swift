@@ -30,9 +30,8 @@ public struct ImportResult: Equatable, Sendable {
 
 /// JSON の書き出し・取り込み(Flutter 版の WordExportService の移植)。
 ///
-/// iCloud 同期のスナップショットと手動のバックアップは同じ形式で、Flutter 版と
-/// 読み書きし合う。古い OS の端末は Flutter 版のまま同期し続けるので、
-/// **形式のバージョンは上げず、必須のキーも足さない**(docs/design.md「データ・同期」)。
+/// iCloud 同期のスナップショットと手動のバックアップは同じ形式。Flutter 版が書いたファイルも読めるが、
+/// Flutter 版が読めることは求めない(docs/design.md「ネイティブ版(native/)への引き継ぎ」)。
 /// ファイルの選択・読み書きは呼び出し側の役目で、ここは文字列 ⇔ DB の変換だけを扱う。
 public struct WordExportService: Sendable {
   /// 書き出す形式のバージョン。v1 = words のみ / v2 = deletions(削除ログ)を追加。
@@ -52,11 +51,13 @@ public struct WordExportService: Sendable {
   public func exportJson(now: Date = .now) async throws -> String {
     let words = try await database.wordDao.getAll()
     let deletions = try await database.wordDao.getDeletions()
+    let groups = try await database.wordGroupDao.getAllIncludingDeleted()
     let file = ExportFile(
       version: Self.currentVersion,
       exportedAt: now,
       words: words.map(ExportFile.Entry.init),
-      deletions: deletions.map { .init(word: $0.word, deletedAt: $0.deletedAt) })
+      deletions: deletions.map { .init(word: $0.word, deletedAt: $0.deletedAt) },
+      groups: groups.map(ExportFile.Group.init))
     let encoder = JSONEncoder()
     // キーの並びを固定する(並びに意味は無いが、同じ内容なら同じ文字列になるように)。
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -72,6 +73,7 @@ public struct WordExportService: Sendable {
   ///   createdAt は DB 側を保つ)。それ以外は変更なし
   /// - グループ(お気に入りなど)は内容と一緒に上書きする。ただしファイルの単語に `groupIds` のキーが無ければ
   ///   (グループを知らない版が書いた)、こちらのグループを残す
+  /// - メモも同じく内容と一緒に上書きし、`note` のキーが無ければこちらのメモを残す
   /// - クイズの回答の実績は単語の勝敗と切り離し、lastReviewedAt はファイルと DB の新しい方、
   ///   correctCount は大きい方を採る(手動の取り込みでも古いバックアップで回数を減らさない)
   /// - word / japanese の欠落・型の不正・空文字の行は飛ばして続ける
@@ -79,6 +81,8 @@ public struct WordExportService: Sendable {
   /// - 削除ログは、同じキーの単語がローカルにあり deletedAt がその updatedAt より
   ///   新しければ消す。ローカルに無くてもログ自体は取り込む(第 3 の端末へ伝えるため)
   /// - 同じキーが words と deletions の両方にあれば、新しい方の操作を採る
+  /// - 利用者が作ったグループは ID ごとに updatedAt が新しい方を採る(削除も 1 つの更新)。
+  ///   ファイルに `groups` のキーが無ければ(グループより前の版が書いた)、こちらのグループを変えない
   /// - 全体を 1 トランザクションで行う
   ///
   /// `respectLocalDeletions` はこちらの削除ログを尊重するかどうか。
@@ -103,6 +107,8 @@ public struct WordExportService: Sendable {
     // v1 には deletions が無い。型が違う場合も欠落と同じく空として扱い、
     // 単語本体の取り込みまで巻き添えで失敗させない。
     let deletionsByKey = Self.parseDeletions(root["deletions"] as? [Any] ?? [])
+    // 読めない 1 件は捨てて続ける(グループのために単語の取り込みまで失敗させない)。
+    let groups = (root["groups"] as? [Any] ?? []).compactMap { ExportFile.Group(json: $0)?.wordGroup }
 
     let dao = database.wordDao
     var existingByKey: [String: Word] = [:]
@@ -198,7 +204,8 @@ public struct WordExportService: Sendable {
       updates: updates + quizProgressUpdates,
       deleteIds: deleteIds,
       // ローカルに単語が無い分も含め、ログはすべて取り込む。
-      deletions: deletionsByKey.elements.map { DeletedWord(word: $0.key, deletedAt: $0.value) })
+      deletions: deletionsByKey.elements.map { DeletedWord(word: $0.key, deletedAt: $0.value) },
+      groups: groups)
 
     result.added = inserts.count
     result.updated = updates.count
@@ -256,7 +263,7 @@ private struct PlannedEntry {
       exampleEn: entry.exampleEn, exampleTranslation: entry.exampleTranslation,
       translationLanguage: entry.translationLanguage, audioUrl: entry.audioUrl,
       isLearned: entry.isLearned, lastReviewedAt: lastReviewedAt, correctCount: correctCount,
-      createdAt: createdAt, updatedAt: updatedAt, groupIds: entry.groupIds)
+      createdAt: createdAt, updatedAt: updatedAt, groupIds: entry.groupIds, note: entry.note)
   }
 }
 

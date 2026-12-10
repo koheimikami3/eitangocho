@@ -7,12 +7,13 @@ import GRDB
 /// `PRAGMA user_version` で持ち、drift の番号を引き継ぐ。GRDB の
 /// `DatabaseMigrator` は使わない(`grdb_migrations` 表を作らない)。ファイルを
 /// drift と互換のまま保てば、Flutter に戻す版が必要になってもそのまま開ける。
-/// 今後スキーマを変えるときは v10 以降にし、列・テーブルの追加だけにする
+/// 今後スキーマを変えるときは v11 以降にし、列・テーブルの追加だけにする
 /// (docs/design.md「データ・同期」)。
 public final class AppDatabase: Sendable {
   /// v7 までは drift の `schemaVersion` と同じ番号。v8 からは Swift 版だけが上げる。
   /// v9: 単語の属するグループ(`group_ids`。お気に入りもその 1 つ)。
-  public static let schemaVersion = 9
+  /// v10: 利用者が作るグループ(`word_groups`)。
+  public static let schemaVersion = 11
 
   public let writer: any DatabaseWriter
 
@@ -51,6 +52,7 @@ public final class AppDatabase: Sendable {
   public var wordDao: WordDao { WordDao(writer: writer) }
   public var ejdictDao: EjdictDao { EjdictDao(writer: writer) }
   public var dictionaryCacheDao: DictionaryCacheDao { DictionaryCacheDao(writer: writer) }
+  public var wordGroupDao: WordGroupDao { WordGroupDao(writer: writer) }
 
   // MARK: - スキーマ
 
@@ -93,7 +95,8 @@ public final class AppDatabase: Sendable {
           "correct_count" INTEGER NOT NULL DEFAULT 0,
           "created_at" INTEGER NOT NULL,
           "updated_at" INTEGER NOT NULL,
-          "group_ids" TEXT NOT NULL DEFAULT ''
+          "group_ids" TEXT NOT NULL DEFAULT '',
+          "note" TEXT NOT NULL DEFAULT ''
         );
         CREATE TABLE "deleted_words" (
           "word" TEXT NOT NULL,
@@ -111,6 +114,21 @@ public final class AppDatabase: Sendable {
           "fetched_at" INTEGER NOT NULL,
           PRIMARY KEY ("word")
         );
+        """)
+    try createWordGroups(db)
+  }
+
+  /// 利用者が作るグループ(v10。Swift 版だけの表)。
+  private static func createWordGroups(_ db: Database) throws {
+    try db.execute(
+      sql: """
+        CREATE TABLE IF NOT EXISTS "word_groups" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "name" TEXT NOT NULL,
+          "created_at" INTEGER NOT NULL,
+          "updated_at" INTEGER NOT NULL,
+          "deleted_at" INTEGER NULL
+        )
         """)
   }
 
@@ -149,6 +167,14 @@ public final class AppDatabase: Sendable {
     // Flutter 版に戻しても列が残るだけで読み書きできる)。v4 と同じく、列があれば足さない。
     if version < 9, try !db.columns(in: "words").contains(where: { $0.name == "group_ids" }) {
       try db.execute(sql: #"ALTER TABLE "words" ADD COLUMN "group_ids" TEXT NOT NULL DEFAULT ''"#)
+    }
+    // v9 → v10: 利用者が作るグループの表を足す(表があれば作らない)。
+    if version < 10 {
+      try createWordGroups(db)
+    }
+    // v10 → v11: 単語のメモの列を足す(v9 と同じく、列があれば足さない)。
+    if version < 11, try !db.columns(in: "words").contains(where: { $0.name == "note" }) {
+      try db.execute(sql: #"ALTER TABLE "words" ADD COLUMN "note" TEXT NOT NULL DEFAULT ''"#)
     }
   }
 }

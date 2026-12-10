@@ -104,10 +104,6 @@ xcodebuild -project native/Eitangocho.xcodeproj -scheme Eitangocho -destination 
 xcodebuild -project native/Eitangocho.xcodeproj -scheme Eitangocho -destination 'generic/platform=iOS Simulator' build
 ```
 
-- Swift 版が書き出した JSON を Flutter 版が読めることは
-  `test/features/settings/data/native_export_compat_test.dart` で確かめる。書き出しの形を変えたら
-  `UPDATE_FIXTURES=1 swift test --package-path native/Packages/EitangochoCore` で固定データを作り直し、
-  そのテストも通す
 - Swift 版の Dev ビルドを入れると Flutter 版の Dev ビルドを置き換える(Bundle ID が同じ)。
   Flutter 版を入れ直すと、引き継いだ時点の元ファイルで起動する
 

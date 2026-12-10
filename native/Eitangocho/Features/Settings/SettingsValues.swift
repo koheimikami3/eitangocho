@@ -73,14 +73,62 @@ enum QuizDirection: String, CaseIterable, Sendable {
   }
 }
 
-/// クイズの出題元(iOS のクイズの入口で選ぶ)。rawValue は UserDefaults に保存する名前で、計測の値も兼ねる。
+/// クイズの出題元(クイズの入口で選ぶ)。`storageKey` は UserDefaults に保存する名前。
 ///
-/// 学習中・学習済みは状態、ブックマークは印なので重なりうる(ブックマークは学習状態に関係なく印の付いた単語)。
-enum QuizSource: String, CaseIterable, Sendable {
+/// 学習中・学習済みは状態、グループ(ブックマークを含む)は印なので重なりうる(グループは学習状態に関係なく属する単語)。
+/// 入口のタイルは学習中・学習済み・グループ・すべての 4 枚で、グループのタイルからブックマークか利用者のグループを選ぶ。
+enum QuizSource: Hashable, Sendable {
   case learning
   case learned
-  case bookmarks
+  /// グループ(ID)。ブックマークは `WordGroup.bookmarkID`。
+  case group(String)
   case all
+
+  /// ブックマークのグループ。テストの引数(アクターの外で評価される)からも使うので nonisolated にする。
+  nonisolated static let bookmarks = QuizSource.group(WordGroup.bookmarkID)
+
+  /// 保存する名前から戻す。知らない名前は nil。
+  init?(storageKey: String) {
+    switch storageKey {
+    case "learning": self = .learning
+    case "learned": self = .learned
+    case "bookmarks": self = .bookmarks
+    case "all": self = .all
+    default:
+      guard storageKey.hasPrefix(Self.groupPrefix) else { return nil }
+      let id = String(storageKey.dropFirst(Self.groupPrefix.count))
+      guard !id.isEmpty else { return nil }
+      self = .group(id)
+    }
+  }
+
+  private static let groupPrefix = "group:"
+
+  /// 保存する名前。ブックマークはグループを足す前と同じ "bookmarks" にして、保存した条件と一巡の進み具合を引き継ぐ。
+  var storageKey: String {
+    switch self {
+    case .learning: "learning"
+    case .learned: "learned"
+    case .group(WordGroup.bookmarkID): "bookmarks"
+    case .group(let id): Self.groupPrefix + id
+    case .all: "all"
+    }
+  }
+
+  /// 計測の値(quiz_started の source)。利用者のグループは ID を送らず `group` にまとめる。
+  var analyticsValue: String {
+    switch self {
+    case .group(WordGroup.bookmarkID): "bookmarks"
+    case .group: "group"
+    default: storageKey
+    }
+  }
+
+  /// グループの出題元か(ブックマークを含む)。
+  var isGroup: Bool {
+    if case .group = self { return true }
+    return false
+  }
 
   /// Pro で解放する出題元か。使い込んでいる人ほど欲しくなるものを Pro にし、
   /// 入口の離脱を減らす学習中・学習済みは無料にする(2026-11 のユーザーの判断)。
@@ -90,17 +138,19 @@ enum QuizSource: String, CaseIterable, Sendable {
   var lockedOption: QuizLockedOption? {
     switch self {
     case .learning, .learned: nil
-    case .bookmarks: .sourceBookmarks
+    case .group: .sourceGroup
     case .all: .sourceAll
     }
   }
 
-  var label: LocalizedStringResource {
+  /// 画面に出す名前。利用者のグループはその名前(消えていたら「グループ」)。
+  func label(groups: [WordGroup]) -> String {
     switch self {
-    case .learning: .quizSourceLearning
-    case .learned: .quizSourceLearned
-    case .bookmarks: .quizSourceBookmarks
-    case .all: .quizSourceAll
+    case .learning: String(localized: .quizSourceLearning)
+    case .learned: String(localized: .quizSourceLearned)
+    case .group(WordGroup.bookmarkID): String(localized: .quizSourceBookmarks)
+    case .group(let id): groups.first { $0.id == id }?.name ?? String(localized: .quizSourceGroup)
+    case .all: String(localized: .quizSourceAll)
     }
   }
 
@@ -109,7 +159,7 @@ enum QuizSource: String, CaseIterable, Sendable {
     switch self {
     case .learning: WordListing.learning(words)
     case .learned: WordListing.learned(words)
-    case .bookmarks: WordListing.bookmarked(words)
+    case .group(let id): WordListing.inGroup(words, id)
     case .all: words
     }
   }

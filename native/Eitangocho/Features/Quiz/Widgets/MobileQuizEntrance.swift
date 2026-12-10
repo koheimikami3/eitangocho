@@ -22,6 +22,8 @@
     /// 画面の上で選び直している間の出題元・問題数。始めるまでは保存しない(nil は保存した値を使う)。
     @State private var pickedSource: QuizSource?
     @State private var pickedCount: QuizQuestionCount?
+    /// グループのタイルに出すグループ。グループ以外の出題元を選んでいる間も、最後に選んだグループを出し続ける。
+    @State private var pickedGroup: QuizSource?
 
     private static let tileColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
 
@@ -41,13 +43,27 @@
           // 出題元は 2×2 のタイル(試作)。名前・語数・鍵を 1 枚に載せ、縦を詰めて入口がスクロールなしで収まりやすくする。
           MobileQuizEntranceGroup(title: String(localized: .quizSourceHeader)) {
             LazyVGrid(columns: Self.tileColumns, spacing: 10) {
-              ForEach(QuizSource.allCases, id: \.self) { option in
+              let groupSource = source.isGroup ? source : (pickedGroup ?? .bookmarks)
+              ForEach([QuizSource.learning, .learned, groupSource, .all], id: \.self) { option in
                 let lock = locksPro ? option.lockedOption : nil
-                MobileQuizSourceTile(
-                  label: String(localized: option.label), count: quiz.wordCount(option), selected: option == source,
-                  locked: lock != nil
-                ) {
-                  if let lock { offerPro(lock) } else { pickedSource = option }
+                let tile = MobileQuizSourceTile(
+                  label: option.label(groups: quiz.groups), count: quiz.wordCount(option), selected: option == source,
+                  locked: lock != nil, picksGroup: option.isGroup && lock == nil && !quiz.groups.isEmpty)
+                if let lock {
+                  MobilePressable(style: .card, action: { offerPro(lock) }) { tile }
+                } else if option.isGroup && !quiz.groups.isEmpty {
+                  // グループを作っていれば、押すとブックマークと各グループから選ぶ(タイルは 1 枚のまま増やさない)。
+                  Menu {
+                    ForEach([QuizSource.bookmarks] + quiz.groups.map { .group($0.id) }, id: \.self) { group in
+                      Toggle(isOn: isPicked(group, current: source)) {
+                        Text(verbatim: "\(group.label(groups: quiz.groups))  \(String(localized: .quizWordCount(quiz.wordCount(group))))")
+                      }
+                    }
+                  } label: {
+                    tile
+                  }
+                } else {
+                  MobilePressable(style: .card, action: { pickedSource = option }) { tile }
                 }
               }
             }
@@ -94,6 +110,16 @@
       }
     }
 
+    /// グループのメニューの項目を選んでいるか。選んだら出題元にする(選んでいるものを押し直しても外れない)。
+    private func isPicked(_ group: QuizSource, current: QuizSource) -> Binding<Bool> {
+      Binding(
+        get: { current == group },
+        set: { _ in
+          pickedGroup = group
+          pickedSource = group
+        })
+    }
+
     private func offerPro(_ option: QuizLockedOption) {
       analytics.logQuizOptionLockedTapped(option)
       if let purchase {
@@ -102,19 +128,21 @@
     }
   }
 
-  /// 出題元のタイル。選んでいるものはアクセントの淡い地 + アクセントの枠、それ以外は面の色 + 影。
+  /// 出題元のタイル(押す動作は持たず、呼び出し元がボタンかメニューで包む)。
+  /// 選んでいるものはアクセントの淡い地 + アクセントの枠、それ以外は面の色 + 影。
   private struct MobileQuizSourceTile: View {
     let label: String
     let count: Int
     let selected: Bool
     let locked: Bool
-    let action: () -> Void
+    /// 押すとグループを選ぶメニューが開くか。開くなら上下の矢印を添える(押しても即座に選ばれないことを示す)。
+    var picksGroup = false
 
     @Environment(\.palette) private var palette
 
     var body: some View {
       let shape = RoundedRectangle(cornerRadius: AppDimensions.mobileCardRadius)
-      MobilePressable(style: .card, action: action) {
+      Group {
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 6) {
             AppText(label, style: AppTextStyle(size: 15, weight: .w600))
@@ -125,6 +153,10 @@
             if locked {
               // 切り替えの鍵と同じ、小さなグレーの鍵。アクセント色の丸だと、選べない印が選んでいるタイルより目立つため。
               MobileQuizLockMark()
+            } else if picksGroup {
+              Image(systemName: "chevron.up.chevron.down")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(selected ? palette.accentOnSoft : palette.textAlpha(45))
             }
           }
           AppText(.quizWordCount(count), style: AppTextStyle(size: 12))
@@ -136,6 +168,7 @@
         .overlay(shape.strokeBorder(selected ? palette.accentLine : .clear, lineWidth: 1.5))
         .appShadows(selected ? [] : palette.elevation, in: shape, scale: 1)
       }
+      .contentShape(shape)
       .accessibilityAddTraits(selected ? .isSelected : [])
     }
   }

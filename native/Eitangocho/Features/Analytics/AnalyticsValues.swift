@@ -53,11 +53,14 @@ enum ProPurchaseSource: String, Sendable {
   case proPrompt
   /// クイズの入口の鍵付きの項目の案内(MobileProOfferDialog。2.18.0)。
   case quiz
+  /// グループを作ろうとしたときの案内(3.5.0)。
+  case group
 }
 
 /// クイズの入口で押された鍵付きの項目(quiz_option_locked_tapped の option)。
 enum QuizLockedOption: String, Sendable {
-  case sourceBookmarks
+  /// 出題元のグループ(ブックマーク・利用者のグループ)。3.5.0 まではブックマークだけで source_bookmarks と送っていた。
+  case sourceGroup
   case sourceAll
   case countThirty
   case countFifty

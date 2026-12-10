@@ -44,6 +44,9 @@ public struct Word: Identifiable, Hashable, Sendable {
   /// 知らない ID も書き換えずに持つ(新しい版が足したグループを古い版で消さないため)。
   public var groupIds: [String]
 
+  /// 利用者が自由に書くメモ(覚え方など)。自動入力の対象にしない。
+  public var note: String
+
   /// ブックマークか(ブックマークのグループに属するか)。
   public var isBookmarked: Bool { groupIds.contains(WordGroup.bookmarkID) }
 
@@ -62,7 +65,8 @@ public struct Word: Identifiable, Hashable, Sendable {
     correctCount: Int = 0,
     createdAt: Date,
     updatedAt: Date,
-    groupIds: [String] = []
+    groupIds: [String] = [],
+    note: String = ""
   ) {
     self.id = id
     self.word = word
@@ -79,16 +83,40 @@ public struct Word: Identifiable, Hashable, Sendable {
     self.createdAt = createdAt
     self.updatedAt = updatedAt
     self.groupIds = groupIds
+    self.note = note
   }
 }
 
-/// 単語を分けるグループ。
+/// 単語を分けるグループ(`word_groups` テーブルの 1 行。利用者が作るもの)。
 ///
 /// ブックマークは、最初からある消せないグループとして扱う(写真アプリのお気に入りアルバムと同じ考え方)。
-/// 後で利用者が作るグループを足すときも、単語の側は同じ `group_ids` の列で持つ。
-public enum WordGroup {
+/// ブックマークはこの表に行を持たず、固定の ID(`bookmarkID`)だけで表す。
+/// 単語の側はどちらも同じ `group_ids` の列で持つ。
+public struct WordGroup: Identifiable, Hashable, Sendable {
   /// ブックマークのグループの ID。同期の JSON にも書くので変えない。
   public static let bookmarkID = "bookmark"
+
+  /// 名前の最大の文字数(前後の空白を除いた長さ)。
+  public static let maxNameLength = 20
+
+  /// 端末をまたいで同じグループを指す ID(UUID の文字列)。消したグループの ID は再利用しない。
+  public var id: String
+  public var name: String
+  public var createdAt: Date
+
+  /// 名前の変更・削除の日時。同期では ID ごとにこれが新しい方を採る。
+  public var updatedAt: Date
+
+  /// 削除した日時。消したことを同期で伝えるため、行は消さずに残す(トゥームストーン)。
+  public var deletedAt: Date?
+
+  public init(id: String, name: String, createdAt: Date, updatedAt: Date, deletedAt: Date? = nil) {
+    self.id = id
+    self.name = name
+    self.createdAt = createdAt
+    self.updatedAt = updatedAt
+    self.deletedAt = deletedAt
+  }
 
   /// `group_ids` の列の値(CSV)を ID の並びにする。品詞の列と同じ形。
   public static func decodeIds(_ csv: String) -> [String] {
@@ -98,6 +126,23 @@ public enum WordGroup {
   /// ID の並びを `group_ids` の列の値(CSV)にする。
   public static func encodeIds(_ ids: [String]) -> String {
     ids.joined(separator: ",")
+  }
+
+  /// 名前の重複の判定に使うキー(前後の空白を除き、大文字小文字を区別しない)。
+  public static func nameKey(_ name: String) -> String {
+    name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+  }
+}
+
+extension WordGroup: FetchableRecord {
+  public init(row: Row) {
+    let deletedAt: Int64? = row["deleted_at"]
+    self.init(
+      id: row["id"],
+      name: row["name"],
+      createdAt: DatabaseTimestamp.date(row["created_at"]),
+      updatedAt: DatabaseTimestamp.date(row["updated_at"]),
+      deletedAt: deletedAt.map(DatabaseTimestamp.date))
   }
 }
 
@@ -119,7 +164,8 @@ extension Word: FetchableRecord {
       correctCount: row["correct_count"],
       createdAt: DatabaseTimestamp.date(row["created_at"]),
       updatedAt: DatabaseTimestamp.date(row["updated_at"]),
-      groupIds: WordGroup.decodeIds((row["group_ids"] as String?) ?? "")
+      groupIds: WordGroup.decodeIds((row["group_ids"] as String?) ?? ""),
+      note: (row["note"] as String?) ?? ""
     )
   }
 }

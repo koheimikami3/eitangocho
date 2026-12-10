@@ -44,6 +44,9 @@ nonisolated struct AppPalette: Equatable, Sendable {
   /// 押下中のカード・行の地(--pressBg)
   var pressBackground: Color { isDark ? Color(argb: 0xFF32_3238) : Color(argb: 0xFFED_EEF1) }
 
+  /// 影も縁も付けない平らなチップの地(全単語のグループの絞り込み)。白い面・ダークの面の上で淡く浮く灰色。
+  var chipFill: Color { isDark ? Color(argb: 0xFF33_3337) : Color(argb: 0xFFEE_EFF2) }
+
   // MARK: - 文字・状態色
 
   /// 本文色(--text)

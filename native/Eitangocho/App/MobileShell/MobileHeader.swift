@@ -1,7 +1,7 @@
 #if os(iOS)
   import SwiftUI
 
-  /// iOS 版のヘッダ(Flutter 版の MobileHeader)。ビュー名・件数・🔍・⚙・検索欄・全単語の並び替えの行。
+  /// iOS 版のヘッダ(Flutter 版の MobileHeader)。ビュー名・件数・並び替え・🔍・⚙・検索欄・全単語のグループの行。
   ///
   /// 🔍 は学習中 / 全単語のときだけ出す(＋ は右下に浮かせる。MobileAddButton)。⚙(設定を開く)はどのタブでも出す(試作)。検索欄は 🔍 で開き、検索語がある間は開いたまま(MainShellModel)。
   /// 下端は線ではなく影で区切る。影はコンテンツの上に落ちるので、シェルがヘッダを前面に置く。
@@ -10,6 +10,8 @@
     let settings: SettingsStore
     let words: WordStore
     let onSettings: () -> Void
+    /// 絞り込みのメニューの「グループを編集…」。
+    let onEditGroups: () -> Void
 
     @Environment(\.palette) private var palette
     /// 🔍 の丸と検索欄のガラスを結ぶ(形を変えるアニメーション)。
@@ -25,10 +27,8 @@
         titleRow(view, showSearchAndAdd: showSearchAndAdd)
           .frame(minHeight: 44)
         if view == .allWords {
-          // 並び替えは全単語だけ(学習中は登録順のカード表示のまま)。
-          // 右上の 🔍・＋ は 44pt の丸で、Flutter 版の「＋ 登録」の文字のボタンより背が高い。
-          // 4pt だと並び替えのボタンと上下に接して見えるので 12pt 空ける。
-          sortRow
+          // グループの行は全単語だけ。右上の丸(44pt)と上下に接して見えないよう 12pt 空ける。
+          MobileGroupFilterBar(shell: shell, store: words, onEditGroups: onEditGroups)
             .padding(.top, 12)
             .padding(.bottom, 10)
         } else {
@@ -61,7 +61,7 @@
     @ViewBuilder
     private func titleRowContent(_ view: MainView, showSearchAndAdd: Bool) -> some View {
       if showSearchAndAdd && shell.isSearchOpen {
-        MobileSearchField(shell: shell, namespace: glassNamespace)
+        MobileSearchField(shell: shell, namespace: glassNamespace, resultCount: searchResultCount(view))
       } else {
         HStack(spacing: 8) {
           // 件数はタイトルとベースラインで揃える(上下中央だと小さい件数がタイトルの中ほどに浮く)。
@@ -76,6 +76,10 @@
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
+          // 並び替えは全単語だけ(学習中は登録順のカード表示のまま)。
+          if view == .allWords {
+            MobileWordSortButton(settings: settings)
+          }
           MobileHeaderButtons(
             namespace: glassNamespace, showsSearch: showSearchAndAdd,
             onSearch: { withAnimation(MobileSearchField.toggleAnimation) { shell.openSearch() } }, onSettings: onSettings)
@@ -93,37 +97,29 @@
     private func title(_ view: MainView) -> LocalizedStringResource { view.mobileTitle }
 
     /// 件数はタイトルの脇に小さく出す(学習中 / 全単語のみ。検索で絞り込む前の件数)。
+    /// 全単語をグループで絞っている間は「絞った件数 / 全件」にする(下の行はチップで埋まるため、
+    /// 絞った件数はここで伝える。2026-12-10 のユーザー判断)。
     private func count(_ view: MainView) -> String {
       switch view {
-      case .learning: String(localized: .wordCount(WordListing.learning(words.words).count))
-      case .allWords: String(localized: .wordCount(words.words.count))
-      default: ""
+      case .learning: return String(localized: .wordCount(WordListing.learning(words.words).count))
+      case .allWords:
+        let total = words.words.count
+        guard let groupId = words.liveGroupFilter(shell.groupFilter) else { return String(localized: .wordCount(total)) }
+        return String(localized: .filteredWordCount(WordListing.inGroup(words.words, groupId).count, total))
+      default: return ""
       }
     }
 
-    /// 全単語の並び替えの行。左にブックマークの絞り込みと表示中の件数(検索で絞り込んだ後)、右に現在の並び順のボタン。
-    ///
-    /// 件数は検索かブックマークで絞り込んでいるときだけ出す。絞り込んでいなければタイトルの脇の件数と同じ数の重複になり、
-    /// 検索中はタイトルの行が検索欄に置き換わって、絞り込んだ件数を伝えられるのがここだけになるため。
-    /// ブックマークで絞った件数はタイトルの脇の件数(全単語の数)と違うので出す(2026-11-08 のユーザー判断)。
-    /// ボタンは縮めず、幅が足りなければ件数の末尾を省略する(長い訳の言語・長い並び順の文言のとき)。
-    private var sortRow: some View {
-      let query = shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-      return HStack(spacing: 8) {
-        MobileBookmarksFilterButton(shell: shell)
-          .fixedSize()
-        if !query.isEmpty || shell.bookmarksOnly {
-          let shown = WordListing.filteredAll(
-            words.words, query: shell.searchQuery, order: settings.wordSortOrder, bookmarksOnly: shell.bookmarksOnly
-          ).count
-          AppText(String(localized: .showingWordCount(shown)), style: AppTextStyle(size: 12))
-            .foregroundStyle(palette.textAlpha(45))
-            .lineLimit(1)
-        }
-        Spacer(minLength: 0)
-        MobileWordSortButton(settings: settings)
-          .fixedSize()
+    /// 全単語の検索欄に出す、検索(とグループの絞り込み)で残った件数。検索語が空・学習中なら出さない
+    /// (検索中はタイトルの行が検索欄に置き換わり、タイトルの脇の件数が見えなくなるため)。
+    private func searchResultCount(_ view: MainView) -> Int? {
+      guard view == .allWords, !shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        return nil
       }
+      return WordListing.filteredAll(
+        words.words, query: shell.searchQuery, order: settings.wordSortOrder,
+        groupId: words.liveGroupFilter(shell.groupFilter)
+      ).count
     }
   }
 

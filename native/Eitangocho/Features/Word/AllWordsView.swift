@@ -15,8 +15,9 @@ struct AllWordsView: View {
   @Environment(\.appOverlay) private var overlay
 
   var body: some View {
+    let groupId = store.liveGroupFilter(shell.groupFilter)
     let words = WordListing.filteredAll(
-      store.words, query: shell.searchQuery, order: settings.wordSortOrder, bookmarksOnly: shell.bookmarksOnly)
+      store.words, query: shell.searchQuery, order: settings.wordSortOrder, groupId: groupId)
     let language = settings.translationLanguage
     GeometryReader { geometry in
       // 列幅は素の値で決める(倍率を掛ける前の幅に直す)。
@@ -42,12 +43,12 @@ struct AllWordsView: View {
                   })
               }
             }
-            // ブックマークで絞っていて 1 語も付いていなければ、🔖 の付け方を案内する(単語が無いのではないため)。
-            // 付いていても検索で 0 語になったときは、この案内は出さない。
-            if words.isEmpty && shell.bookmarksOnly && !store.words.isEmpty
-              && !store.words.contains(where: \.isBookmarked)
-            {
-              AppText(.noBookmarksYet, style: AppTextStyle(size: 13, height: 1.6))
+            // グループで絞っていて 1 語も入っていなければ、そう伝える(単語が無いのではないため)。
+            // 入っていても検索で 0 語になったときは、この案内は出さない。
+            if words.isEmpty, let groupId, !store.words.isEmpty, WordListing.inGroup(store.words, groupId).isEmpty {
+              AppText(
+                groupId == WordGroup.bookmarkID ? .noBookmarksYet : .noWordsInGroupYet,
+                style: AppTextStyle(size: 13, height: 1.6))
                 .foregroundStyle(colors.textTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.top, px(48))

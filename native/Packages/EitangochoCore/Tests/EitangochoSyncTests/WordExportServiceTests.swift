@@ -130,6 +130,94 @@ struct WordExportServiceTests {
     #expect(word.isBookmarked)
   }
 
+  @Test("メモは書き出しの note に出て、取り込むと戻る")
+  func roundTripsNote() async throws {
+    try await dao.insertWord(NewWord(word: "apple", meaning: "りんご", note: "赤い"), now: Self.base)
+    try await insert("banana")
+
+    let json = try await service.exportJson()
+    let words = try #require(try object(json)["words"] as? [[String: Any]])
+    let notesByWord = Dictionary(uniqueKeysWithValues: words.map { ($0["word"] as? String ?? "", $0["note"] as? String) })
+    #expect(notesByWord["apple"] == "赤い")
+    // メモが空でも書く(消したことを伝えるため)。
+    #expect(notesByWord["banana"] == "")
+
+    for word in try await dao.getAll() { try await dao.deleteWord(id: word.id) }
+    try await service.importJson(json)
+    #expect(try await dao.getAll().first { $0.word == "apple" }?.note == "赤い")
+  }
+
+  @Test("新しいファイルの note で上書きし、note の無いファイルでは手元のメモを残す", arguments: [false, true])
+  func importsNote(hasKey: Bool) async throws {
+    try await dao.insertWord(NewWord(word: "apple", meaning: "りんご", note: "赤い"), now: Self.base)
+
+    var newer = entry("apple", "リンゴ", updatedAt: Self.day(1))
+    if hasKey { newer["note"] = "青い" }
+    try await service.importJson(v1([newer]))
+
+    let word = try #require(try await dao.getAll().first)
+    #expect(word.meaning == "リンゴ")
+    #expect(word.note == (hasKey ? "青い" : "赤い"))
+  }
+
+  // MARK: - グループ
+
+  @Test("グループは削除したものも含めて書き出され、取り込むと戻る")
+  func roundTripsGroups() async throws {
+    let groups = database.wordGroupDao
+    try await groups.insert(name: "TOEIC", id: "g1", now: Self.base)
+    try await groups.insert(name: "Old", id: "g2", now: Self.base)
+    try await groups.delete(id: "g2", now: Self.day(1))
+
+    let json = try await service.exportJson()
+    let written = try #require(try object(json)["groups"] as? [[String: Any]])
+    #expect(written.map { $0["id"] as? String } == ["g1", "g2"])
+    #expect(written.first?["name"] as? String == "TOEIC")
+    #expect(written.first?["deletedAt"] is NSNull)
+    #expect(written.last?["deletedAt"] as? String == "2026-01-02T00:00:00.000Z")
+
+    let other = try AppDatabase.inMemory()
+    try await WordExportService(database: other).importJson(json)
+    #expect(try await other.wordGroupDao.getAll().map(\.name) == ["TOEIC"])
+    #expect(try await other.wordGroupDao.getAllIncludingDeleted().count == 2)
+  }
+
+  @Test("ファイルのグループは ID ごとに新しい方を採り、groups の無いファイルでは手元を変えない")
+  func mergesGroupsByUpdatedAt() async throws {
+    let groups = database.wordGroupDao
+    try await groups.insert(name: "Local", id: "g1", now: Self.day(1))
+
+    var file = try object(v1([]))
+    file["groups"] = [
+      group("g1", "Older", updatedAt: Self.base),
+      group("g2", "Remote", updatedAt: Self.base),
+      ["id": "broken"],
+    ]
+    try await service.importJson(serialize(file))
+    // 並びは作った順(Remote の方が古い)。
+    #expect(try await groups.getAll().map(\.name) == ["Remote", "Local"])
+
+    var renamed = try object(v1([]))
+    renamed["groups"] = [group("g1", "Renamed", createdAt: Self.day(1), updatedAt: Self.day(2))]
+    try await service.importJson(serialize(renamed))
+    #expect(try await groups.getAll().map(\.name) == ["Remote", "Renamed"])
+
+    try await service.importJson(v1([]))
+    #expect(try await groups.getAll().count == 2)
+  }
+
+  @Test("ファイル側で新しく削除したグループは、こちらでも消える")
+  func appliesGroupDeletion() async throws {
+    let groups = database.wordGroupDao
+    try await groups.insert(name: "TOEIC", id: "g1", now: Self.base)
+
+    var file = try object(v1([]))
+    file["groups"] = [group("g1", "TOEIC", updatedAt: Self.day(1), deletedAt: Self.day(1))]
+    try await service.importJson(serialize(file))
+
+    #expect(try await groups.getAll().isEmpty)
+  }
+
   @Test("ファイル側の updatedAt が古い・同時刻なら上書きされない(変更なし)", arguments: [-1.0, 0.0])
   func olderOrSameFileLoses(offsetDays: Double) async throws {
     let id = try await insert("apple", meaning: "りんご")
@@ -520,24 +608,6 @@ struct WordExportServiceTests {
     #expect(try await dao.getDeletions().map(\.word) == ["apple"])
   }
 
-  /// Swift 版が書き出したファイル。Flutter 版のテスト
-  /// (test/features/settings/data/native_export_compat_test.dart)がこれを読めることを確かめる。
-  /// 書き出しの形を変えたら、`UPDATE_FIXTURES=1 swift test` で作り直してから両方のテストを通す。
-  @Test("Swift 版の書き出しは固定データ swift-export.json と一致する")
-  func writesSwiftExportFixture() async throws {
-    let fileJson = try fixture("flutter-export.json")
-    try await service.importJson(fileJson, now: Self.base)
-
-    let exported = try await service.exportJson(now: ExportDate.parse("2026-10-29T03:04:05.123Z")!)
-
-    if ProcessInfo.processInfo.environment["UPDATE_FIXTURES"] == "1" {
-      let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("Fixtures/swift-export.json")
-      try (exported + "\n").write(to: url, atomically: true, encoding: .utf8)
-    }
-    #expect(exported + "\n" == (try fixture("swift-export.json")))
-  }
-
   // MARK: - 日時の読み書き
 
   @Test("日時は Dart の toIso8601String と同じ形で書く")
@@ -626,6 +696,15 @@ struct WordExportServiceTests {
 
   private func serialize(_ object: [String: Any]) -> String {
     String(decoding: try! JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+  }
+
+  private func group(
+    _ id: String, _ name: String, createdAt: Date = base, updatedAt: Date, deletedAt: Date? = nil
+  ) -> [String: Any] {
+    [
+      "id": id, "name": name, "createdAt": ExportDate.format(createdAt), "updatedAt": ExportDate.format(updatedAt),
+      "deletedAt": deletedAt.map { ExportDate.format($0) as Any } ?? NSNull(),
+    ]
   }
 
   private func deletion(_ word: String, _ deletedAt: Date) -> [String: Any] {

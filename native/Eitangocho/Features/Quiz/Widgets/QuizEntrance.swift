@@ -24,6 +24,8 @@
     /// 画面の上で選び直している間の出題元・問題数。始めるまでは保存しない(nil は保存した値を使う)。
     @State private var pickedSource: QuizSource?
     @State private var pickedCount: QuizQuestionCount?
+    /// グループのタイルに出すグループ。グループ以外の出題元を選んでいる間も、最後に選んだグループを出し続ける(iOS と同じ)。
+    @State private var pickedGroup: QuizSource?
 
     var body: some View {
       // 購入状態がまだ分からない間(nil)は鍵を掛けず、保存した条件のまま見せる(iOS と同じ)。
@@ -40,16 +42,25 @@
           available == 0 ? nil : { quiz.start(source: source, count: count, trigger: .tab) }
         VStack(alignment: .leading, spacing: px(20)) {
           SettingsSection(title: String(localized: .quizSourceHeader)) {
+            let groupSource = source.isGroup ? source : (pickedGroup ?? .bookmarks)
             Grid(horizontalSpacing: px(10), verticalSpacing: px(10)) {
-              ForEach([[QuizSource.learning, .learned], [.bookmarks, .all]], id: \.self) { row in
+              ForEach([[QuizSource.learning, .learned], [groupSource, .all]], id: \.self) { row in
                 GridRow {
                   ForEach(row, id: \.self) { option in
                     let lock = locksPro ? option.lockedOption : nil
+                    // グループを作っていれば、押すとブックマークと各グループから選ぶ(タイルは 1 枚のまま増やさない)。
+                    let picksGroup = option.isGroup && lock == nil && !quiz.groups.isEmpty
                     QuizSourceTile(
-                      label: String(localized: option.label), count: quiz.wordCount(option),
-                      selected: option == source, locked: lock != nil
-                    ) {
-                      if let lock { offerPro(lock) } else { pickedSource = option }
+                      label: option.label(groups: quiz.groups), count: quiz.wordCount(option),
+                      selected: option == source, locked: lock != nil, picksGroup: picksGroup
+                    ) { frame in
+                      if let lock {
+                        offerPro(lock)
+                      } else if picksGroup {
+                        showGroupMenu(below: frame, current: source)
+                      } else {
+                        pickedSource = option
+                      }
                     }
                   }
                 }
@@ -119,6 +130,21 @@
       .frame(maxWidth: .infinity)
     }
 
+    /// グループのタイルの下に、ブックマークと各グループのメニューを出す(項目に語数を添える)。
+    private func showGroupMenu(below frame: CGRect, current: QuizSource) {
+      let options = [QuizSource.bookmarks] + quiz.groups.map { .group($0.id) }
+      let items = options.map { option in
+        AppOverlay.MenuItem(
+          label: "\(option.label(groups: quiz.groups))  \(String(localized: .quizWordCount(quiz.wordCount(option))))",
+          checked: option == current
+        ) {
+          pickedGroup = option
+          pickedSource = option
+        }
+      }
+      overlay?.showMenu(at: CGPoint(x: frame.minX, y: frame.maxY + px(4)), items: items, minWidth: frame.width)
+    }
+
     private func offerPro(_ option: QuizLockedOption) {
       analytics.logQuizOptionLockedTapped(option)
       ProOfferDialog.present(purchase: purchase, source: .quiz, overlay: overlay)
@@ -132,11 +158,15 @@
     let count: Int
     let selected: Bool
     let locked: Bool
-    let action: () -> Void
+    /// 押すとグループを選ぶメニューが開くか。開くなら上下の矢印を添える(押しても即座に選ばれないことを示す)。
+    var picksGroup = false
+    /// 押したとき。タイルの位置(ウィンドウの座標)を渡す(グループのメニューをタイルの下に出すため)。
+    let action: (CGRect) -> Void
 
     @Environment(\.colors) private var colors
     @Environment(\.uiScale) private var px
     @State private var isHovered = false
+    @State private var frame = CGRect.zero
 
     var body: some View {
       let shape = RoundedRectangle(cornerRadius: px(AppDimensions.mobileCardRadius))
@@ -148,6 +178,10 @@
           Spacer(minLength: 0)
           if locked {
             QuizLockMark()
+          } else if picksGroup {
+            Image(systemName: "chevron.up.chevron.down")
+              .font(.system(size: px(11), weight: .semibold))
+              .foregroundStyle(selected ? colors.accentOnSoft : colors.textTertiary)
           }
         }
         AppText(.quizWordCount(count), style: AppTextStyle(size: 12))
@@ -160,7 +194,8 @@
         shape.strokeBorder(
           selected ? colors.accentLine : isHovered ? colors.borderStrong : .clear, lineWidth: px(selected ? 1.5 : 1)))
       .appShadows(selected ? [] : colors.elevation, in: shape, scale: px.factor)
-      .hoverTap($isHovered, in: shape, action: action)
+      .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+      .hoverTap($isHovered, in: shape) { action(frame) }
       .pointerStyle(.link)
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)

@@ -211,7 +211,7 @@ final class AppModel {
         service: SyncService(store: ICloudFileStore(), database: database), database: database,
         resumeMinInterval: resumeMinInterval)
       sync.onFailure = { [analytics] reason in analytics.logSyncFailed(reason) }
-      let words = WordStore(dao: database.wordDao, analytics: analytics)
+      let words = WordStore(dao: database.wordDao, groupDao: database.wordGroupDao, analytics: analytics)
       words.start()
       #if os(iOS)
         let review = ReviewPrompter(client: reviewClient, dao: database.wordDao, analytics: analytics) {
@@ -237,7 +237,7 @@ final class AppModel {
           wordInfo: makeWordInfoProvider(database),
           quiz: QuizModel(
             dao: database.wordDao, analytics: analytics, review: review, settings: settings,
-            currentWords: { [words] in words.words }),
+            currentWords: { [words] in words.words }, currentGroups: { [words] in words.groups }),
           review: review, proPrompter: proPrompter, notificationClient: notificationClient,
           reminderScheduler: reminderScheduler,
           reminderPrompter: reminderPrompter, whatsNew: WhatsNewPrompter()))

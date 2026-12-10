@@ -17,9 +17,14 @@ enum WordListing {
     words.filter(\.isLearned)
   }
 
-  /// ブックマークした単語(全単語の絞り込み・クイズの出題元)。
+  /// ブックマークした単語。
   static func bookmarked(_ words: [Word]) -> [Word] {
-    words.filter(\.isBookmarked)
+    inGroup(words, WordGroup.bookmarkID)
+  }
+
+  /// グループに属する単語(全単語の絞り込み・クイズの出題元)。ブックマークは `WordGroup.bookmarkID`。
+  static func inGroup(_ words: [Word], _ groupId: String) -> [Word] {
+    words.filter { $0.groupIds.contains(groupId) }
   }
 
   /// 検索で絞った学習中の一覧(学習中のカードの画面)。
@@ -27,14 +32,14 @@ enum WordListing {
     learning(filter(words, query: query))
   }
 
-  /// 検索(とブックマーク)で絞り、設定の並び順で並べた一覧(全単語の画面)。
+  /// 検索(とグループ)で絞り、設定の並び順で並べた一覧(全単語の画面)。`groupId` が nil なら絞らない。
   ///
   /// 並べ替えは DB のクエリではなくここで行う。元の一覧は学習中の一覧や
   /// 件数の表示とも共有しており、クエリ側で並べると全単語以外にも波及するため。
   static func filteredAll(
-    _ words: [Word], query: String, order: WordSortOrder, bookmarksOnly: Bool = false
+    _ words: [Word], query: String, order: WordSortOrder, groupId: String? = nil
   ) -> [Word] {
-    let source = bookmarksOnly ? bookmarked(words) : words
+    let source = groupId.map { inGroup(words, $0) } ?? words
     return filter(source, query: query).sorted { compare($0, $1, order) < 0 }
   }
 

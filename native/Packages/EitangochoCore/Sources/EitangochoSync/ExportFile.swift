@@ -8,9 +8,11 @@ struct ExportFile: Encodable {
   var exportedAt: Date
   var words: [Entry]
   var deletions: [Deletion]
+  /// 利用者が作ったグループ(削除したものも含む)。v3.5.0 で足した任意のキー。
+  var groups: [Group]
 
   private enum CodingKeys: String, CodingKey {
-    case version, exportedAt, words, deletions
+    case version, exportedAt, words, deletions, groups
   }
 
   func encode(to encoder: any Encoder) throws {
@@ -19,6 +21,60 @@ struct ExportFile: Encodable {
     try container.encode(ExportDate.format(exportedAt), forKey: .exportedAt)
     try container.encode(words, forKey: .words)
     try container.encode(deletions, forKey: .deletions)
+    try container.encode(groups, forKey: .groups)
+  }
+
+  /// 利用者が作った 1 グループ。削除したものは deletedAt を書いて残す(同期で削除を伝えるため)。
+  struct Group: Encodable {
+    var id: String
+    var name: String
+    var createdAt: Date
+    var updatedAt: Date
+    var deletedAt: Date?
+
+    private enum CodingKeys: String, CodingKey { case id, name, createdAt, updatedAt, deletedAt }
+
+    init(_ group: WordGroup) {
+      id = group.id
+      name = group.name
+      createdAt = group.createdAt
+      updatedAt = group.updatedAt
+      deletedAt = group.deletedAt
+    }
+
+    /// JSON の 1 件を読む。id・name・createdAt・updatedAt が無いか読めなければ nil(その 1 件だけ捨てる)。
+    init?(json: Any) {
+      guard let object = json as? [String: Any],
+        let id = object["id"] as? String, !id.isEmpty,
+        let name = object["name"] as? String,
+        let createdAt = (object["createdAt"] as? String).flatMap(ExportDate.parse),
+        let updatedAt = (object["updatedAt"] as? String).flatMap(ExportDate.parse)
+      else { return nil }
+      self.id = id
+      self.name = name
+      self.createdAt = createdAt
+      self.updatedAt = updatedAt
+      switch object["deletedAt"] {
+      case nil, is NSNull: deletedAt = nil
+      case let string as String:
+        guard let date = ExportDate.parse(string) else { return nil }
+        deletedAt = date
+      default: return nil
+      }
+    }
+
+    var wordGroup: WordGroup {
+      WordGroup(id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, deletedAt: deletedAt)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+      var container = encoder.container(keyedBy: CodingKeys.self)
+      try container.encode(id, forKey: .id)
+      try container.encode(name, forKey: .name)
+      try container.encode(ExportDate.format(createdAt), forKey: .createdAt)
+      try container.encode(ExportDate.format(updatedAt), forKey: .updatedAt)
+      try container.encode(deletedAt.map(ExportDate.format), forKey: .deletedAt)
+    }
   }
 
   /// 削除された 1 単語(トゥームストーン)。version 2 で追加。
@@ -60,13 +116,16 @@ struct ExportFile: Encodable {
     /// nil はキーが無い(グループを知らない Flutter 版などが書いた)ことを表し、取り込みではこちらのグループを残す。
     /// 形式の version は上げない(古い版はこのキーを無視して読める。docs/design.md「ネイティブ版への引き継ぎ」)。
     var groupIds: [String]?
+    /// メモ。v11 で足した任意のキー。nil はキーが無い(メモを知らない版が書いた)ことを表し、
+    /// 取り込みではこちらのメモを残す(`groupIds` と同じ扱い。形式の version は上げない)。
+    var note: String?
 
     private enum CodingKeys: String, CodingKey {
       case word
       case meaning = "japanese"
       case ipa, partsOfSpeech, exampleEn
       case exampleTranslation = "exampleJa"
-      case translationLanguage, audioUrl, isLearned, lastReviewedAt, correctCount, createdAt, updatedAt, groupIds
+      case translationLanguage, audioUrl, isLearned, lastReviewedAt, correctCount, createdAt, updatedAt, groupIds, note
     }
 
     init(_ word: Word) {
@@ -84,6 +143,7 @@ struct ExportFile: Encodable {
       createdAt = word.createdAt
       updatedAt = word.updatedAt
       groupIds = word.groupIds
+      note = word.note
     }
 
     /// JSON の 1 行を読む。Flutter 版(json_serializable)が読めない行は読めない扱いにする:
@@ -167,6 +227,8 @@ struct ExportFile: Encodable {
         let ids = list.compactMap { $0 as? String }
         groupIds = ids.count == list.count ? ids : nil
       }
+      // グループと同じく、型が違っても行ごと捨てず「キーが無い」と同じに扱う。
+      note = object[CodingKeys.note.rawValue] as? String
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -187,6 +249,8 @@ struct ExportFile: Encodable {
       try container.encode(updatedAt.map(ExportDate.format), forKey: .updatedAt)
       // グループが無くても空の配列を書く(キーが無いと「グループを知らない版が書いた」と読まれ、外したことが伝わらない)。
       try container.encode(groupIds ?? [], forKey: .groupIds)
+      // メモが空でも書く(キーが無いと「メモを知らない版が書いた」と読まれ、消したことが伝わらない)。
+      try container.encode(note ?? "", forKey: .note)
     }
   }
 }

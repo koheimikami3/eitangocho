@@ -98,7 +98,7 @@ struct RootView: View {
   private func readyContent(_ session: AppModel.Session) -> some View {
     #if os(macOS)
       MacMainShell(
-        shell: model.shell, settings: model.settings,
+        shell: model.shell, settings: model.settings, words: session.words,
         learningCount: WordListing.learning(session.words.words).count,
         wordCount: session.words.words.count,
         onEnterQuiz: { session.quiz.enterFromTab() }
@@ -131,7 +131,7 @@ struct RootView: View {
         AllWordsView(store: session.words, shell: model.shell, settings: model.settings)
       case .registration:
         WordRegistrationView(
-          shell: model.shell, settings: model.settings, dao: session.database.wordDao, wordInfo: session.wordInfo,
+          shell: model.shell, settings: model.settings, words: session.words, dao: session.database.wordDao, wordInfo: session.wordInfo,
           analytics: model.analytics, review: session.review
         ) {
           Task { await promptReminderIfNeeded(session: session) }

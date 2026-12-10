@@ -175,7 +175,7 @@ public final class SyncController {
   private func watchLocalChanges() {
     guard localChanges == nil else { return }
     let syncingFlag = syncingFlag
-    let observation = DatabaseRegionObservation(tracking: Table("words"), Table("deleted_words"))
+    let observation = DatabaseRegionObservation(tracking: Table("words"), Table("deleted_words"), Table("word_groups"))
     localChanges = observation.start(
       in: database.writer,
       onError: { _ in },

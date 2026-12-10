@@ -10,6 +10,8 @@
   struct MobileSearchField: View {
     let shell: MainShellModel
     let namespace: Namespace.ID
+    /// 検索で残った件数。渡せば欄の右端に出す(全単語の検索中だけ。タイトルの脇の件数が隠れるため)。
+    var resultCount: Int?
 
     /// 🔍 のボタンとこの欄のガラスを結ぶ ID。
     static let searchGlassID = "search"
@@ -80,7 +82,14 @@
         .textInputAutocapitalization(.never)
         .submitLabel(.search)
         .focused($focused)
-        .padding(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 16))
+        .padding(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: resultCount == nil ? 16 : 8))
+        if let resultCount {
+          AppText(String(localized: .wordCount(resultCount)), style: AppTextStyle(size: 12))
+            .foregroundStyle(palette.textAlpha(40))
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.trailing, 16)
+        }
       }
       // 右の ✕・ヘッダの丸いボタンと高さをそろえる(文字を大きくしている人ではそれより高くなる)。
       .frame(

@@ -16,13 +16,17 @@ struct EditWordDialog: View {
   @Environment(\.uiScale) private var px
   @Environment(\.appOverlay) private var overlay
   @Environment(\.analytics) private var analytics
+  @Environment(\.purchase) private var purchase
 
   @State private var wordText: String
   @State private var ipa: String
   @State private var meaning: String
   @State private var exampleEn: String
   @State private var exampleTranslation: String
+  @State private var note: String
   @State private var partsOfSpeech: Set<PartOfSpeech>
+  /// 入れている利用者のグループの ID(ブックマークは除く。ブックマークは見出しの 🔖 で即時に書く)。
+  @State private var groupIds: Set<String>
   @State private var errorMessage: String?
 
   private static let horizontalPadding: CGFloat = 24
@@ -37,7 +41,13 @@ struct EditWordDialog: View {
     _meaning = State(initialValue: word.meaning)
     _exampleEn = State(initialValue: word.exampleEn)
     _exampleTranslation = State(initialValue: word.exampleTranslation)
+    _note = State(initialValue: word.note)
     _partsOfSpeech = State(initialValue: Set(word.partsOfSpeech))
+    _groupIds = State(initialValue: Self.userGroupIds(word))
+  }
+
+  private static func userGroupIds(_ word: Word) -> Set<String> {
+    Set(word.groupIds.filter { $0 != WordGroup.bookmarkID })
   }
 
   /// 例文の訳の欄を出すか。英語の語義では出さないが、切り替える前に
@@ -107,6 +117,22 @@ struct EditWordDialog: View {
           label: String(localized: .fieldExampleTranslation(String(localized: language.shortLabel))),
           text: $exampleTranslation, lineLimit: 2...Int.max)
       }
+      Spacer().frame(height: px(16))
+      LabeledTextField(label: String(localized: .fieldNote), text: $note, lineLimit: 2...Int.max)
+      #if os(macOS)
+        // 無料の人にも出す(「＋ 新しいグループ」から Pro の案内に進めるよう、機能があることを見せる。iOS と同じ)。
+        Spacer().frame(height: px(16))
+        AppText(.groupsTitle, style: AppTextStyle(size: 12, weight: .w600))
+          .foregroundStyle(colors.textSecondary)
+        Spacer().frame(height: px(5))
+        GroupChipSelector(groups: store.groups, selected: groupIds) { group in
+          if groupIds.contains(group.id) { groupIds.remove(group.id) } else { groupIds.insert(group.id) }
+        } onAdd: {
+          GroupNameDialog.presentCreate(store: store, purchase: purchase, overlay: overlay) { created in
+            groupIds.insert(created.id)
+          }
+        }
+      #endif
       if let errorMessage {
         Spacer().frame(height: px(16))
         AppText(errorMessage, style: AppTextStyle(size: 12))
@@ -115,6 +141,13 @@ struct EditWordDialog: View {
     }
     .padding(EdgeInsets(top: px(22), leading: px(Self.horizontalPadding), bottom: 0, trailing: px(Self.horizontalPadding)))
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// 保存するグループ。付け外ししていなければ nil(書き換えない)。
+  /// 並びはグループの並び(作った順)にし、消えたグループの ID はこのとき落とす。
+  private var editedGroupIds: [String]? {
+    guard groupIds != Self.userGroupIds(word) else { return nil }
+    return store.groups.map(\.id).filter(groupIds.contains)
   }
 
   private func save() async {
@@ -140,7 +173,9 @@ struct EditWordDialog: View {
         // (押した順で保存すると、付け外しだけでバッジの色が変わる)。
         partsOfSpeech: partsOfSpeech.ordered(basedOn: word.partsOfSpeech),
         exampleEn: exampleEn.trimmingCharacters(in: .whitespacesAndNewlines),
-        exampleTranslation: exampleTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
+        exampleTranslation: exampleTranslation.trimmingCharacters(in: .whitespacesAndNewlines),
+        groupIds: editedGroupIds,
+        note: note.trimmingCharacters(in: .whitespacesAndNewlines)
       ))
     if saved { dismiss() }
   }

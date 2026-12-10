@@ -4,17 +4,15 @@
 
   /// iOS 版のクイズの結果の画面(成績・忘れていた単語の一覧・次の行動。Flutter 版の MobileQuizResultView)。
   ///
-  /// 次の行動は「続ける」(主ボタン)・「忘れた単語だけもう一度」(忘れた単語があるときだけ)・「条件を変える」(入口へ)。
-  /// 「もう一度」は 2.18.0 で、クイズの後に学習済み→学習中へ戻す操作が多く、忘れた単語をその場で練習し直したい人が
-  /// 多いと見て足した。
+  /// 次の行動は「続ける」だけ。入口へ戻るのは画面右上の ×(QuizViewMobile が出題中と同じ位置に置く)。
+  /// 3.5.0 で「忘れた単語だけもう一度」「条件を変える」のボタンを消した(ボタンが多すぎたため。
+  /// 「もう一度」はほとんど押されておらず、忘れた単語は学習中に戻るので「続ける」でまた出る)。
   struct MobileQuizResultView: View {
     let okCount: Int
     let forgotWords: [Word]
     /// 全部の回の一巡の案内(「一巡しました」か進み具合)。それ以外は nil。
     let cycleNote: String?
-    let onRetry: () -> Void
     let onContinue: () -> Void
-    let onChangeConditions: () -> Void
     /// 広告の下の Pro への導線を押したとき。
     let onOpenPro: () -> Void
 
@@ -41,25 +39,11 @@
         // 上の余白は広告自身が持ち、読み込めなければ高さごと消えて今のレイアウトに戻る(Flutter 版と同じ)。
         MobileQuizRectangleAd(onOpenPro: onOpenPro)
         Spacer().frame(height: 16)
-        // 主ボタンは常に「続ける」。3.0.0 で忘れた単語があるときの主ボタンを「もう一度」にしたら、「続ける」で
-        // 回を重ねる人が大きく減り(GA で続ける率 84% → 47%)、「もう一度」もほとんど押されなかったため戻した。
-        // 「もう一度」は語数入りで長く、半分の幅だと折り返すので、副ボタンは横に並べず全幅で縦に積む。
-        VStack(spacing: 10) {
-          MobileFilledButton(label: String(localized: .quizContinue), expands: true, action: onContinue)
-          if !forgotWords.isEmpty {
-            secondaryButton(.quizRetryForgotten(forgotWords.count), action: onRetry)
-          }
-          secondaryButton(.quizChangeConditions, action: onChangeConditions)
-        }
+        // ボタンは「続ける」1 つ。3.0.0 で忘れた単語があるときの主ボタンを「もう一度」にしたら、「続ける」で
+        // 回を重ねる人が大きく減り(GA で続ける率 84% → 47%)、「もう一度」もほとんど押されなかった。
+        MobileFilledButton(label: String(localized: .quizContinue), expands: true, action: onContinue)
       }
       .multilineTextAlignment(.center)
-    }
-
-    /// 結果の副ボタン(淡いアクセント色。主ボタンより控えめにする)。
-    private func secondaryButton(_ label: LocalizedStringResource, action: @escaping () -> Void) -> some View {
-      MobileSoftButton(
-        label: String(localized: label), color: palette.accentOnSoft, background: palette.accentSoftButton,
-        action: action)
     }
   }
 

@@ -1,3 +1,4 @@
+import EitangochoData
 import Foundation
 import Observation
 
@@ -38,9 +39,10 @@ final class MainShellModel {
   /// (閉じると絞り込み中であることが見えなくなるため)。学習中・全単語で共有する。
   private(set) var isSearchOpen = false
 
-  /// 全単語をブックマークだけに絞っているか。起動中だけ持ち、保存しない
-  /// (次に開いたとき絞られたままだと、単語が減ったように見えるため)。
-  private(set) var bookmarksOnly = false
+  /// 全単語を絞っているグループの ID(ブックマークは `WordGroup.bookmarkID`)。nil は絞らない。
+  /// 起動中だけ持ち、保存しない(次に開いたとき絞られたままだと、単語が減ったように見えるため)。
+  /// 消えたグループを指していることがあるので、画面は `WordStore.liveGroupFilter` を通して読む。
+  private(set) var groupFilter: String?
 
   @ObservationIgnored private let analytics: AnalyticsLogger
 
@@ -62,11 +64,14 @@ final class MainShellModel {
     searchQuery = query
   }
 
-  /// 全単語のブックマークの絞り込みを切り替える。
-  func setBookmarksOnly(_ isOn: Bool) {
-    guard bookmarksOnly != isOn else { return }
-    bookmarksOnly = isOn
-    analytics.logBookmarksFilterToggled(isOn)
+  /// 全単語の絞り込みを切り替える(nil で解除)。
+  func setGroupFilter(_ groupId: String?) {
+    guard groupFilter != groupId else { return }
+    // ブックマークの付け外しは今までどおり記録する(グループに切り替えたときはブックマークを外したことになる)。
+    let wasBookmarks = groupFilter == WordGroup.bookmarkID
+    let isBookmarks = groupId == WordGroup.bookmarkID
+    groupFilter = groupId
+    if wasBookmarks != isBookmarks { analytics.logBookmarksFilterToggled(isBookmarks) }
   }
 
   /// 検索欄のある画面でだけ受け付ける(メニューの ⌘F)。

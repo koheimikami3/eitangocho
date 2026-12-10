@@ -61,6 +61,8 @@ final class WordRegistrationModel {
   private(set) var error: RegistrationError?
   /// 登録と同時にブックマークを付けるか(iOS の登録シートの見出しの 🔖)。登録し終えたら外す。
   var bookmarked = false
+  /// 登録と同時に入れる利用者のグループの ID(押した順。ブックマークは `bookmarked` で持つ)。登録し終えたら外す。
+  private(set) var groupIds: [String] = []
   /// 直前に登録した単語。ステップ 1 に「登録しました」と出すために持つ。
   /// 次の単語の取得・手動入力に進んだら消す。
   private(set) var registeredWord: String?
@@ -71,6 +73,8 @@ final class WordRegistrationModel {
   var meaning = "" { didSet { clearBadgeIfEmpty(.meaning, meaning) } }
   var exampleEn = "" { didSet { clearBadgeIfEmpty(.exampleEn, exampleEn) } }
   var exampleTranslation = "" { didSet { clearBadgeIfEmpty(.exampleTranslation, exampleTranslation) } }
+  /// メモ。自動入力の対象にしないので、バッジも付かない。
+  var note = ""
 
   /// 「自動入力」バッジを出している欄。取得結果で埋めたときに立て、その欄を空にしたら消す。
   private(set) var autoFilledFields: Set<Field> = []
@@ -249,6 +253,7 @@ final class WordRegistrationModel {
     defer { busy = false }
     // 押した時点の 🔖 を控え、保存と計測の両方に使う(書き込みを待つ間に 🔖 を押されても食い違わないように)。
     let bookmarked = self.bookmarked
+    let groupIds = (bookmarked ? [WordGroup.bookmarkID] : []) + self.groupIds
     // フォームでも英単語を書き換えられるため、保存時にも重複を見る
     // (ステップ 1 で弾いた単語に戻された場合もここで止まる)。
     if await rejectIfDuplicate(headword) { return false }
@@ -272,7 +277,8 @@ final class WordRegistrationModel {
           // audioUrl はフォームに出さない。今の辞書は音声の URL を返さないため常に空になるが、
           // 経路だけ残している(docs/design.md)。
           audioUrl: fetched?.audioUrl ?? "",
-          groupIds: bookmarked ? [WordGroup.bookmarkID] : []
+          groupIds: groupIds,
+          note: note.trimmingCharacters(in: .whitespacesAndNewlines)
         ))
     } catch {
       return false
@@ -302,6 +308,16 @@ final class WordRegistrationModel {
     word = ""
     registeredWord = nil
     bookmarked = false
+    groupIds = []
+  }
+
+  /// グループの付け外し。
+  func toggleGroup(_ id: String) {
+    if let index = groupIds.firstIndex(of: id) {
+      groupIds.remove(at: index)
+    } else {
+      groupIds.append(id)
+    }
   }
 
   /// 既に登録済みの単語なら、エラーを立てて true を返す。
@@ -339,6 +355,7 @@ final class WordRegistrationModel {
     meaning = ""
     exampleEn = ""
     exampleTranslation = ""
+    note = ""
     autoFilledFields = []
   }
 
