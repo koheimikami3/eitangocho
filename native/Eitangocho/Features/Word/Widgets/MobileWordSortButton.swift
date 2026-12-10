@@ -38,8 +38,9 @@
         }
       } label: {
         let changed = settings.wordSortOrder != .newest
-        // 大きさは隣の 🔍・⚙ の丸と揃える。
-        let content = MaterialIconView(.sort, size: 20, color: changed ? .white : palette.text)
+        // 丸の大きさは隣の 🔍・⚙ と揃える。Material の sort は字面が枠の中で細く小さいので、
+        // 絵柄は 🔍・⚙(SF Symbols の 20pt)と見た目の大きさが揃うよう大きめにする。
+        let content = MaterialIconView(.sort, size: 26, color: changed ? .white : palette.text)
           .frame(width: MobileGlassCircleButton.diameter, height: MobileGlassCircleButton.diameter)
           .contentShape(Circle())
         if #available(iOS 26, *) {

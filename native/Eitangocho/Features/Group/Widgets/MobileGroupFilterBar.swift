@@ -80,8 +80,9 @@
         .buttonStyle(.plain)
         .accessibilityLabel(Text(.editGroups))
       } else {
+        // 絵柄は丸に対する比をヘッダ右上の丸(44pt に 20pt)と揃え、隣の 🔖(高さ 16)とも並べて釣り合う大きさにする。
         MobileGlassCircleButton(
-          systemName: "plus", accessibilityLabel: String(localized: .editGroups), iconSize: 14, size: Self.diameter,
+          systemName: "plus", accessibilityLabel: String(localized: .editGroups), iconSize: 16, size: Self.diameter,
           action: onEditGroups)
       }
     }
