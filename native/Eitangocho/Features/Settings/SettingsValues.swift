@@ -84,8 +84,8 @@ enum QuizSource: Hashable, Sendable {
   case group(String)
   case all
 
-  /// ブックマークのグループ。
-  static let bookmarks = QuizSource.group(WordGroup.bookmarkID)
+  /// ブックマークのグループ。テストの引数(アクターの外で評価される)からも使うので nonisolated にする。
+  nonisolated static let bookmarks = QuizSource.group(WordGroup.bookmarkID)
 
   /// 保存する名前から戻す。知らない名前は nil。
   init?(storageKey: String) {

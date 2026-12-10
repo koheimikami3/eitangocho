@@ -111,6 +111,35 @@ final class SettingsStoreTests {
     #expect(reloaded.quizCycleStarts == [.learned: Date(timeIntervalSince1970: 1_790_000_000.7)])
   }
 
+  @Test func グループの出題元と一巡の開始日時も保存して読み直せる() {
+    let store = makeStore()
+    store.setQuizSource(.group("g1"))
+    store.setQuizCycleStart(.group("g1"), Date(timeIntervalSince1970: 1_790_000_000))
+    store.setQuizCycleStart(.bookmarks, Date(timeIntervalSince1970: 1_790_000_100))
+    let reloaded = makeStore()
+    #expect(reloaded.quizSource == .group("g1"))
+    #expect(
+      reloaded.quizCycleStarts == [
+        .group("g1"): Date(timeIntervalSince1970: 1_790_000_000),
+        .bookmarks: Date(timeIntervalSince1970: 1_790_000_100),
+      ])
+  }
+
+  /// ブックマークは 3.5.0 より前と同じ "bookmarks" で保存する(保存済みの出題元・一巡の進み具合を引き継ぐ)。
+  @Test(arguments: [
+    ("learning", QuizSource.learning), ("learned", .learned), ("bookmarks", .bookmarks), ("all", .all),
+    ("group:g1", .group("g1")),
+  ])
+  func 出題元の保存名を読み書きできる(key: String, source: QuizSource) {
+    #expect(QuizSource(storageKey: key) == source)
+    #expect(source.storageKey == key)
+  }
+
+  @Test(arguments: ["", "group:", "unknown"])
+  func 知らない保存名の出題元は読まない(key: String) {
+    #expect(QuizSource(storageKey: key) == nil)
+  }
+
   @Test func appearanceの既定はライトでsetAppearanceで切り替わり永続化される() {
     let store = makeStore()
     #expect(store.appearance == .light)

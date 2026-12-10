@@ -11,7 +11,8 @@ struct WordStoreTests {
 
   init() throws {
     database = try AppDatabase.inMemory()
-    store = WordStore(dao: database.wordDao, analytics: AnalyticsLogger(NoopAnalyticsClient()))
+    store = WordStore(
+      dao: database.wordDao, groupDao: database.wordGroupDao, analytics: AnalyticsLogger(NoopAnalyticsClient()))
   }
 
   private func edit(_ meaning: String) -> WordEdit {
@@ -36,5 +37,39 @@ struct WordStoreTests {
 
     #expect(await store.update(word, edit("林檎")) == false)
     #expect(try await database.wordDao.getAll().first?.meaning == "りんご")
+  }
+
+  /// グループの一覧は DB の監視から届くので、届くまで待つ。
+  private func waitForGroups(_ count: Int) async throws {
+    for _ in 0..<200 where store.groups.count != count {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    try #require(store.groups.count == count)
+  }
+
+  @Test func グループ名は空と長すぎと大文字小文字を無視した重複を断る() async throws {
+    store.start()
+    let travel = try #require(await store.createGroup(named: "Travel"))
+    try await waitForGroups(1)
+
+    #expect(store.validateGroupName("  ") == .empty)
+    #expect(store.validateGroupName(String(repeating: "a", count: WordGroup.maxNameLength)) == nil)
+    #expect(store.validateGroupName(String(repeating: "a", count: WordGroup.maxNameLength + 1)) == .tooLong)
+    #expect(store.validateGroupName(" travel ") == .duplicate)
+    // 名前を変えるときは自分自身とは重複扱いにしない。
+    #expect(store.validateGroupName("TRAVEL", excluding: travel.id) == nil)
+  }
+
+  @Test func 消したグループの絞り込みは外れブックマークは残る() async throws {
+    store.start()
+    let travel = try #require(await store.createGroup(named: "Travel"))
+    try await waitForGroups(1)
+    #expect(store.liveGroupFilter(travel.id) == travel.id)
+    #expect(store.liveGroupFilter(WordGroup.bookmarkID) == WordGroup.bookmarkID)
+
+    await store.deleteGroup(travel)
+    try await waitForGroups(0)
+    #expect(store.liveGroupFilter(travel.id) == nil)
+    #expect(store.liveGroupFilter(WordGroup.bookmarkID) == WordGroup.bookmarkID)
   }
 }

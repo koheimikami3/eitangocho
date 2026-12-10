@@ -112,4 +112,19 @@ struct WordListingTests {
     // 絞らなければ、ブックマークかどうかは並びに関係しない。
     #expect(WordListing.filteredAll(bookmarked, query: "a", order: .alphabetical).count == 3)
   }
+
+  @Test func 利用者のグループで絞るとそのグループの単語だけを返す() {
+    var grouped = words
+    for index in grouped.indices {
+      switch grouped[index].word {
+      case "banana": grouped[index].groupIds = [WordGroup.bookmarkID, "g1"]
+      case "date": grouped[index].groupIds = ["g1"]
+      case "cherry": grouped[index].groupIds = ["g2"]
+      default: break
+      }
+    }
+    #expect(WordListing.filteredAll(grouped, query: "", order: .alphabetical, groupId: "g1").map(\.word) == ["banana", "date"])
+    #expect(WordListing.inGroup(grouped, "g2").map(\.word) == ["cherry"])
+    #expect(WordListing.inGroup(grouped, WordGroup.bookmarkID).map(\.word) == ["banana"])
+  }
 }

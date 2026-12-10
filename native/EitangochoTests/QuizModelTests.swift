@@ -352,6 +352,22 @@ struct QuizModelTests {
     #expect(settings.quizSource == .bookmarks)
   }
 
+  @Test func 保存したグループが消えていればブックマークに戻して見せる() async throws {
+    let (_, box, settings) = try await setupEntrance(learning: 2, learned: 1)
+    settings.setQuizSource(.group("g1"))
+    let group = WordGroup(id: "g1", name: "旅行", createdAt: .now, updatedAt: .now)
+    let makeModel = { (groups: [WordGroup]) in
+      QuizModel(
+        dao: self.database.wordDao, analytics: AnalyticsLogger(self.analytics),
+        review: disabledReviewPrompter(dao: self.database.wordDao), settings: settings,
+        currentWords: { box.words }, currentGroups: { groups })
+    }
+    #expect(makeModel([group]).entranceSource(proUnlocked: true) == .group("g1"))
+    #expect(makeModel([]).entranceSource(proUnlocked: true) == .bookmarks)
+    // 無料ならグループもブックマークと同じく鍵付きなので、既定の出題元に戻す。
+    #expect(makeModel([group]).entranceSource(proUnlocked: false) == .learned)
+  }
+
   @Test(arguments: [
     (QuizSource.learning, 3), (QuizSource.learned, 2), (QuizSource.bookmarks, 1), (QuizSource.all, 5),
   ])
