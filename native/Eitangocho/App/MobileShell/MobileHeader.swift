@@ -1,7 +1,7 @@
 #if os(iOS)
   import SwiftUI
 
-  /// iOS 版のヘッダ(Flutter 版の MobileHeader)。ビュー名・件数・🔍・⚙・検索欄・全単語の並び替えの行。
+  /// iOS 版のヘッダ(Flutter 版の MobileHeader)。ビュー名・件数・並び替え・🔍・⚙・検索欄・全単語のグループの行。
   ///
   /// 🔍 は学習中 / 全単語のときだけ出す(＋ は右下に浮かせる。MobileAddButton)。⚙(設定を開く)はどのタブでも出す(試作)。検索欄は 🔍 で開き、検索語がある間は開いたまま(MainShellModel)。
   /// 下端は線ではなく影で区切る。影はコンテンツの上に落ちるので、シェルがヘッダを前面に置く。
@@ -27,10 +27,8 @@
         titleRow(view, showSearchAndAdd: showSearchAndAdd)
           .frame(minHeight: 44)
         if view == .allWords {
-          // 並び替えは全単語だけ(学習中は登録順のカード表示のまま)。
-          // 右上の 🔍・＋ は 44pt の丸で、Flutter 版の「＋ 登録」の文字のボタンより背が高い。
-          // 4pt だと並び替えのボタンと上下に接して見えるので 12pt 空ける。
-          sortRow
+          // グループの行は全単語だけ。右上の丸(44pt)と上下に接して見えないよう 12pt 空ける。
+          MobileGroupFilterBar(shell: shell, store: words, onEditGroups: onEditGroups)
             .padding(.top, 12)
             .padding(.bottom, 10)
         } else {
@@ -78,6 +76,10 @@
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
+          // 並び替えは全単語だけ(学習中は登録順のカード表示のまま)。
+          if view == .allWords {
+            MobileWordSortButton(settings: settings)
+          }
           MobileHeaderButtons(
             namespace: glassNamespace, showsSearch: showSearchAndAdd,
             onSearch: { withAnimation(MobileSearchField.toggleAnimation) { shell.openSearch() } }, onSettings: onSettings)
@@ -95,7 +97,7 @@
     private func title(_ view: MainView) -> LocalizedStringResource { view.mobileTitle }
 
     /// 件数はタイトルの脇に小さく出す(学習中 / 全単語のみ。検索で絞り込む前の件数)。
-    /// 全単語をグループで絞っている間は「絞った件数 / 全件」にする(下の行はチップと並び替えで埋まるため、
+    /// 全単語をグループで絞っている間は「絞った件数 / 全件」にする(下の行はチップで埋まるため、
     /// 絞った件数はここで伝える。2026-12-10 のユーザー判断)。
     private func count(_ view: MainView) -> String {
       switch view {
@@ -118,17 +120,6 @@
         words.words, query: shell.searchQuery, order: settings.wordSortOrder,
         groupId: words.liveGroupFilter(shell.groupFilter)
       ).count
-    }
-
-    /// 全単語の並び替えの行。左に 🔖 とグループのチップ(入り切らなければ横にスクロール)、右端に並び替えの丸。
-    /// 絞った件数はこの行に置かず、タイトルの脇(検索中は検索欄)に出す。
-    /// 並び替えの丸は縮めず、チップの方がその手前で切れる。
-    private var sortRow: some View {
-      HStack(spacing: 8) {
-        MobileGroupFilterBar(shell: shell, store: words, onEditGroups: onEditGroups)
-        MobileWordSortButton(settings: settings)
-          .fixedSize()
-      }
     }
   }
 

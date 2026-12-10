@@ -2,11 +2,11 @@
   import EitangochoData
   import SwiftUI
 
-  /// iOS 版の全単語の絞り込み(並び替えの行の左)。🔖 の丸の横に利用者のグループのチップを並べ、末尾の ＋ でグループの編集シートを開く。
+  /// iOS 版の全単語の絞り込み(ヘッダの 2 段目)。🔖 の丸の横に利用者のグループのチップを並べ、末尾の ＋ でグループの編集シートを開く。
   ///
   /// 押すとそのグループだけに絞り、もう一度押すと外す(絞れるのは 1 つだけ)。メニューに隠さず並べるのは、
   /// どのグループがあるか・どれで絞っているかが開かなくても見えるため(2026-12-10 のユーザー判断)。
-  /// 入り切らなければ横にスクロールする。並び替えのボタンは右に固定し、チップはその手前で切れる。
+  /// 入り切らなければ横にスクロールし、両端は画面の端まで流れる(並び替えはタイトルの行へ移した。2026-12-11 のユーザー判断)。
   /// 🔖 は文字を付けない丸のまま(2026-11-08 のユーザー判断)。グループが 1 つも無ければ ＋ を「＋ グループ」にして、
   /// 何のボタンかを文字で伝える。
   /// どれもヘッダ右上の 🔍・⚙ と同じガラスにし、絞っているものはアクセント色を付けたガラス(右下の ＋ と同じ)にする。
@@ -17,7 +17,7 @@
 
     @Environment(\.palette) private var palette
 
-    /// 丸・チップの高さ。並び替えのカプセルと同じにする。
+    /// 丸・チップの高さ。
     static let diameter: CGFloat = 36
     private static var spacing: CGFloat { 8 }
     /// ガラスの影がスクロールの枠で切れないよう、上下に空けておく幅。
@@ -36,9 +36,9 @@
         .padding(.vertical, Self.shadowInset)
       }
       .scrollIndicators(.hidden)
-      // 左端はヘッダの余白の外(画面の端)までスクロールさせ、端で唐突に切れて見えないようにする。
-      .contentMargins(.leading, AppDimensions.mobilePadding, for: .scrollContent)
-      .padding(.leading, -AppDimensions.mobilePadding)
+      // 両端はヘッダの余白の外(画面の端)までスクロールさせ、余白の所で唐突に切れて見えないようにする。
+      .contentMargins(.horizontal, AppDimensions.mobilePadding, for: .scrollContent)
+      .padding(.horizontal, -AppDimensions.mobilePadding)
       .padding(.vertical, -Self.shadowInset)
     }
 

@@ -3,9 +3,10 @@
 
   /// iOS 版ヘッダの並び替えボタン(全単語のときだけ出す。Flutter 版の MobileWordSortButton)。
   ///
-  /// 並び替えのアイコンだけの丸にする(並び順の文字のピルだと幅を取り、左のグループのチップが入らなかったため。
-  /// 2026-12-10 のユーザー判断)。今の並び順は開いたメニューのチェックで分かり、既定(登録日が新しい順)以外のときは
-  /// アクセント色を付けたガラス(左の 🔖・チップで絞っているときと同じ)にして、並び順を変えていることを知らせる。
+  /// 並び替えのアイコンだけの丸にし、タイトルの行の 🔍・⚙ の並びに置く(下の行はグループのチップに譲る。
+  /// チップの行の右端に置くとチップがその手前で切れて見えたため。2026-12-11 のユーザー判断)。
+  /// 今の並び順は開いたメニューのチェックで分かり、既定(登録日が新しい順)以外のときは
+  /// アクセント色を付けたガラス(🔖・チップで絞っているときと同じ)にして、並び順を変えていることを知らせる。
   /// 押すと OS 標準のメニューで並び順を選ぶ(試作)。8 つから 1 つ選ぶだけなので、下からせり上がるシートより
   /// 押した所に開くメニューの方が軽く、ファイル・メモなどの並び替えとも同じ作法になる。
   struct MobileWordSortButton: View {
@@ -37,9 +38,9 @@
         }
       } label: {
         let changed = settings.wordSortOrder != .newest
-        // 大きさは左の 🔖 の丸と揃える。
-        let content = MaterialIconView(.sort, size: 18, color: changed ? .white : palette.text)
-          .frame(width: MobileGroupFilterBar.diameter, height: MobileGroupFilterBar.diameter)
+        // 大きさは隣の 🔍・⚙ の丸と揃える。
+        let content = MaterialIconView(.sort, size: 20, color: changed ? .white : palette.text)
+          .frame(width: MobileGlassCircleButton.diameter, height: MobileGlassCircleButton.diameter)
           .contentShape(Circle())
         if #available(iOS 26, *) {
           content.glassEffect(changed ? .regular.tint(palette.accent).interactive() : .regular.interactive(), in: .circle)
