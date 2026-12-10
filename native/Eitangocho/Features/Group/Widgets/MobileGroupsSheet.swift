@@ -4,7 +4,7 @@
 
   /// iOS 版のグループの編集シート(全単語の絞り込みのメニューの「グループを編集…」から開く)。
   ///
-  /// 行は設定と同じ角丸のカードに並べ(地も設定のシートと同じ薄いグレー)、押すと名前の変更・削除のアラートを出す。
+  /// 行は設定と同じ角丸のカードに並べ(地も設定のシートと同じ薄いグレー)、押すと名前の変更・削除のメニューを出す(MobileGroupRow)。
   /// ブックマークは消せない決まったグループなので並べない。
   struct MobileGroupsSheet: View {
     let store: WordStore
@@ -28,21 +28,16 @@
             } else {
               MobileSettingsSection(title: nil) {
                 ForEach(store.groups) { group in
-                  MobileSettingsLinkRow(
-                    label: group.name,
-                    value: String(localized: .wordCount(WordListing.inGroup(store.words, group.id).count))
-                  ) {
-                    MobileGroupNameDialog.present(
-                      store: store, group: group,
-                      onDeleteRequested: { MobileGroupNameDialog.confirmDelete(group, store: store) })
-                  }
+                  MobileGroupRow(
+                    group: group, wordCount: WordListing.inGroup(store.words, group.id).count,
+                    onRename: { MobileGroupNameDialog.present(store: store, group: group) },
+                    onDelete: { MobileGroupNameDialog.confirmDelete(group, store: store) })
                 }
               }
               .padding(.bottom, 8)
             }
-            MobileSoftButton(
-              label: "＋ " + String(localized: .newGroup), color: palette.accent, background: palette.accentSoftButton
-            ) {
+            // この画面の唯一の操作なので、主な操作の濃い青で塗る(薄い青は濃い青の隣に並ぶ控えの操作に使う)。
+            MobileFilledButton(label: "＋ " + String(localized: .newGroup), expands: true) {
               MobileGroupNameDialog.presentCreate(store: store, purchase: purchase, overlay: overlay)
             }
           }

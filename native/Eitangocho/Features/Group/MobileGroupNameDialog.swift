@@ -8,15 +8,15 @@
   /// アラートは押すと閉じてしまい入力をやり直させられないので、名前が使えない間は確定のボタンを押せなくし、
   /// 理由(長すぎ・重複)を本文に出す。空のときは理由を出さない(打ち始める前から叱らないため)。
   enum MobileGroupNameDialog {
-    /// `group` を渡すと名前の変更(削除のボタンも出す)、nil なら新しく作る。
+    /// `group` を渡すと名前の変更、nil なら新しく作る。ボタンは「キャンセル」「保存(作成)」の 2 つだけにして横に並べる
+    /// (削除はグループの行のメニューから。MobileGroupRow)。
     @MainActor
     static func present(
-      store: WordStore, group: WordGroup? = nil, onCreated: @escaping (WordGroup) -> Void = { _ in },
-      onDeleteRequested: (() -> Void)? = nil
+      store: WordStore, group: WordGroup? = nil, onCreated: @escaping (WordGroup) -> Void = { _ in }
     ) {
       guard let presenter = UIApplication.shared.topViewController else { return }
       let alert = UIAlertController(
-        title: String(localized: group == nil ? .newGroup : .editGroupTitle), message: nil, preferredStyle: .alert)
+        title: String(localized: group == nil ? .newGroup : .renameGroup), message: nil, preferredStyle: .alert)
       let confirm = UIAlertAction(title: String(localized: group == nil ? .createGroup : .save), style: .default) {
         [weak alert] _ in
         let name = alert?.textFields?.first?.text ?? ""
@@ -38,10 +38,6 @@
         field.autocapitalizationType = .sentences
         field.returnKeyType = .done
         field.addTarget(validator, action: #selector(NameValidator.textChanged(_:)), for: .editingChanged)
-      }
-      if let onDeleteRequested {
-        alert.addAction(
-          UIAlertAction(title: String(localized: .deleteGroupEllipsis), style: .destructive) { _ in onDeleteRequested() })
       }
       alert.addAction(UIAlertAction(title: String(localized: .cancel), style: .cancel))
       alert.addAction(confirm)

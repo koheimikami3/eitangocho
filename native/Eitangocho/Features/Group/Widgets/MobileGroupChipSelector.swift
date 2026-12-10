@@ -6,6 +6,7 @@
   ///
   /// 品詞のチップ(MobilePosChipSelector)と同じ形・寸法にし、数が決まっていないので左から折り返して並べる。
   /// 選んでいるものはアクセントの淡い地 + 縁(品詞のバッジ色と区別する)。
+  /// 文字の太さは選択で変えない(太さを変えるとチップの幅が変わり、折り返しまで動くため)。
   struct MobileGroupChipSelector: View {
     let groups: [WordGroup]
     let selected: Set<String>
@@ -19,7 +20,7 @@
         ForEach(groups) { group in
           let isSelected = selected.contains(group.id)
           MobilePressable(action: { onToggle(group) }) {
-            chip(group.name, selected: isSelected)
+            chip(group.name)
               .foregroundStyle(isSelected ? palette.accentOnSoft : palette.textAlpha(55))
               .background(Capsule().fill(isSelected ? palette.accentSoft : palette.surface))
               .overlay(Capsule().strokeBorder(isSelected ? palette.accentLine : palette.borderAlpha(28), lineWidth: 1))
@@ -28,7 +29,7 @@
           .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         MobilePressable(action: onAdd) {
-          chip("＋ " + String(localized: .newGroup), selected: false)
+          chip("＋ " + String(localized: .newGroup))
             .foregroundStyle(palette.accent)
             .overlay(Capsule().strokeBorder(palette.accentLine, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
         }
@@ -36,8 +37,8 @@
       .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func chip(_ label: String, selected: Bool) -> some View {
-      AppText(label, style: AppTextStyle(size: 13, weight: selected ? .w700 : .w500))
+    private func chip(_ label: String) -> some View {
+      AppText(label, style: AppTextStyle(size: 13, weight: .w600))
         .lineLimit(1)
         .padding(.horizontal, 14)
         .padding(.vertical, 9 + 1)
