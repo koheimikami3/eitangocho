@@ -30,9 +30,8 @@ public struct ImportResult: Equatable, Sendable {
 
 /// JSON の書き出し・取り込み(Flutter 版の WordExportService の移植)。
 ///
-/// iCloud 同期のスナップショットと手動のバックアップは同じ形式で、Flutter 版と
-/// 読み書きし合う。古い OS の端末は Flutter 版のまま同期し続けるので、
-/// **形式のバージョンは上げず、必須のキーも足さない**(docs/design.md「データ・同期」)。
+/// iCloud 同期のスナップショットと手動のバックアップは同じ形式。Flutter 版が書いたファイルも読めるが、
+/// Flutter 版が読めることは求めない(docs/design.md「ネイティブ版(native/)への引き継ぎ」)。
 /// ファイルの選択・読み書きは呼び出し側の役目で、ここは文字列 ⇔ DB の変換だけを扱う。
 public struct WordExportService: Sendable {
   /// 書き出す形式のバージョン。v1 = words のみ / v2 = deletions(削除ログ)を追加。

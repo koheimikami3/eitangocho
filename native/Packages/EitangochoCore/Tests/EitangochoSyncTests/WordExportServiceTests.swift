@@ -520,24 +520,6 @@ struct WordExportServiceTests {
     #expect(try await dao.getDeletions().map(\.word) == ["apple"])
   }
 
-  /// Swift 版が書き出したファイル。Flutter 版のテスト
-  /// (test/features/settings/data/native_export_compat_test.dart)がこれを読めることを確かめる。
-  /// 書き出しの形を変えたら、`UPDATE_FIXTURES=1 swift test` で作り直してから両方のテストを通す。
-  @Test("Swift 版の書き出しは固定データ swift-export.json と一致する")
-  func writesSwiftExportFixture() async throws {
-    let fileJson = try fixture("flutter-export.json")
-    try await service.importJson(fileJson, now: Self.base)
-
-    let exported = try await service.exportJson(now: ExportDate.parse("2026-10-29T03:04:05.123Z")!)
-
-    if ProcessInfo.processInfo.environment["UPDATE_FIXTURES"] == "1" {
-      let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("Fixtures/swift-export.json")
-      try (exported + "\n").write(to: url, atomically: true, encoding: .utf8)
-    }
-    #expect(exported + "\n" == (try fixture("swift-export.json")))
-  }
-
   // MARK: - 日時の読み書き
 
   @Test("日時は Dart の toIso8601String と同じ形で書く")
