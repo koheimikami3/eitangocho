@@ -4,16 +4,13 @@
 
   /// macOS 版のクイズの結果の画面(成績・忘れていた単語の一覧・次の行動。Flutter 版の QuizResultView)。
   ///
-  /// 次の行動は iOS と同じく「続ける」(主ボタン)・「忘れた単語だけもう一度」(忘れた単語があるときだけ)・
-  /// 「条件を変える」(入口へ)。塗りの主ボタンを必ず 1 つ置き、次に押すものをはっきりさせる。
+  /// 次の行動は iOS と同じく「続ける」だけ。入口へ戻るのは画面右上の ×(QuizView が出題中と同じ部品で置く)。
   struct QuizResultView: View {
     let okCount: Int
     let forgotWords: [Word]
     /// 全部の回の一巡の案内(「一巡しました」か進み具合)。それ以外は nil。
     let cycleNote: String?
-    let onRetry: () -> Void
     let onContinue: () -> Void
-    let onChangeConditions: () -> Void
 
     @Environment(\.colors) private var colors
     @Environment(\.uiScale) private var px
@@ -36,27 +33,12 @@
           QuizForgotList(words: forgotWords)
         }
         Spacer().frame(height: px(16))
-        // 主ボタンは常に「続ける」、副ボタンは全幅で縦に積む(理由は iOS の MobileQuizResultView と同じ)。
-        VStack(spacing: px(10)) {
-          primaryButton(String(localized: .quizContinue), action: onContinue)
-          if !forgotWords.isEmpty {
-            secondaryButton(.quizRetryForgotten(forgotWords.count), action: onRetry)
-          }
-          secondaryButton(.quizChangeConditions, action: onChangeConditions)
-        }
+        // ボタンは「続ける」1 つ(理由は iOS の MobileQuizResultView と同じ)。
+        AppFilledButton(
+          label: String(localized: .quizContinue), verticalPadding: 11, borderRadius: 9, expands: true,
+          action: onContinue)
       }
       .multilineTextAlignment(.center)
-    }
-
-    private func primaryButton(_ label: String, action: @escaping () -> Void) -> some View {
-      AppFilledButton(label: label, verticalPadding: 11, borderRadius: 9, expands: true, action: action)
-    }
-
-    /// 副ボタン(淡いアクセント色。主ボタンより控えめにする。iOS と同じ)。
-    private func secondaryButton(_ label: LocalizedStringResource, action: @escaping () -> Void) -> some View {
-      AppSoftButton(
-        label: String(localized: label), color: colors.accentOnSoft, background: colors.accentSoftButton,
-        action: action)
     }
   }
 

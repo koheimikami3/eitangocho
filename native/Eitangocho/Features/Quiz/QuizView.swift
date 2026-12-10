@@ -28,6 +28,13 @@
         // 収まっているときは引っぱっても動かさない(スクロールは画面より高いときだけ)。
         .scrollBounceBehavior(.basedOnSize)
       }
+      // 結果の画面の右上の ×(入口へ戻る。出題中と同じ部品。3.5.0 で「条件を変える」のボタンの代わり)。
+      .overlay(alignment: .topTrailing) {
+        if quiz.phase == .done {
+          QuizQuitButton { quiz.showEntrance() }
+            .padding(px(20))
+        }
+      }
     }
 
     @ViewBuilder
@@ -38,8 +45,7 @@
       case .done:
         QuizResultView(
           okCount: quiz.okCount, forgotWords: quiz.forgotWords, cycleNote: quiz.cycleNote,
-          onRetry: { quiz.retryForgotten() }, onContinue: { quiz.continueRound() },
-          onChangeConditions: { quiz.showEntrance() })
+          onContinue: { quiz.continueRound() })
       case .active:
         if let word = quiz.current {
           ActiveQuiz(quiz: quiz, word: word, direction: settings.quizDirection)
