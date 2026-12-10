@@ -22,6 +22,61 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 3.5.0 (build 39)
+
+iOS・macOS 共通(両方 build 39)。同じ文面。グループは作成だけ Pro。「クイズの使い勝手」は、結果の画面のボタンを「続ける」だけにし、
+入口へ戻るのを右上の × にしたこと。同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+日本語:
+
+```
+Pro 版で、単語をグループに分けられるようにしました。
+単語にメモを書けるようにしました。
+クイズの使い勝手を改善しました。
+```
+
+繁體中文:
+
+```
+Pro 版可將單字分組。
+可以為單字加上備註。
+改善了測驗的使用體驗。
+```
+
+Español:
+
+```
+Con la Versión Pro, ahora puedes organizar tus palabras en grupos.
+Añadimos notas a las palabras.
+Mejoramos la facilidad de uso del quiz.
+```
+
+Français:
+
+```
+Avec la Version Pro, classez vos mots en groupes.
+Ajout de notes aux mots.
+Amélioration de l'ergonomie du quiz.
+```
+
+English:
+
+```
+Pro now lets you sort words into groups.
+Added notes to words.
+Improved the usability of quizzes.
+```
+
+한국어:
+
+```
+Pro 버전에서 단어를 그룹으로 나눌 수 있게 했어요.
+단어에 메모를 남길 수 있게 했어요.
+퀴즈의 사용 편의성을 개선했어요.
+```
+
+---
+
 ## 3.4.0 (build 38)
 
 iOS・macOS 共通(両方 build 38)。入った内容が違うので文面を分ける。「自動入力」は同梱の辞書を 29,993 語に増やしたこと

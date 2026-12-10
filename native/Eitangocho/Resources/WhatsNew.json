@@ -1,4 +1,70 @@
 {
+  "3.5.0": {
+    "ios": {
+      "ja": [
+        "Pro 版で、単語をグループに分けられるようにしました。",
+        "単語にメモを書けるようにしました。",
+        "クイズの使い勝手を改善しました。"
+      ],
+      "zh-Hant": [
+        "Pro 版可將單字分組。",
+        "可以為單字加上備註。",
+        "改善了測驗的使用體驗。"
+      ],
+      "ko": [
+        "Pro 버전에서 단어를 그룹으로 나눌 수 있게 했어요.",
+        "단어에 메모를 남길 수 있게 했어요.",
+        "퀴즈의 사용 편의성을 개선했어요."
+      ],
+      "en": [
+        "Pro now lets you sort words into groups.",
+        "Added notes to words.",
+        "Improved the usability of quizzes."
+      ],
+      "es": [
+        "Con la Versión Pro, ahora puedes organizar tus palabras en grupos.",
+        "Añadimos notas a las palabras.",
+        "Mejoramos la facilidad de uso del quiz."
+      ],
+      "fr": [
+        "Avec la Version Pro, classez vos mots en groupes.",
+        "Ajout de notes aux mots.",
+        "Amélioration de l'ergonomie du quiz."
+      ]
+    },
+    "macos": {
+      "ja": [
+        "Pro 版で、単語をグループに分けられるようにしました。",
+        "単語にメモを書けるようにしました。",
+        "クイズの使い勝手を改善しました。"
+      ],
+      "zh-Hant": [
+        "Pro 版可將單字分組。",
+        "可以為單字加上備註。",
+        "改善了測驗的使用體驗。"
+      ],
+      "ko": [
+        "Pro 버전에서 단어를 그룹으로 나눌 수 있게 했어요.",
+        "단어에 메모를 남길 수 있게 했어요.",
+        "퀴즈의 사용 편의성을 개선했어요."
+      ],
+      "en": [
+        "Pro now lets you sort words into groups.",
+        "Added notes to words.",
+        "Improved the usability of quizzes."
+      ],
+      "es": [
+        "Con la Versión Pro, ahora puedes organizar tus palabras en grupos.",
+        "Añadimos notas a las palabras.",
+        "Mejoramos la facilidad de uso del quiz."
+      ],
+      "fr": [
+        "Avec la Version Pro, classez vos mots en groupes.",
+        "Ajout de notes aux mots.",
+        "Amélioration de l'ergonomie du quiz."
+      ]
+    }
+  },
   "3.4.0": {
     "ios": {
       "ja": [
