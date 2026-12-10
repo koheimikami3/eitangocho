@@ -5,6 +5,7 @@
   struct MacMainShell<Content: View>: View {
     let shell: MainShellModel
     let settings: SettingsStore
+    let words: WordStore
     let learningCount: Int
     let wordCount: Int
     let onEnterQuiz: () -> Void
@@ -16,7 +17,7 @@
       HStack(spacing: 0) {
         AppSidebar(shell: shell, learningCount: learningCount, wordCount: wordCount, onEnterQuiz: onEnterQuiz)
         VStack(spacing: 0) {
-          MainToolbar(shell: shell, settings: settings)
+          MainToolbar(shell: shell, settings: settings, words: words)
           // 各画面を中身の幅に関わらず全幅に広げる。
           content(shell.view)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

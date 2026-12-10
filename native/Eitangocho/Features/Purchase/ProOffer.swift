@@ -40,6 +40,8 @@
         VStack(alignment: .leading, spacing: px(4)) {
           ProFeatureRow(label: String(localized: .proFeatureThemeColors(ThemeColor.allCases.count)), upcoming: false)
           ProFeatureRow(label: String(localized: .proFeatureQuizOptions), upcoming: false)
+          // グループの作成(3.5.0)。
+          ProFeatureRow(label: String(localized: .proFeatureGroups), upcoming: false)
           // 機能が増えることだけを伝え、この買い切りに含めるとは約束しない(iOS と同じ)。
           ProFeatureRow(label: String(localized: .proFeatureMore), upcoming: true)
         }

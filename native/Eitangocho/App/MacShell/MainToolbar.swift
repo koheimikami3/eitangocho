@@ -5,6 +5,7 @@
   struct MainToolbar: View {
     let shell: MainShellModel
     let settings: SettingsStore
+    let words: WordStore
 
     @Environment(\.colors) private var colors
     @Environment(\.uiScale) private var px
@@ -20,7 +21,7 @@
         // 既定の倍率でウィンドウを最小幅まで狭めると収まらないので、そのときは並び順の文字を省略して縮む。
         if shell.view == .allWords {
           Spacer(minLength: px(16))
-          BookmarksFilterButton(shell: shell)
+          GroupFilterButton(shell: shell, store: words)
           Spacer().frame(width: px(8))
           WordSortButton(settings: settings)
           Spacer().frame(width: px(10))

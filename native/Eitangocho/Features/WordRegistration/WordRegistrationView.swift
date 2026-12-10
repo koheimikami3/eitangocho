@@ -6,20 +6,25 @@ import SwiftUI
 struct WordRegistrationView: View {
   let shell: MainShellModel
   let settings: SettingsStore
+  /// グループの欄に並べるグループ(作ったものも含めて一覧の値で見る)。
+  let words: WordStore
   /// 保存できた直後に呼ぶ(リマインダーの許可の案内を出すため)。
   let onRegistered: () -> Void
 
   @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
+  @Environment(\.purchase) private var purchase
+  @Environment(\.appOverlay) private var overlay
   @State private var model: WordRegistrationModel
   @FocusState private var wordFocused: Bool
 
   init(
-    shell: MainShellModel, settings: SettingsStore, dao: WordDao, wordInfo: any WordInfoProvider,
+    shell: MainShellModel, settings: SettingsStore, words: WordStore, dao: WordDao, wordInfo: any WordInfoProvider,
     analytics: AnalyticsLogger, review: ReviewPrompter, onRegistered: @escaping () -> Void = {}
   ) {
     self.shell = shell
     self.settings = settings
+    self.words = words
     self.onRegistered = onRegistered
     _model = State(
       initialValue: WordRegistrationModel(dao: dao, wordInfo: wordInfo, analytics: analytics, review: review) {
@@ -117,6 +122,20 @@ struct WordRegistrationView: View {
           lineLimit: 2...Int.max
         ) { badge(.exampleTranslation) }
       }
+      #if os(macOS)
+        // グループを 1 つも作っていない人には出さない(無料の大多数の登録の画面を長くしないため。iOS と同じ)。
+        if !words.groups.isEmpty {
+          Spacer().frame(height: px(16))
+          AppText(.groupsTitle, style: AppTextStyle(size: 12, weight: .w600))
+            .foregroundStyle(colors.textSecondary)
+          Spacer().frame(height: px(5))
+          GroupChipSelector(groups: words.groups, selected: Set(model.groupIds)) { model.toggleGroup($0.id) } onAdd: {
+            GroupNameDialog.presentCreate(store: words, purchase: purchase, overlay: overlay) { created in
+              model.toggleGroup(created.id)
+            }
+          }
+        }
+      #endif
       if let errorMessage = errorText(language) {
         Spacer().frame(height: px(16))
         AppText(errorMessage, style: AppTextStyle(size: 12)).foregroundStyle(colors.danger)
