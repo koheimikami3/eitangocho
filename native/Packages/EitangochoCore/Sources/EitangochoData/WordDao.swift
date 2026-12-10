@@ -45,6 +45,9 @@ public struct WordEdit: Sendable {
   public var partsOfSpeech: [PartOfSpeech]
   public var exampleEn: String
   public var exampleTranslation: String
+  /// 利用者が作ったグループのうち、属するもの。nil なら変えない。
+  /// ブックマークは編集画面で即時に書くので、ここに含めても無視し、DB 側の付け外しを保つ。
+  public var groupIds: [String]?
 
   public init(
     word: String,
@@ -52,7 +55,8 @@ public struct WordEdit: Sendable {
     ipa: String,
     partsOfSpeech: [PartOfSpeech],
     exampleEn: String,
-    exampleTranslation: String
+    exampleTranslation: String,
+    groupIds: [String]? = nil
   ) {
     self.word = word
     self.meaning = meaning
@@ -60,6 +64,7 @@ public struct WordEdit: Sendable {
     self.partsOfSpeech = partsOfSpeech
     self.exampleEn = exampleEn
     self.exampleTranslation = exampleTranslation
+    self.groupIds = groupIds
   }
 }
 
@@ -82,7 +87,7 @@ public struct ImportedWord: Sendable {
   public var createdAt: Date
   public var updatedAt: Date
   /// 属するグループ。nil はファイルにキーが無かった(グループを知らない版が書いた)ことを表し、
-  /// 上書きでもこちらのグループを残す(Flutter 版の端末で編集した単語の 🔖 を消さないため)。
+  /// 上書きでもこちらのグループを残す(Flutter 版で書いた古いバックアップで 🔖 を消さないため)。
   public var groupIds: [String]?
 
   public init(
@@ -226,6 +231,15 @@ public struct WordDao: Sendable {
     let timestamp = DatabaseTimestamp.seconds(now)
     try await writer.write { db in
       let previous = try String.fetchOne(db, sql: "SELECT word FROM words WHERE id = ?", arguments: [id])
+      if let groupIds = edit.groupIds,
+        let csv = try String.fetchOne(db, sql: "SELECT group_ids FROM words WHERE id = ?", arguments: [id])
+      {
+        // ブックマークは DB 側の状態を保ち、先頭に置く(setBookmarked と同じ並び)。
+        let bookmark = WordGroup.decodeIds(csv).contains(WordGroup.bookmarkID) ? [WordGroup.bookmarkID] : []
+        let ids = bookmark + groupIds.filter { $0 != WordGroup.bookmarkID }
+        try db.execute(
+          sql: "UPDATE words SET group_ids = ? WHERE id = ?", arguments: [WordGroup.encodeIds(ids), id])
+      }
       try db.execute(
         sql: """
           UPDATE words SET word = ?, ipa = ?, japanese = ?, parts_of_speech = ?,
@@ -328,13 +342,16 @@ public struct WordDao: Sendable {
   /// `deleteIds` はファイル側の削除ログにより消す単語、`deletions` は取り込む
   /// 削除ログ本体(ローカルに該当の単語が無くても、第 3 の端末へ伝えるため
   /// ログだけは残す)。`inserts` した単語の削除ログは取り消す。
+  /// `groups` はファイル側のグループ(ID ごとに新しい方を採る。WordGroupDao.applyImport)。
   public func importWords(
     inserts: [ImportedWord],
     updates: [(id: Int64, update: WordImportUpdate)],
     deleteIds: [Int64] = [],
-    deletions: [DeletedWord] = []
+    deletions: [DeletedWord] = [],
+    groups: [WordGroup] = []
   ) async throws {
     try await writer.write { db in
+      try WordGroupDao.applyImport(db, groups)
       for word in inserts {
         try db.execute(
           sql: """

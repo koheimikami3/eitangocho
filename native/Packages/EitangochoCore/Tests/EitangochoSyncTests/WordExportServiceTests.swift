@@ -130,6 +130,64 @@ struct WordExportServiceTests {
     #expect(word.isBookmarked)
   }
 
+  // MARK: - グループ
+
+  @Test("グループは削除したものも含めて書き出され、取り込むと戻る")
+  func roundTripsGroups() async throws {
+    let groups = database.wordGroupDao
+    try await groups.insert(name: "TOEIC", id: "g1", now: Self.base)
+    try await groups.insert(name: "Old", id: "g2", now: Self.base)
+    try await groups.delete(id: "g2", now: Self.day(1))
+
+    let json = try await service.exportJson()
+    let written = try #require(try object(json)["groups"] as? [[String: Any]])
+    #expect(written.map { $0["id"] as? String } == ["g1", "g2"])
+    #expect(written.first?["name"] as? String == "TOEIC")
+    #expect(written.first?["deletedAt"] is NSNull)
+    #expect(written.last?["deletedAt"] as? String == "2026-01-02T00:00:00.000Z")
+
+    let other = try AppDatabase.inMemory()
+    try await WordExportService(database: other).importJson(json)
+    #expect(try await other.wordGroupDao.getAll().map(\.name) == ["TOEIC"])
+    #expect(try await other.wordGroupDao.getAllIncludingDeleted().count == 2)
+  }
+
+  @Test("ファイルのグループは ID ごとに新しい方を採り、groups の無いファイルでは手元を変えない")
+  func mergesGroupsByUpdatedAt() async throws {
+    let groups = database.wordGroupDao
+    try await groups.insert(name: "Local", id: "g1", now: Self.day(1))
+
+    var file = try object(v1([]))
+    file["groups"] = [
+      group("g1", "Older", updatedAt: Self.base),
+      group("g2", "Remote", updatedAt: Self.base),
+      ["id": "broken"],
+    ]
+    try await service.importJson(serialize(file))
+    // 並びは作った順(Remote の方が古い)。
+    #expect(try await groups.getAll().map(\.name) == ["Remote", "Local"])
+
+    var renamed = try object(v1([]))
+    renamed["groups"] = [group("g1", "Renamed", createdAt: Self.day(1), updatedAt: Self.day(2))]
+    try await service.importJson(serialize(renamed))
+    #expect(try await groups.getAll().map(\.name) == ["Remote", "Renamed"])
+
+    try await service.importJson(v1([]))
+    #expect(try await groups.getAll().count == 2)
+  }
+
+  @Test("ファイル側で新しく削除したグループは、こちらでも消える")
+  func appliesGroupDeletion() async throws {
+    let groups = database.wordGroupDao
+    try await groups.insert(name: "TOEIC", id: "g1", now: Self.base)
+
+    var file = try object(v1([]))
+    file["groups"] = [group("g1", "TOEIC", updatedAt: Self.day(1), deletedAt: Self.day(1))]
+    try await service.importJson(serialize(file))
+
+    #expect(try await groups.getAll().isEmpty)
+  }
+
   @Test("ファイル側の updatedAt が古い・同時刻なら上書きされない(変更なし)", arguments: [-1.0, 0.0])
   func olderOrSameFileLoses(offsetDays: Double) async throws {
     let id = try await insert("apple", meaning: "りんご")
@@ -608,6 +666,15 @@ struct WordExportServiceTests {
 
   private func serialize(_ object: [String: Any]) -> String {
     String(decoding: try! JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+  }
+
+  private func group(
+    _ id: String, _ name: String, createdAt: Date = base, updatedAt: Date, deletedAt: Date? = nil
+  ) -> [String: Any] {
+    [
+      "id": id, "name": name, "createdAt": ExportDate.format(createdAt), "updatedAt": ExportDate.format(updatedAt),
+      "deletedAt": deletedAt.map { ExportDate.format($0) as Any } ?? NSNull(),
+    ]
   }
 
   private func deletion(_ word: String, _ deletedAt: Date) -> [String: Any] {

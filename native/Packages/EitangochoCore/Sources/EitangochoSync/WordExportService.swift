@@ -51,11 +51,13 @@ public struct WordExportService: Sendable {
   public func exportJson(now: Date = .now) async throws -> String {
     let words = try await database.wordDao.getAll()
     let deletions = try await database.wordDao.getDeletions()
+    let groups = try await database.wordGroupDao.getAllIncludingDeleted()
     let file = ExportFile(
       version: Self.currentVersion,
       exportedAt: now,
       words: words.map(ExportFile.Entry.init),
-      deletions: deletions.map { .init(word: $0.word, deletedAt: $0.deletedAt) })
+      deletions: deletions.map { .init(word: $0.word, deletedAt: $0.deletedAt) },
+      groups: groups.map(ExportFile.Group.init))
     let encoder = JSONEncoder()
     // キーの並びを固定する(並びに意味は無いが、同じ内容なら同じ文字列になるように)。
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -78,6 +80,8 @@ public struct WordExportService: Sendable {
   /// - 削除ログは、同じキーの単語がローカルにあり deletedAt がその updatedAt より
   ///   新しければ消す。ローカルに無くてもログ自体は取り込む(第 3 の端末へ伝えるため)
   /// - 同じキーが words と deletions の両方にあれば、新しい方の操作を採る
+  /// - 利用者が作ったグループは ID ごとに updatedAt が新しい方を採る(削除も 1 つの更新)。
+  ///   ファイルに `groups` のキーが無ければ(グループより前の版が書いた)、こちらのグループを変えない
   /// - 全体を 1 トランザクションで行う
   ///
   /// `respectLocalDeletions` はこちらの削除ログを尊重するかどうか。
@@ -102,6 +106,8 @@ public struct WordExportService: Sendable {
     // v1 には deletions が無い。型が違う場合も欠落と同じく空として扱い、
     // 単語本体の取り込みまで巻き添えで失敗させない。
     let deletionsByKey = Self.parseDeletions(root["deletions"] as? [Any] ?? [])
+    // 読めない 1 件は捨てて続ける(グループのために単語の取り込みまで失敗させない)。
+    let groups = (root["groups"] as? [Any] ?? []).compactMap { ExportFile.Group(json: $0)?.wordGroup }
 
     let dao = database.wordDao
     var existingByKey: [String: Word] = [:]
@@ -197,7 +203,8 @@ public struct WordExportService: Sendable {
       updates: updates + quizProgressUpdates,
       deleteIds: deleteIds,
       // ローカルに単語が無い分も含め、ログはすべて取り込む。
-      deletions: deletionsByKey.elements.map { DeletedWord(word: $0.key, deletedAt: $0.value) })
+      deletions: deletionsByKey.elements.map { DeletedWord(word: $0.key, deletedAt: $0.value) },
+      groups: groups)
 
     result.added = inserts.count
     result.updated = updates.count
