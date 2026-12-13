@@ -68,6 +68,8 @@
         }
       }
       .multilineTextAlignment(.leading)
+      // 折り返す行が、1 行に詰められて「…」で切れないようにする(iOS と同じ)。
+      .fixedSize(horizontal: false, vertical: true)
       .padding(EdgeInsets(top: px(14), leading: px(14), bottom: px(2), trailing: px(14)))
     }
 

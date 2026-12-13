@@ -53,6 +53,8 @@
         }
       }
       .multilineTextAlignment(.leading)
+      // 折り返す行(仏語のクイズの行など)が、1 行に詰められて「…」で切れないようにする。
+      .fixedSize(horizontal: false, vertical: true)
       .padding(EdgeInsets(top: 14, leading: 14, bottom: 2, trailing: 14))
     }
 
