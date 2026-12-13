@@ -7,30 +7,42 @@
   ///
   /// macOS 版の WordRegistrationView と同じ WordRegistrationModel を使い、見た目と閉じ方だけが違う。
   /// 開くたびに新しいモデルで始める(前回の入力を残さない)。
+  ///
+  /// 右上の「登録」は保存してシートを閉じ、下端の「続けて登録」は閉じずに次の単語の入力へ戻る
+  /// (1 語ごとに一覧へ戻って ＋ を押し直さずに済むように。3.6.0)。
   struct WordRegistrationSheet: View {
     let settings: SettingsStore
     /// グループの欄に並べるグループ(作ったものも含めて一覧の値で見る)。
     let words: WordStore
     let dismiss: () -> Void
-    /// 保存してシートを閉じた後に、登録した見出し語を渡して呼ぶ(カードの演出・Pro の案内など、閉じた後に重ねるもの)。
+    /// 「登録」で保存してシートを閉じるときに、登録した見出し語を渡して呼ぶ(カードの演出)。
     let onRegistered: (String) -> Void
+    /// 1 語でも登録したシートが閉じた後に、登録した語数を渡して呼ぶ(レビュー依頼・Pro の案内など、閉じた後に重ねるもの)。
+    /// 続けて登録した後は ✕・下へ引く・幕のタップでも終えられるので、閉じ方によらず 1 か所で呼ぶ。
+    let onClosed: (Int) -> Void
 
     @Environment(\.palette) private var palette
     @Environment(\.purchase) private var purchase
     @Environment(\.appOverlay) private var overlay
+    @Environment(\.mobileSheetLayout) private var layout
     @State private var model: WordRegistrationModel
+    @FocusState private var wordFocused: Bool
+    /// 下端のバナー広告の高さ。広告が無い(Pro など)と 0 になる。
+    @State private var bannerHeight: CGFloat = 0
 
     init(
       settings: SettingsStore, words: WordStore, dao: WordDao, wordInfo: any WordInfoProvider, analytics: AnalyticsLogger,
-      review: ReviewPrompter, dismiss: @escaping () -> Void, onRegistered: @escaping (String) -> Void = { _ in }
+      dismiss: @escaping () -> Void, onRegistered: @escaping (String) -> Void = { _ in },
+      onClosed: @escaping (Int) -> Void = { _ in }
     ) {
       self.settings = settings
       self.words = words
       self.dismiss = dismiss
       self.onRegistered = onRegistered
+      self.onClosed = onClosed
       _model = State(
         initialValue: WordRegistrationModel(
-          dao: dao, wordInfo: wordInfo, analytics: analytics, review: review, resetsAfterSave: false
+          dao: dao, wordInfo: wordInfo, analytics: analytics, resetsAfterSave: false
         ) {
           settings.translationLanguage
         })
@@ -39,7 +51,8 @@
     var body: some View {
       let isForm = model.step == .form
       // フォームまで進んでいれば入力のステップへ戻す、そうでなければ閉じる。
-      let leftLabel: String = isForm ? String(localized: .back) : String(localized: .cancel)
+      // 続けて登録した後は取り消すものが無いので「閉じる」にする。
+      let leftLabel = String(localized: isForm ? .back : model.registeredCount > 0 ? .close : .cancel)
       // 右上の「登録」はフォームのときだけ出す(MobileSheet はラベルがあるときだけボタンを出す)。
       let rightLabel: String? = isForm ? String(localized: .registerShort) : nil
       MobileSheet(
@@ -53,7 +66,38 @@
         stepContent
       } footer: {
         // 単語の入力・読み込み中は中身の下のレクタングルに譲り、フォームでだけ下端のバナーを出す。
-        if isForm { MobileSheetBannerAd() }
+        if isForm {
+          VStack(spacing: 0) {
+            continueButton
+            MobileSheetBannerAd()
+              .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bannerHeight = $0 }
+          }
+        }
+      }
+      // 続けて登録できるよう、次の単語をすぐ打てる状態にする(macOS の登録の画面と同じ)。
+      .onChange(of: model.registeredWord) { _, registered in
+        if registered != nil { wordFocused = true }
+      }
+      .onDisappear {
+        if model.registeredCount > 0 { onClosed(model.registeredCount) }
+      }
+    }
+
+    /// 下端に固定する「続けて登録」。フォームの最後に置くと、スクロールしないと見えず気付かれにくいため。
+    /// キーボードが出ている間は、入力欄を狭めないよう広告と一緒に隠す。
+    /// 下の広告と押し間違えないよう、広告との間を広めに空けて線で分ける。
+    @ViewBuilder
+    private var continueButton: some View {
+      if layout.keyboardHeight == 0 {
+        MobileSoftButton(
+          label: String(localized: .registerContinue), color: palette.accentOnSoft,
+          background: palette.accentSoftButton, action: saveAndContinue)
+          .padding(.horizontal, 18)
+          .padding(.top, 10)
+          // 広告が無ければ、シートの下端のホームインジケータを避ける。
+          .padding(.bottom, bannerHeight == 0 ? max(layout.bottomSafeArea, 10) : 16)
+          .background(palette.surface)
+          .appShadows(palette.bottomBarShadow, in: Rectangle(), scale: 1)
       }
     }
 
@@ -77,7 +121,12 @@
       isForm ? { model.backToInput() } : dismiss
     }
 
-    /// macOS 版は登録の画面に留まるが、iOS はシートを閉じるだけでよい(背後の一覧は WordStore が更新する)。
+    /// 「続けて登録」。保存できたら、シートを開いたまま次の単語の入力へ戻る。
+    private func saveAndContinue() {
+      Task { await model.save(continues: true) }
+    }
+
+    /// 「登録」。保存できたらシートを閉じる(背後の一覧は WordStore が更新する)。
     private func save() {
       Task {
         // 保存では見出し語を正規化して書くので、一覧の単語と突き合わせられるよう同じ形にして渡す。
@@ -101,7 +150,7 @@
         VStack(spacing: 12) {
           MobileLabeledField(
             label: String(localized: .fieldWord), text: $model.word, hint: "apple", asciiKeyboard: true,
-            correction: false, onSubmit: autoFill)
+            correction: false, onSubmit: autoFill, focus: $wordFocused)
           MobileFilledButton(
             label: String(localized: .autoFill), padding: EdgeInsets(top: 13, leading: 13, bottom: 13, trailing: 13),
             cornerRadius: 11, expands: true, action: autoFill)
@@ -109,6 +158,9 @@
         if let errorMessage = errorText(language) {
           AppText(errorMessage, style: AppTextStyle(size: 12))
             .foregroundStyle(palette.danger)
+        } else if let registered = model.registeredWord {
+          AppText(.wordRegistered(registered), style: AppTextStyle(size: 12))
+            .foregroundStyle(palette.success)
         }
         MobilePressable(style: .text, action: { model.skipToManual() }) {
           AppText(.skipToManual, style: AppTextStyle(size: 13))

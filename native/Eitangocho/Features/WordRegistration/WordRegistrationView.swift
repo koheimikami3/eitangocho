@@ -8,7 +8,7 @@ struct WordRegistrationView: View {
   let settings: SettingsStore
   /// グループの欄に並べるグループ(作ったものも含めて一覧の値で見る)。
   let words: WordStore
-  /// 保存できた直後に呼ぶ(リマインダーの許可の案内を出すため)。
+  /// 保存できた直後に呼ぶ(レビュー依頼とリマインダーの許可の案内を出すため)。
   let onRegistered: () -> Void
 
   @Environment(\.colors) private var colors
@@ -20,14 +20,14 @@ struct WordRegistrationView: View {
 
   init(
     shell: MainShellModel, settings: SettingsStore, words: WordStore, dao: WordDao, wordInfo: any WordInfoProvider,
-    analytics: AnalyticsLogger, review: ReviewPrompter, onRegistered: @escaping () -> Void = {}
+    analytics: AnalyticsLogger, onRegistered: @escaping () -> Void = {}
   ) {
     self.shell = shell
     self.settings = settings
     self.words = words
     self.onRegistered = onRegistered
     _model = State(
-      initialValue: WordRegistrationModel(dao: dao, wordInfo: wordInfo, analytics: analytics, review: review) {
+      initialValue: WordRegistrationModel(dao: dao, wordInfo: wordInfo, analytics: analytics) {
         settings.translationLanguage
       })
   }

@@ -182,6 +182,17 @@ final class ReviewPrompterTests {
     #expect(client.requestCount == 1)
   }
 
+  @Test func まとめて登録して節目を飛び越えても1回だけ依頼する() async throws {
+    try await seedWords(52)
+    let prompter = makePrompter()
+
+    await prompter.onWordRegistered(added: 2)
+    #expect(client.requestCount == 0, "50 → 52 語は、50 語に達したのが前の回なので数えない")
+
+    await prompter.onWordRegistered(added: 3)
+    #expect(client.requestCount == 1, "49 → 52 語は節目をまたぐ")
+  }
+
   @Test func 前回の依頼から120日経っていなければ節目でも依頼しない() async throws {
     try await seedWords(49)
     setLastRequested(daysAgo: 30)

@@ -37,12 +37,13 @@ final class ReminderPrompter {
     self.promptDelay = promptDelay
   }
 
-  /// 単語登録の保存直後・単語セットを足してシートを閉じた直後に呼ぶ。条件を満たせば待ってから `ask` を呼ぶ。
+  /// 単語を登録した直後(iOS は登録シートを閉じた直後)・単語セットを足してシートを閉じた直後に呼ぶ。
+  /// 条件を満たせば待ってから `show` を呼ぶ。`added` はまとめて登録した語数。
   ///
   /// `show` は案内を出して「次へ」が押されるまで待ち、出せたら true を返す。
   /// ほかのシート・ダイアログが出ていて出せなかったときは false を返す。そのときは記録せず、次に足したときにまた試す。
-  func onWordsAdded(show: () async -> Bool) async {
-    guard await shouldPrompt() else { return }
+  func onWordsAdded(added: Int = 1, show: () async -> Bool) async {
+    guard await shouldPrompt(added: added) else { return }
     // シートが閉じる動きが落ち着いてから重ねる。
     try? await Task.sleep(for: promptDelay)
     // 待っている間に設定から許可された場合に備えて、出す直前にもう一度見る。
@@ -59,14 +60,14 @@ final class ReminderPrompter {
   }
 
   /// 案内を出す条件をすべて満たすか。
-  private func shouldPrompt() async -> Bool {
+  private func shouldPrompt(added: Int) async -> Bool {
     if defaults.bool(forKey: Self.shownKey) { return false }
     // 設定から許可した人・拒否した人には聞く意味が無い(OS のダイアログはもう出ない)。
     guard await client.authorization() == .notDetermined else { return false }
     do {
-      // 節目の保存ではレビュー依頼が出うる。続けて 2 つ出さないよう、この回は譲って次に回す(ProPrompter と同じ)。
+      // 節目をまたいだ登録ではレビュー依頼が出うる。続けて 2 つ出さないよう、この回は譲って次に回す(ProPrompter と同じ)。
       let wordCount = try await dao.countWords()
-      if ReviewConfig.wordCountMilestones.contains(wordCount) {
+      if ReviewConfig.crossesMilestone(wordCount: wordCount, added: added) {
         log("レビュー依頼の節目(\(wordCount) 語)のため見送ります")
         return false
       }

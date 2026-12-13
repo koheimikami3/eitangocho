@@ -37,8 +37,8 @@ final class ProPrompterTests {
   }
 
   /// 保存直後の呼び出し。`presents` は案内を出せたか(ほかの表示が出ていれば false)。
-  private func register(_ prompter: ProPrompter, presents: Bool = true) async {
-    await prompter.onWordRegistered {
+  private func register(_ prompter: ProPrompter, added: Int = 1, presents: Bool = true) async {
+    await prompter.onWordRegistered(added: added) {
       guard presents else { return false }
       presentCount += 1
       return true
@@ -103,6 +103,17 @@ final class ProPrompterTests {
 
     try await seedWords(1, from: 50)
     await register(prompter)
+    #expect(presentCount == 1)
+  }
+
+  @Test func まとめて登録してレビュー依頼の節目をまたいだ回も譲る() async throws {
+    try await seedWords(52)
+    let prompter = makePrompter()
+
+    await register(prompter, added: 3)
+    #expect(presentCount == 0)
+
+    await register(prompter, added: 2)
     #expect(presentCount == 1)
   }
 

@@ -62,8 +62,10 @@ struct AnalyticsLogger {
   }
 
   /// 単語の登録。自動入力の値を書き換えたかは自動入力のときだけ送る(手動入力では比べる元が無い)。
+  /// `destination` は iOS だけ。「続けて登録」が使われるかを見て、ボタンを残すか・位置を変えるかを決める。
   func logWordRegistered(
-    autoFilled: Bool, editedMeaning: Bool = false, editedExample: Bool = false, editedIpa: Bool = false
+    autoFilled: Bool, editedMeaning: Bool = false, editedExample: Bool = false, editedIpa: Bool = false,
+    destination: RegistrationDestination? = nil
   ) {
     var parameters: [String: AnyHashable] = ["method": autoFilled ? "autofill" : "manual"]
     if autoFilled {
@@ -71,6 +73,7 @@ struct AnalyticsLogger {
       parameters["edited_example"] = boolValue(editedExample)
       parameters["edited_ipa"] = boolValue(editedIpa)
     }
+    if let destination { parameters["to"] = destination.rawValue }
     log("word_registered", parameters)
   }
 

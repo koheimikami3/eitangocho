@@ -67,6 +67,14 @@ enum QuizLockedOption: String, Sendable {
   case countAll
 }
 
+/// 単語を登録した後の行き先(word_registered の to。iOS だけ)。
+enum RegistrationDestination: String, Sendable {
+  /// 「続けて登録」(シートを開いたまま次の単語の入力へ)。
+  case next
+  /// 「登録」(シートを閉じて一覧へ)。
+  case list
+}
+
 /// 0 語の画面で選んだ始め方(empty_state_choice の choice)。
 enum EmptyStateChoice: String, Sendable {
   /// 「自分で登録」(登録シートを開く)。

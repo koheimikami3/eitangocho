@@ -31,10 +31,17 @@ enum ReviewConfig {
   /// 依頼するまでに必要な登録単語数。
   static let minWordCount = 20
 
-  /// 登録単語数がちょうどこの数になったとき(単語登録の保存直後)にも依頼する。
+  /// 登録単語数がこの数に達したとき(単語登録の直後)にも依頼する。
   /// そこまで自分で登録した人は使い込んでいて、保存直後は手が空いているため。
   /// クイズの条件とは別の契機で、前回からの間隔(`requestInterval`)だけ共通。
   static let wordCountMilestones: Set<Int> = [50, 100]
+
+  /// 直前に `added` 語を足して `wordCount` 語になったときに、節目をまたいだか(ちょうど節目になった回を含む)。
+  /// iOS は続けて登録している間は依頼せず、シートを閉じたときにまとめて判定するので、
+  /// 今の語数だけを見ると 49 → 52 語のような飛び越しを逃す。
+  static func crossesMilestone(wordCount: Int, added: Int) -> Bool {
+    wordCountMilestones.contains { wordCount - added < $0 && $0 <= wordCount }
+  }
 
   /// 前回の依頼から次に依頼するまでの最短間隔(120 日)。OS の上限(年 3 回)を無駄撃ちしないために置く。
   static let requestInterval: TimeInterval = 120 * 24 * 60 * 60
