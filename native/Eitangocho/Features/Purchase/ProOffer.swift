@@ -27,6 +27,8 @@
     let purchase: PurchaseModel
     /// 計測用(どこに出した欄から購入を始めたか)。
     let source: ProPurchaseSource
+    /// 鍵を押して開いた案内で、一番上に説明を足す機能(一覧でもその行を先頭にする。iOS と同じ)。
+    var highlight: ProHighlight?
     var onClose: (() -> Void)?
 
     @Environment(\.colors) private var colors
@@ -34,14 +36,21 @@
 
     var body: some View {
       VStack(alignment: .leading, spacing: 0) {
+        if let highlight {
+          AppText(highlight.title, style: AppTextStyle(size: 16, weight: .w700))
+            .foregroundStyle(colors.textPrimary)
+          Spacer().frame(height: px(6))
+          AppText(highlight.detail, style: AppTextStyle(size: 13, height: 1.5))
+            .foregroundStyle(colors.textSecondary)
+          Rectangle().fill(colors.rowLine).frame(height: px(1)).padding(.vertical, px(14))
+        }
         AppText(.proUpgradeTitle, style: AppTextStyle(size: 14))
           .foregroundStyle(colors.textPrimary)
         Spacer().frame(height: px(8))
         VStack(alignment: .leading, spacing: px(4)) {
-          ProFeatureRow(label: String(localized: .proFeatureThemeColors(ThemeColor.allCases.count)), upcoming: false)
-          ProFeatureRow(label: String(localized: .proFeatureQuizOptions), upcoming: false)
-          // グループの作成(3.5.0)。
-          ProFeatureRow(label: String(localized: .proFeatureGroups), upcoming: false)
+          ForEach(ProFeature.list(first: highlight?.feature), id: \.self) { feature in
+            ProFeatureRow(label: String(localized: feature.label), upcoming: false)
+          }
           // 機能が増えることだけを伝え、この買い切りに含めるとは約束しない(iOS と同じ)。
           ProFeatureRow(label: String(localized: .proFeatureMore), upcoming: true)
         }
@@ -81,13 +90,15 @@
     let purchase: PurchaseModel
     /// 計測用(どこで出した案内から購入を始めたか)。
     let source: ProPurchaseSource
+    /// 鍵を押した機能。
+    let highlight: ProHighlight?
     let dismiss: () -> Void
 
     @Environment(\.uiScale) private var px
 
     var body: some View {
       AppDialogSurface(cornerRadius: 13) {
-        ProOffer(purchase: purchase, source: source, onClose: dismiss)
+        ProOffer(purchase: purchase, source: source, highlight: highlight, onClose: dismiss)
           // 欄の余白(上 14・左右 14・下 2)はカードの中の詰めた値なので、ダイアログでは足して広げる(iOS と同じ)。
           .padding(EdgeInsets(top: px(10), leading: px(8), bottom: px(6), trailing: px(8)))
           .frame(width: px(340))
@@ -99,10 +110,12 @@
 
     /// 出す。課金を扱えない環境(SDK キーが未設定・初期化の失敗)では買えないので出さない。
     @MainActor
-    static func present(purchase: PurchaseModel?, source: ProPurchaseSource, overlay: AppOverlay?) {
+    static func present(
+      purchase: PurchaseModel?, source: ProPurchaseSource, highlight: ProHighlight, overlay: AppOverlay?
+    ) {
       guard let purchase, purchase.available else { return }
       overlay?.present { dismiss in
-        ProOfferDialog(purchase: purchase, source: source, dismiss: dismiss)
+        ProOfferDialog(purchase: purchase, source: source, highlight: highlight, dismiss: dismiss)
       }
     }
   }

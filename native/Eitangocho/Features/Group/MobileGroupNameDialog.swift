@@ -58,7 +58,7 @@
       if purchase.proUnlocked {
         present(store: store, onCreated: onCreated)
       } else {
-        MobileProOfferDialog.present(purchase: purchase, source: .group, overlay: overlay)
+        MobileProOfferDialog.present(purchase: purchase, source: .group, highlight: .group, overlay: overlay)
       }
     }
 

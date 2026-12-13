@@ -147,7 +147,7 @@
 
     private func offerPro(_ option: QuizLockedOption) {
       analytics.logQuizOptionLockedTapped(option)
-      ProOfferDialog.present(purchase: purchase, source: .quiz, overlay: overlay)
+      ProOfferDialog.present(purchase: purchase, source: .quiz, highlight: .quiz(option), overlay: overlay)
     }
   }
 

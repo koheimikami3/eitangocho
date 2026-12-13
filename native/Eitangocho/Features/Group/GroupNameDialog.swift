@@ -106,7 +106,7 @@
           GroupNameDialog(store: store, group: nil, dismiss: dismiss, onCreated: onCreated)
         }
       } else {
-        ProOfferDialog.present(purchase: purchase, source: .group, overlay: overlay)
+        ProOfferDialog.present(purchase: purchase, source: .group, highlight: .group, overlay: overlay)
       }
     }
   }
