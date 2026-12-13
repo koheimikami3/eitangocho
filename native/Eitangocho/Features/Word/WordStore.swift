@@ -79,10 +79,24 @@ final class WordStore {
     return nil
   }
 
+  /// 利用者のグループに 1 つでも入っている単語の数(計測用。消したグループの ID は単語に残るので数えない)。
+  var groupedWordCount: Int {
+    let ids = Set(groups.map(\.id))
+    return words.count { !ids.isDisjoint(with: $0.groupIds) }
+  }
+
+  /// 未購入の人がグループを作ろうとして、Pro の案内を出すとき(計測用)。`screen` は押した画面。
+  func groupCreateLocked(screen: GroupScreen) {
+    analytics.logGroupCreateLockedTapped(screen: screen)
+  }
+
   /// グループを作る。作れたらそのグループ(名前は呼び出し側が `validateGroupName` で確かめておく)。
-  func createGroup(named name: String) async -> WordGroup? {
+  /// `screen` は作った画面(計測用)。
+  func createGroup(named name: String, screen: GroupScreen) async -> WordGroup? {
     do {
-      return try await groupDao.insert(name: name)
+      let group = try await groupDao.insert(name: name)
+      analytics.logGroupCreated(screen: screen)
+      return group
     } catch {
       Self.logger.error("グループを作れない: \(String(describing: error), privacy: .public)")
       return nil
@@ -126,7 +140,19 @@ final class WordStore {
 
   /// 編集を保存する。書けなかったら false(編集ダイアログは入力を残して開いたままにする)。
   func update(_ word: Word, _ edit: WordEdit) async -> Bool {
-    await perform { try await dao.updateWord(id: word.id, edit) }
+    let saved = await perform { try await dao.updateWord(id: word.id, edit) }
+    if saved, let groupIds = edit.groupIds { logGroupChange(from: word.groupIds, to: groupIds) }
+    return saved
+  }
+
+  /// 編集で単語のグループを変えたことを送る。今ある利用者のグループだけで比べる
+  /// (ブックマークと、消したグループの残った ID を、付け外しに数えないため)。
+  private func logGroupChange(from before: [String], to after: [String]) {
+    let ids = Set(groups.map(\.id))
+    let before = ids.intersection(before)
+    let after = ids.intersection(after)
+    if !after.isSubset(of: before) { analytics.logWordGroupChanged(.added, screen: .wordEdit) }
+    if !before.isSubset(of: after) { analytics.logWordGroupChanged(.removed, screen: .wordEdit) }
   }
 
   /// 削除の確認ダイアログで「削除」を押したとき。

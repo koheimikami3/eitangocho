@@ -43,7 +43,7 @@
           Spacer().frame(height: px(18))
           HStack(spacing: px(10)) {
             AppFilledButton(label: "＋ " + String(localized: .newGroup)) {
-              GroupNameDialog.presentCreate(store: store, purchase: purchase, overlay: overlay)
+              GroupNameDialog.presentCreate(store: store, screen: .groups, purchase: purchase, overlay: overlay)
             }
             Spacer(minLength: 0)
             AppOutlinedButton(label: String(localized: .close), action: dismiss)

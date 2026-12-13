@@ -83,6 +83,21 @@ enum EmptyStateChoice: String, Sendable {
   case wordSet
 }
 
+/// グループを作った・作ろうとした場所、単語のグループを変えた場所(グループのイベントの screen)。
+enum GroupScreen: String, Sendable {
+  /// グループの編集のシート・ダイアログ(全単語の絞り込みの ＋)。
+  case groups
+  /// 単語の編集シート・ダイアログのグループの欄。
+  case wordEdit
+  /// 単語の登録の画面のグループの欄。
+  case registration
+}
+
+/// 単語のグループをどう変えたか(word_group_changed の to)。
+enum WordGroupChange: String, Sendable {
+  case added, removed
+}
+
 /// ブックマークを付け外しした場所(word_bookmark_toggled の screen)。
 enum BookmarkScreen: String, Sendable {
   /// 学習中のカードの右クリックのメニュー(macOS)。

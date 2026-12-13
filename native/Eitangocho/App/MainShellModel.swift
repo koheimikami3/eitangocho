@@ -70,8 +70,12 @@ final class MainShellModel {
     // ブックマークの付け外しは今までどおり記録する(グループに切り替えたときはブックマークを外したことになる)。
     let wasBookmarks = groupFilter == WordGroup.bookmarkID
     let isBookmarks = groupId == WordGroup.bookmarkID
+    let wasGroup = groupFilter != nil && !wasBookmarks
+    let isGroup = groupId != nil && !isBookmarks
     groupFilter = groupId
     if wasBookmarks != isBookmarks { analytics.logBookmarksFilterToggled(isBookmarks) }
+    // グループから別のグループへの切り替えも、使っていることに変わりないので on として送る。
+    if isGroup || wasGroup { analytics.logGroupFilterToggled(isGroup) }
   }
 
   /// 検索欄のある画面でだけ受け付ける(メニューの ⌘F)。

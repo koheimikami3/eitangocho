@@ -38,7 +38,7 @@
             }
             // この画面の唯一の操作なので、主な操作の濃い青で塗る(薄い青は濃い青の隣に並ぶ控えの操作に使う)。
             MobileFilledButton(label: "＋ " + String(localized: .newGroup), expands: true) {
-              MobileGroupNameDialog.presentCreate(store: store, purchase: purchase, overlay: overlay)
+              MobileGroupNameDialog.presentCreate(store: store, screen: .groups, purchase: purchase, overlay: overlay)
             }
           }
           .padding(

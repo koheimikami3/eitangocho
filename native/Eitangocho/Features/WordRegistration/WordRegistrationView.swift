@@ -132,7 +132,7 @@ struct WordRegistrationView: View {
             .foregroundStyle(colors.textSecondary)
           Spacer().frame(height: px(5))
           GroupChipSelector(groups: words.groups, selected: Set(model.groupIds)) { model.toggleGroup($0.id) } onAdd: {
-            GroupNameDialog.presentCreate(store: words, purchase: purchase, overlay: overlay) { created in
+            GroupNameDialog.presentCreate(store: words, screen: .registration, purchase: purchase, overlay: overlay) { created in
               model.toggleGroup(created.id)
             }
           }

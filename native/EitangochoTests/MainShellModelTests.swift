@@ -1,3 +1,4 @@
+import EitangochoData
 import Testing
 
 @testable import Eitangocho
@@ -61,5 +62,16 @@ struct MainShellModelTests {
       model.updateSearchQuery(query)
     }
     #expect(analytics.eventsNamed("search_used") == [["screen": "all_words"], ["screen": "all_words"]])
+  }
+
+  @Test func 全単語の絞り込みはブックマークとグループを分けて送る() {
+    let analytics = FakeAnalyticsClient()
+    let model = MainShellModel(analytics: AnalyticsLogger(analytics))
+    for filter in [WordGroup.bookmarkID, "travel", "work", nil] {
+      model.setGroupFilter(filter)
+    }
+    #expect(analytics.eventsNamed("bookmarks_filter_toggled") == [["to": "on"], ["to": "off"]])
+    // グループから別のグループへの切り替えも、使ったことに数える。
+    #expect(analytics.eventsNamed("group_filter_toggled") == [["to": "on"], ["to": "on"], ["to": "off"]])
   }
 }

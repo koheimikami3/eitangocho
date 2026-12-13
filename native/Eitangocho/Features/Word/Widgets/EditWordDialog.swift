@@ -128,7 +128,7 @@ struct EditWordDialog: View {
         GroupChipSelector(groups: store.groups, selected: groupIds) { group in
           if groupIds.contains(group.id) { groupIds.remove(group.id) } else { groupIds.insert(group.id) }
         } onAdd: {
-          GroupNameDialog.presentCreate(store: store, purchase: purchase, overlay: overlay) { created in
+          GroupNameDialog.presentCreate(store: store, screen: .wordEdit, purchase: purchase, overlay: overlay) { created in
             groupIds.insert(created.id)
           }
         }

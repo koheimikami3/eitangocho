@@ -11,6 +11,8 @@
     let store: WordStore
     /// 名前を変えるグループ。nil なら新しく作る。
     let group: WordGroup?
+    /// 作った画面(計測用。名前を変えるときは使わない)。
+    let screen: GroupScreen
     let dismiss: () -> Void
     var onCreated: (WordGroup) -> Void = { _ in }
 
@@ -20,9 +22,13 @@
     @State private var name: String
     @FocusState private var focused: Bool
 
-    init(store: WordStore, group: WordGroup?, dismiss: @escaping () -> Void, onCreated: @escaping (WordGroup) -> Void = { _ in }) {
+    init(
+      store: WordStore, group: WordGroup?, screen: GroupScreen = .groups, dismiss: @escaping () -> Void,
+      onCreated: @escaping (WordGroup) -> Void = { _ in }
+    ) {
       self.store = store
       self.group = group
+      self.screen = screen
       self.dismiss = dismiss
       self.onCreated = onCreated
       _name = State(initialValue: group?.name ?? "")
@@ -81,7 +87,7 @@
       Task {
         if let group {
           _ = await store.renameGroup(group, to: name)
-        } else if let created = await store.createGroup(named: name) {
+        } else if let created = await store.createGroup(named: name, screen: screen) {
           onCreated(created)
         }
       }
@@ -96,16 +102,19 @@
 
     /// 「新しいグループ」を押したとき。Pro なら名前の入力を出し、そうでなければ Pro 版の案内を出す
     /// (グループを作るのは Pro。購入状態がまだ分からない間も案内にする。案内から購入・復元できる)。
+    /// `screen` は押した画面(計測用)。
     @MainActor
     static func presentCreate(
-      store: WordStore, purchase: PurchaseModel?, overlay: AppOverlay?, onCreated: @escaping (WordGroup) -> Void = { _ in }
+      store: WordStore, screen: GroupScreen, purchase: PurchaseModel?, overlay: AppOverlay?,
+      onCreated: @escaping (WordGroup) -> Void = { _ in }
     ) {
       guard let purchase else { return }
       if purchase.proUnlocked {
         overlay?.present { dismiss in
-          GroupNameDialog(store: store, group: nil, dismiss: dismiss, onCreated: onCreated)
+          GroupNameDialog(store: store, group: nil, screen: screen, dismiss: dismiss, onCreated: onCreated)
         }
       } else {
+        store.groupCreateLocked(screen: screen)
         ProOfferDialog.present(purchase: purchase, source: .group, highlight: .group, overlay: overlay)
       }
     }

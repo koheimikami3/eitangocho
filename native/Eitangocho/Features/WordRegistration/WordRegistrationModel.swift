@@ -252,9 +252,10 @@ final class WordRegistrationModel {
     }
     busy = true
     defer { busy = false }
-    // 押した時点の 🔖 を控え、保存と計測の両方に使う(書き込みを待つ間に 🔖 を押されても食い違わないように)。
+    // 押した時点の 🔖 とグループを控え、保存と計測の両方に使う(書き込みを待つ間に 🔖 を押されても食い違わないように)。
     let bookmarked = self.bookmarked
-    let groupIds = (bookmarked ? [WordGroup.bookmarkID] : []) + self.groupIds
+    let userGroupIds = self.groupIds
+    let groupIds = (bookmarked ? [WordGroup.bookmarkID] : []) + userGroupIds
     // フォームでも英単語を書き換えられるため、保存時にも重複を見る
     // (ステップ 1 で弾いた単語に戻された場合もここで止まる)。
     if await rejectIfDuplicate(headword) { return false }
@@ -295,6 +296,7 @@ final class WordRegistrationModel {
       // macOS は登録の画面に留まる形しか無く、分ける意味が無いので送らない。
       destination: resetsAfterSave ? nil : (continues ? .next : .list))
     if bookmarked { analytics.logWordBookmarkToggled(isBookmarked: true, screen: .registration) }
+    if !userGroupIds.isEmpty { analytics.logWordGroupChanged(.added, screen: .registration) }
     registeredCount += 1
     if resetsAfterSave || continues {
       reset()

@@ -95,7 +95,7 @@
               MobileGroupChipSelector(groups: store.groups, selected: groupIds) { group in
                 if groupIds.contains(group.id) { groupIds.remove(group.id) } else { groupIds.insert(group.id) }
               } onAdd: {
-                MobileGroupNameDialog.presentCreate(store: store, purchase: purchase, overlay: overlay) { created in
+                MobileGroupNameDialog.presentCreate(store: store, screen: .wordEdit, purchase: purchase, overlay: overlay) { created in
                   groupIds.insert(created.id)
                 }
               }

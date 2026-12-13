@@ -123,6 +123,9 @@ struct WordRegistrationModelTests {
     #expect(model.registeredCount == 2)
     #expect(try await database.wordDao.getAll().count == 2)
     #expect(analytics.eventsNamed("word_registered").map { $0["to"] } == ["next", "list"])
+    #expect(
+      analytics.eventsNamed("word_group_changed") == [["to": "added", "screen": "registration"]],
+      "グループを選ばなかった 2 語目では送らない")
   }
 
   @Test func 続けて登録でも保存できなければ入力を残し語数に数えない() async throws {

@@ -244,7 +244,7 @@
             VStack(alignment: .leading, spacing: 7) {
               MobileFieldLabel(label: String(localized: .groupsTitle))
               MobileGroupChipSelector(groups: words.groups, selected: Set(model.groupIds)) { model.toggleGroup($0.id) } onAdd: {
-                MobileGroupNameDialog.presentCreate(store: words, purchase: purchase, overlay: overlay) { created in
+                MobileGroupNameDialog.presentCreate(store: words, screen: .registration, purchase: purchase, overlay: overlay) { created in
                   model.toggleGroup(created.id)
                 }
               }
