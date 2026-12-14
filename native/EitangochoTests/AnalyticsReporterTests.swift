@@ -50,7 +50,16 @@ final class AnalyticsReporterTests {
     reporter.reportGroupCount(2)
     reporter.reportGroupedWordCount(0)
     #expect(client.userProperties["group_count_bucket"] == "1_1-9")
-    #expect(client.userProperties["grouped_word_count_bucket"] == "0_none")
+    #expect(client.userProperties["grouped_words_bucket"] == "0_none")
+  }
+
+  /// 24 文字を超えると Firebase が捨て、GA4 のカスタムディメンションにも登録できない。
+  @Test func ユーザープロパティの名前は24文字以内() {
+    let (reporter, _) = start(wordCount: 0)
+    reporter.reportBookmarkCount(0)
+    reporter.reportGroupCount(0)
+    reporter.reportGroupedWordCount(0)
+    #expect(client.userProperties.keys.filter { $0.count > 24 } == [])
   }
 
   @Test func 値が変わったときだけ送り直す() {
