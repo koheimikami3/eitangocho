@@ -86,7 +86,7 @@
 
     /// 下端に固定する「続けて登録」。フォームの最後に置くと、スクロールしないと見えず気付かれにくいため。
     /// キーボードが出ている間は、入力欄を狭めないよう広告と一緒に隠す。
-    /// 下の広告と押し間違えないよう、広告との間を広めに空けて線で分ける。
+    /// 下の広告と押し間違えないよう線で分け、下の余白 10 と広告の上の余白 8 で間を空ける。
     @ViewBuilder
     private var continueButton: some View {
       if layout.keyboardHeight == 0 {
@@ -96,7 +96,7 @@
           .padding(.horizontal, 18)
           .padding(.top, 10)
           // 広告が無ければ、シートの下端のホームインジケータを避ける。
-          .padding(.bottom, bannerHeight == 0 ? max(layout.bottomSafeArea, 10) : 16)
+          .padding(.bottom, bannerHeight == 0 ? max(layout.bottomSafeArea, 10) : 10)
           .background(palette.surface)
           .appShadows(palette.bottomBarShadow, in: Rectangle(), scale: 1)
       }
