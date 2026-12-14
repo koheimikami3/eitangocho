@@ -326,8 +326,8 @@
 - グループ(Pro)は、作ろうとして案内で止まった人(`group_create_locked_tapped`)・作った人(`group_created`)・
   単語の出し入れ(`word_group_changed`)・全単語の絞り込み(`group_filter_toggled`)を分けて送り、どこで使われなくなるかを見る。
   クイズでの利用は `quiz_started` の `source=group`。**グループの名前は送らない**。名前の変更と削除は、値で変わる判断が無いので送らない。
-  `group_count_bucket`(作った数)と `grouped_word_count_bucket`(入っている単語数)は GA4 のユーザースコープの
-  カスタムディメンションに登録しないと画面で見られない
+  `group_count_bucket`(作った数)と `grouped_words_bucket`(入っている単語数)は GA4 のユーザースコープの
+  カスタムディメンションに登録しないと画面で見られない。ユーザープロパティの名前は 24 文字まで
 - 「続けて登録」が使われるかは `word_registered` の `to`(`next` = 続けて登録 / `list` = 登録して閉じた。iOS だけ)で見る
 - クイズの条件は `quiz_started` の `source` / `question_count` で、鍵付きの項目を押したことは
   `quiz_option_locked_tapped` の `option` で送る。`question_count` と `option` は GA4 のカスタムディメンションに

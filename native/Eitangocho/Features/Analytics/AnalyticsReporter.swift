@@ -63,8 +63,9 @@ final class AnalyticsReporter {
   }
 
   /// 利用者のグループに入っている単語数(登録単語数と同じ区間)。グループを作っただけで単語を入れていない人を見分ける。
+  /// 名前を `_count_bucket` に揃えないのは、ユーザープロパティの名前が 24 文字までで、揃えると 25 文字になるため。
   func reportGroupedWordCount(_ count: Int) {
-    setProperty("grouped_word_count_bucket", wordCountBucket(count))
+    setProperty("grouped_words_bucket", wordCountBucket(count))
   }
 
   /// 同期の有効 / 無効。Flutter 版は保存値の復元を待ってから送るが、Swift 版の SyncController は
