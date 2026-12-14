@@ -17,14 +17,14 @@
     let dismiss: () -> Void
 
     var body: some View {
-      AppDialogSurface(cornerRadius: 14) {
+      AppDialogSurface(cornerRadius: 14, horizontalInset: 20) {
         MobileProOffer(purchase: purchase, source: source, highlight: highlight, onClose: dismiss)
           // Pro の欄の余白(上 14・左右 14・下は「閉じる」の 10 + 2)はカードの中の詰めた値なので、ダイアログでは
           // 足して上 24・左右 22・下 18 にする(削除の確認と ATT の案内の間くらい)。
           .padding(EdgeInsets(top: 10, leading: 8, bottom: 6, trailing: 8))
-          // Pro の欄は設定画面の幅(約 343)を想定しているので、ダイアログの既定の 280 より広げて折り返しを減らす
-          // (中身の幅は余白を足す前の 284 のまま)。
-          .frame(width: 328)
+          // 説明と一覧の折り返しを減らすため、画面の左右を 20 だけ空けて広く使う。
+          // 大きい画面で間延びしないよう、400 で止める。
+          .frame(maxWidth: 400)
       }
       .onChange(of: purchase.proUnlocked) { _, unlocked in
         if unlocked { dismiss() }
