@@ -194,6 +194,8 @@ struct AppDialogSurface<Content: View>: View {
   var cornerRadius: CGFloat
   /// 画面の上下の縁から空ける量(Flutter の Dialog の insetPadding の上下。既定は 24)。
   var verticalInset: CGFloat = 24
+  /// 画面の左右の縁から空ける量(Flutter の Dialog の insetPadding の左右。既定は 40)。
+  var horizontalInset: CGFloat = 40
   @ViewBuilder let content: () -> Content
 
   @Environment(\.colors) private var colors
@@ -207,7 +209,7 @@ struct AppDialogSurface<Content: View>: View {
       // ダイアログの中のクリックで幕(外側)の閉じる処理が走らないようにする。
       .contentShape(Rectangle())
       .onTapGesture {}
-      .padding(.horizontal, px(40))
+      .padding(.horizontal, px(horizontalInset))
       .padding(.vertical, px(verticalInset))
   }
 }
