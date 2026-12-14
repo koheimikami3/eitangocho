@@ -22,6 +22,104 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 3.6.0 (build 40)
+
+iOS・macOS 共通(両方 build 40)。入った内容が違うので文面を分ける。「続けて登録」は iOS の登録画面の下のボタン。「一部の画面」は、
+iOS が登録・編集のシートを上まで広げたことと Pro の案内(押した機能の説明・横幅)、macOS が Pro の案内の説明。
+通知の不具合は 3.3.0 からのもの(macOS で起きるかは確かめていないので、macOS の文面には書いていない)。
+シートを閉じたときに ＋ が動く不具合の修正と、計測の追加は掲載していない。
+同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+### iOS
+
+日本語:
+
+```
+単語を続けて登録できるようにしました。
+一部の画面のデザインを見やすく調整しました。
+リマインドの通知を押すとアプリが落ちる不具合を修正しました。
+```
+
+繁體中文:
+
+```
+可連續新增多個單字。
+調整了部分畫面的設計，使其更易於閱讀。
+修正了點按提醒通知時 App 會閃退的問題。
+```
+
+Español:
+
+```
+Ahora puedes añadir varias palabras seguidas.
+Ajustamos el diseño de algunas pantallas para que sean más fáciles de leer.
+Corregimos un error que cerraba la app al tocar la notificación de un recordatorio.
+```
+
+Français:
+
+```
+Possibilité d'ajouter plusieurs mots à la suite.
+Ajustement du design de certaines pages pour une meilleure lisibilité.
+Correction d'un bug qui fermait l'app en touchant la notification d'un rappel.
+```
+
+English:
+
+```
+You can now add words one after another.
+Improved the design of some screens for readability.
+Fixed a crash when tapping a reminder notification.
+```
+
+한국어:
+
+```
+단어를 이어서 등록할 수 있게 했어요.
+일부 화면의 디자인을 보기 쉽게 조정했어요.
+리마인더 알림을 누르면 앱이 종료되던 문제를 수정했어요.
+```
+
+### macOS
+
+日本語:
+
+```
+一部の画面のデザインを見やすく調整しました。
+```
+
+繁體中文:
+
+```
+調整了部分畫面的設計，使其更易於閱讀。
+```
+
+Español:
+
+```
+Ajustamos el diseño de algunas pantallas para que sean más fáciles de leer.
+```
+
+Français:
+
+```
+Ajustement du design de certaines pages pour une meilleure lisibilité.
+```
+
+English:
+
+```
+Improved the design of some screens for readability.
+```
+
+한국어:
+
+```
+일부 화면의 디자인을 보기 쉽게 조정했어요.
+```
+
+---
+
 ## 3.5.0 (build 39)
 
 iOS・macOS 共通(両方 build 39)。同じ文面。グループは作成だけ Pro。「クイズの使い勝手」は、結果の画面のボタンを「続ける」だけにし、
