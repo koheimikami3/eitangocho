@@ -10,9 +10,10 @@
   enum MobileGroupNameDialog {
     /// `group` を渡すと名前の変更、nil なら新しく作る。ボタンは「キャンセル」「保存(作成)」の 2 つだけにして横に並べる
     /// (削除はグループの行のメニューから。MobileGroupRow)。
+    /// `screen` は計測用で、作るときだけ使う。
     @MainActor
     static func present(
-      store: WordStore, group: WordGroup? = nil, onCreated: @escaping (WordGroup) -> Void = { _ in }
+      store: WordStore, group: WordGroup? = nil, screen: GroupScreen = .groups, onCreated: @escaping (WordGroup) -> Void = { _ in }
     ) {
       guard let presenter = UIApplication.shared.topViewController else { return }
       let alert = UIAlertController(
@@ -25,7 +26,7 @@
         Task {
           if let group {
             _ = await store.renameGroup(group, to: name)
-          } else if let created = await store.createGroup(named: name) {
+          } else if let created = await store.createGroup(named: name, screen: screen) {
             onCreated(created)
           }
         }
@@ -50,15 +51,18 @@
 
     /// 「新しいグループ」を押したとき。Pro なら名前の入力を出し、そうでなければ Pro 版の案内を出す
     /// (グループを作るのは Pro。購入状態がまだ分からない間も案内にする。案内から購入・復元できる)。
+    /// `screen` は押した画面(計測用)。
     @MainActor
     static func presentCreate(
-      store: WordStore, purchase: PurchaseModel?, overlay: AppOverlay?, onCreated: @escaping (WordGroup) -> Void = { _ in }
+      store: WordStore, screen: GroupScreen, purchase: PurchaseModel?, overlay: AppOverlay?,
+      onCreated: @escaping (WordGroup) -> Void = { _ in }
     ) {
       guard let purchase else { return }
       if purchase.proUnlocked {
-        present(store: store, onCreated: onCreated)
+        present(store: store, screen: screen, onCreated: onCreated)
       } else {
-        MobileProOfferDialog.present(purchase: purchase, source: .group, overlay: overlay)
+        store.groupCreateLocked(screen: screen)
+        MobileProOfferDialog.present(purchase: purchase, source: .group, highlight: .group, overlay: overlay)
       }
     }
 

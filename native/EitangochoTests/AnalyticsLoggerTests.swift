@@ -116,6 +116,19 @@ struct AnalyticsLoggerTests {
     #expect(client.eventsNamed("bookmarks_filter_toggled") == [["to": "on"]])
   }
 
+  // MARK: - グループ
+
+  @Test func グループの操作は名前を送らず画面と向きだけを送る() {
+    logger.logGroupCreateLockedTapped(screen: .groups)
+    logger.logGroupCreated(screen: .wordEdit)
+    logger.logWordGroupChanged(.added, screen: .registration)
+    logger.logGroupFilterToggled(true)
+    #expect(client.eventsNamed("group_create_locked_tapped") == [["screen": "groups"]])
+    #expect(client.eventsNamed("group_created") == [["screen": "word_edit"]])
+    #expect(client.eventsNamed("word_group_changed") == [["to": "added", "screen": "registration"]])
+    #expect(client.eventsNamed("group_filter_toggled") == [["to": "on"]])
+  }
+
   // MARK: - quiz_option_locked_tapped
 
   @Test func クイズの入口の鍵付きの項目をsnake_caseで送る() {

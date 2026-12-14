@@ -27,7 +27,7 @@
                 if locked {
                   analytics.logThemeColorLockedTapped()
                   if let purchase {
-                    MobileProOfferDialog.present(purchase: purchase, source: .themeColor, overlay: overlay)
+                    MobileProOfferDialog.present(purchase: purchase, source: .themeColor, highlight: .themeColor, overlay: overlay)
                   }
                 } else {
                   settings.setThemeColor(color)

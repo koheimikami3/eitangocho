@@ -62,6 +62,11 @@ final class AnalyticsReporter {
     setProperty("group_count_bucket", wordCountBucket(count))
   }
 
+  /// 利用者のグループに入っている単語数(登録単語数と同じ区間)。グループを作っただけで単語を入れていない人を見分ける。
+  func reportGroupedWordCount(_ count: Int) {
+    setProperty("grouped_word_count_bucket", wordCountBucket(count))
+  }
+
   /// 同期の有効 / 無効。Flutter 版は保存値の復元を待ってから送るが、Swift 版の SyncController は
   /// 生成時に保存値を読み終えているので待たない。
   func reportSyncEnabled(_ enabled: Bool) {

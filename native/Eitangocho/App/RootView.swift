@@ -132,8 +132,10 @@ struct RootView: View {
       case .registration:
         WordRegistrationView(
           shell: model.shell, settings: model.settings, words: session.words, dao: session.database.wordDao, wordInfo: session.wordInfo,
-          analytics: model.analytics, review: session.review
+          analytics: model.analytics
         ) {
+          // 登録単語数の節目でのレビュー依頼(条件は ReviewPrompter が判定する)。
+          Task { await session.review.onWordRegistered() }
           Task { await promptReminderIfNeeded(session: session) }
         }
       case .quiz:

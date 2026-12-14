@@ -54,6 +54,9 @@ nonisolated struct AppPalette: Equatable, Sendable {
 
   var danger: Color { isDark ? Color(argb: 0xFFFF_6B6B) : Color(argb: 0xFFC0_3030) }
 
+  /// うまくいったことを伝える文字(「○○」を登録しました。)。AppColors.success と同じ値。
+  var success: Color { isDark ? Color(argb: 0xFF6F_D39A) : Color(argb: 0xFF1C_7A3F) }
+
   var autoFillBadgeBackground: Color { isDark ? Color(argb: 0x3830_A060) : Color(argb: 0xFFE2_F3E8) }
   var autoFillBadgeForeground: Color { isDark ? Color(argb: 0xFF6F_D39A) : Color(argb: 0xFF1C_7A3F) }
   var warningBannerBackground: Color { isDark ? Color(argb: 0x2EB4_9628) : Color(argb: 0xFFFD_F6E3) }

@@ -62,8 +62,10 @@ struct AnalyticsLogger {
   }
 
   /// 単語の登録。自動入力の値を書き換えたかは自動入力のときだけ送る(手動入力では比べる元が無い)。
+  /// `destination` は iOS だけ。「続けて登録」が使われるかを見て、ボタンを残すか・位置を変えるかを決める。
   func logWordRegistered(
-    autoFilled: Bool, editedMeaning: Bool = false, editedExample: Bool = false, editedIpa: Bool = false
+    autoFilled: Bool, editedMeaning: Bool = false, editedExample: Bool = false, editedIpa: Bool = false,
+    destination: RegistrationDestination? = nil
   ) {
     var parameters: [String: AnyHashable] = ["method": autoFilled ? "autofill" : "manual"]
     if autoFilled {
@@ -71,6 +73,7 @@ struct AnalyticsLogger {
       parameters["edited_example"] = boolValue(editedExample)
       parameters["edited_ipa"] = boolValue(editedIpa)
     }
+    if let destination { parameters["to"] = destination.rawValue }
     log("word_registered", parameters)
   }
 
@@ -111,6 +114,29 @@ struct AnalyticsLogger {
   /// 全単語のブックマークの絞り込みの切り替え。絞り込みが使われるか(🔖 を付けるだけで終わっていないか)を見る。
   func logBookmarksFilterToggled(_ isOn: Bool) {
     log("bookmarks_filter_toggled", ["to": isOn ? "on" : "off"])
+  }
+
+  /// 未購入の人がグループを作ろうとして Pro の案内が出た。テーマカラー・クイズの鍵と同じく pro_purchase の
+  /// source=group と並べて、グループが購入の動機になっているか、どこで作ろうとするかを見る。
+  func logGroupCreateLockedTapped(screen: GroupScreen) {
+    log("group_create_locked_tapped", ["screen": snakeCase(screen.rawValue)])
+  }
+
+  /// グループを作った。名前は送らない。どの入口から作られるかを見て、編集・登録の欄の「＋ 新しいグループ」を残すかを決める。
+  func logGroupCreated(screen: GroupScreen) {
+    log("group_created", ["screen": snakeCase(screen.rawValue)])
+  }
+
+  /// 単語を利用者のグループに入れた・外した(1 回の保存につき向きごとに 1 回。ブックマークは word_bookmark_toggled)。
+  /// 編集の画面で 1 語ずつ入れる人が多ければ、まとめて入れる操作を足す。
+  func logWordGroupChanged(_ change: WordGroupChange, screen: GroupScreen) {
+    log("word_group_changed", ["to": change.rawValue, "screen": snakeCase(screen.rawValue)])
+  }
+
+  /// 全単語を利用者のグループで絞った(別のグループへの切り替えも on)・外した。
+  /// 分けるだけでなく見返すのに使われているかを見る(クイズでの利用は quiz_started の source=group)。
+  func logGroupFilterToggled(_ isOn: Bool) {
+    log("group_filter_toggled", ["to": isOn ? "on" : "off"])
   }
 
   func logWordDeleted(_ word: Word) {

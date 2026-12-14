@@ -35,12 +35,13 @@ final class ProPrompter {
     self.canOffer = canOffer
   }
 
-  /// 単語登録シートから保存してシートを閉じた直後に呼ぶ。条件を満たせば待ってから `present` を呼ぶ。
+  /// 単語を登録してシートを閉じた直後に呼ぶ。条件を満たせば待ってから `present` を呼ぶ。
+  /// `added` はシートを開いている間に登録した語数。
   ///
   /// `present` は案内を出せたかを返す。ほかのシート・ダイアログが出ていて出せなかったときは記録せず、
   /// 次の登録の後にまた試す。
-  func onWordRegistered(present: () -> Bool) async {
-    guard await shouldPrompt() else { return }
+  func onWordRegistered(added: Int = 1, present: () -> Bool) async {
+    guard await shouldPrompt(added: added) else { return }
     // シートが閉じる動きが落ち着いてから重ねる。
     try? await Task.sleep(for: promptDelay)
     // 待っている間に購入された・ほかの画面が出た場合に備えて、出す直前にもう一度見る。
@@ -54,7 +55,7 @@ final class ProPrompter {
   }
 
   /// 案内を出す条件をすべて満たすか。落ちた条件はログに残す。
-  private func shouldPrompt() async -> Bool {
+  private func shouldPrompt(added: Int) async -> Bool {
     if defaults.integer(forKey: Self.shownCampaignKey) >= ProPromptConfig.campaign {
       return false
     }
@@ -67,8 +68,8 @@ final class ProPrompter {
       if wordCount < ProPromptConfig.minWordCount {
         return false
       }
-      // 節目の保存ではレビュー依頼が出うる。続けて 2 つ出さないよう、この回は譲って次の登録に回す。
-      if ReviewConfig.wordCountMilestones.contains(wordCount) {
+      // 節目をまたいだ登録ではレビュー依頼が出うる。続けて 2 つ出さないよう、この回は譲って次の登録に回す。
+      if ReviewConfig.crossesMilestone(wordCount: wordCount, added: added) {
         log("レビュー依頼の節目(\(wordCount) 語)のため見送ります")
         return false
       }

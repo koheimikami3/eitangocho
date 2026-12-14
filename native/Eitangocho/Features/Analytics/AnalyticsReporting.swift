@@ -63,6 +63,9 @@ struct AnalyticsReporting: ViewModifier {
       .onChange(of: session.words.isLoaded ? session.words.groups.count : nil, initial: true) { _, count in
         if let count { reporter.reportGroupCount(count) }
       }
+      .onChange(of: session.words.isLoaded ? session.words.groupedWordCount : nil, initial: true) { _, count in
+        if let count { reporter.reportGroupedWordCount(count) }
+      }
       .onChange(of: session.sync.enabled, initial: true) { _, enabled in
         reporter.reportSyncEnabled(enabled)
       }

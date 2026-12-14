@@ -41,8 +41,8 @@ final class ReminderPrompterTests {
   }
 
   /// 足した直後の呼び出し。`shown` は案内を出せたか(false はほかの表示があって出せなかった)。
-  private func wordsAdded(_ prompter: ReminderPrompter, shown: Bool = true) async {
-    await prompter.onWordsAdded {
+  private func wordsAdded(_ prompter: ReminderPrompter, added: Int = 1, shown: Bool = true) async {
+    await prompter.onWordsAdded(added: added) {
       if shown { showCount += 1 }
       return shown
     }
@@ -99,6 +99,17 @@ final class ReminderPrompterTests {
       await wordsAdded(makePrompter())
     }
     #expect(showCount == 0)
+  }
+
+  @Test func まとめて登録してレビュー依頼の節目をまたいだ回も譲る() async throws {
+    try await seedWords(52)
+    let prompter = makePrompter()
+
+    await wordsAdded(prompter, added: 3)
+    #expect(showCount == 0)
+
+    await wordsAdded(prompter, added: 2)
+    #expect(showCount == 1)
   }
 
   @Test func レビュー依頼の節目の回は譲って次に回す() async throws {

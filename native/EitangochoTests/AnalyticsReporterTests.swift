@@ -45,6 +45,14 @@ final class AnalyticsReporterTests {
     #expect(client.userProperties["card_layout"] == nil)
   }
 
+  @Test func グループの数と入っている単語数を別々のユーザープロパティにする() {
+    let (reporter, _) = start(wordCount: 12)
+    reporter.reportGroupCount(2)
+    reporter.reportGroupedWordCount(0)
+    #expect(client.userProperties["group_count_bucket"] == "1_1-9")
+    #expect(client.userProperties["grouped_word_count_bucket"] == "0_none")
+  }
+
   @Test func 値が変わったときだけ送り直す() {
     let (reporter, settings) = start(wordCount: 0)
     let before = client.userPropertyCalls

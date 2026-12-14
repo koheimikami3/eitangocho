@@ -45,7 +45,7 @@ struct WordRegistrationModelTests {
   ) -> WordRegistrationModel {
     WordRegistrationModel(
       dao: database.wordDao, wordInfo: wordInfo, analytics: AnalyticsLogger(analytics),
-      review: disabledReviewPrompter(dao: database.wordDao), resetsAfterSave: resetsAfterSave,
+      resetsAfterSave: resetsAfterSave,
       // インジケータの最短時間はテストでは待たない
       minimumLoading: .zero, currentLanguage: { language })
   }
@@ -98,6 +98,46 @@ struct WordRegistrationModelTests {
     #expect(model.step == .form)
     #expect(model.word == "apple")
     #expect(model.registeredWord == nil)
+  }
+
+  @Test func 続けて登録では入力の最初に戻り欄と選択を空にして語数を数える() async throws {
+    let model = makeModel(resetsAfterSave: false)
+    model.word = "apple"
+    model.skipToManual()
+    model.meaning = "りんご"
+    model.note = "メモ"
+    model.bookmarked = true
+    model.toggleGroup("g1")
+    #expect(await model.save(continues: true))
+    #expect(model.step == .input)
+    #expect(model.word.isEmpty && model.meaning.isEmpty && model.note.isEmpty)
+    #expect(model.bookmarked == false && model.groupIds.isEmpty)
+    #expect(model.registeredWord == "apple")
+    #expect(model.registeredCount == 1)
+
+    model.word = "banana"
+    model.skipToManual()
+    #expect(model.registeredWord == nil, "次の単語に進んだら知らせを消す")
+    model.meaning = "バナナ"
+    #expect(await model.save())
+    #expect(model.registeredCount == 2)
+    #expect(try await database.wordDao.getAll().count == 2)
+    #expect(analytics.eventsNamed("word_registered").map { $0["to"] } == ["next", "list"])
+    #expect(
+      analytics.eventsNamed("word_group_changed") == [["to": "added", "screen": "registration"]],
+      "グループを選ばなかった 2 語目では送らない")
+  }
+
+  @Test func 続けて登録でも保存できなければ入力を残し語数に数えない() async throws {
+    let model = makeModel(resetsAfterSave: false)
+    model.word = "apple"
+    model.skipToManual()
+    model.note = "メモ"
+    #expect(await model.save(continues: true) == false)
+    #expect(model.step == .form)
+    #expect(model.word == "apple" && model.note == "メモ")
+    #expect(model.error == .requiredFields)
+    #expect(model.registeredCount == 0)
   }
 
   @Test func 保存の途中に重ねて押しても1件だけ登録する() async throws {

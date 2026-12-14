@@ -123,7 +123,7 @@
     private func offerPro(_ option: QuizLockedOption) {
       analytics.logQuizOptionLockedTapped(option)
       if let purchase {
-        MobileProOfferDialog.present(purchase: purchase, source: .quiz, overlay: overlay)
+        MobileProOfferDialog.present(purchase: purchase, source: .quiz, highlight: .quiz(option), overlay: overlay)
       }
     }
   }

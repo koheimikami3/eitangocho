@@ -23,7 +23,7 @@
           ThemeColorSwatch(color: color, selected: colors.theme == color, locked: locked) {
             if locked {
               analytics.logThemeColorLockedTapped()
-              ProOfferDialog.present(purchase: purchase, source: .themeColor, overlay: overlay)
+              ProOfferDialog.present(purchase: purchase, source: .themeColor, highlight: .themeColor, overlay: overlay)
             } else {
               settings.setThemeColor(color)
             }

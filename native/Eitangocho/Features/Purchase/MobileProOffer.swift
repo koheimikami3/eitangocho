@@ -10,28 +10,33 @@
   /// Pro 版の案内のダイアログ(MobileProOfferDialog)でも同じ中身を出す。そのときは `onClose` を渡し、
   /// 一番下の「購入を復元」を「閉じる」に替える(復元は設定画面の Pro の欄からできる)。
   /// `source` は計測用(どこに出した欄から購入を始めたか)。
+  /// 鍵を押して開いた案内では `highlight` を渡し、押した機能の説明を一番上に足して、一覧でもその行を先頭にする。
   struct MobileProOffer: View {
     let purchase: PurchaseModel
     let source: ProPurchaseSource
+    var highlight: ProHighlight?
     var onClose: (() -> Void)?
 
     @Environment(\.palette) private var palette
 
     var body: some View {
       VStack(alignment: .leading, spacing: 0) {
+        if let highlight {
+          AppText(highlight.title, style: AppTextStyle(size: 17, weight: .w700))
+            .foregroundStyle(palette.text)
+          Spacer().frame(height: 6)
+          AppText(highlight.detail, style: AppTextStyle(size: 13, height: 1.5))
+            .foregroundStyle(palette.textAlpha(65))
+          Rectangle().fill(palette.rowLine).frame(height: 1).padding(.vertical, 14)
+        }
         AppText(.proUpgradeTitle, style: AppTextStyle(size: 14))
           .foregroundStyle(palette.text)
         Spacer().frame(height: 8)
         VStack(alignment: .leading, spacing: 4) {
-          MobileProFeatureRow(label: String(localized: .proFeatureNoAds), upcoming: false)
-          MobileProFeatureRow(
-            label: String(localized: .proFeatureThemeColors(ThemeColor.allCases.count)), upcoming: false)
-          // クイズの入口のグループ(ブックマーク)・すべて・50問・全部(2.18.0)。
-          MobileProFeatureRow(label: String(localized: .proFeatureQuizOptions), upcoming: false)
-          // グループの作成(3.5.0)。
-          MobileProFeatureRow(label: String(localized: .proFeatureGroups), upcoming: false)
+          ForEach(ProFeature.list(first: highlight?.feature), id: \.self) { feature in
+            MobileProFeatureRow(label: String(localized: feature.label), upcoming: false)
+          }
           // 機能が増えることだけを伝え、この買い切りに含めるとは約束しない(将来の別売りの余地を残す)。
-          // 機能を足したら、この行の上に 1 行増やす。
           MobileProFeatureRow(label: String(localized: .proFeatureMore), upcoming: true)
         }
         Spacer().frame(height: 10)
@@ -48,6 +53,8 @@
         }
       }
       .multilineTextAlignment(.leading)
+      // 折り返す行(仏語のクイズの行など)が、1 行に詰められて「…」で切れないようにする。
+      .fixedSize(horizontal: false, vertical: true)
       .padding(EdgeInsets(top: 14, leading: 14, bottom: 2, trailing: 14))
     }
 

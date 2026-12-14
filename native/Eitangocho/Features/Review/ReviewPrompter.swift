@@ -5,7 +5,7 @@ import OSLog
 /// レビュー依頼を「いつ出すか」を決める(Flutter 版の ReviewPrompter)。
 ///
 /// 出すのはクイズを最後まで終えた直後(`onQuizCompleted`)と、登録単語数が節目に達した
-/// 保存直後(`onWordRegistered`)だけ。条件は `ReviewConfig` にまとめてある。
+/// 登録の直後(`onWordRegistered`)だけ。条件は `ReviewConfig` にまとめてある。
 ///
 /// **レビューの失敗でアプリを止めない**(辞書・広告と同じ方針)。判定も呼び出しも失敗を握ってログだけ出す。
 /// レビュー依頼は「出ない」が正常系(上限超過・ユーザーが無効化)と区別がつかず、ダイアログ自体も
@@ -62,15 +62,15 @@ final class ReviewPrompter {
     }
   }
 
-  /// 単語登録の保存直後に呼ぶ。登録単語数がちょうど節目(`ReviewConfig.wordCountMilestones`)に
-  /// なったときだけ依頼を出す。
+  /// 単語登録の直後(iOS は登録シートを閉じた直後)に呼ぶ。今回足した `added` 語で登録単語数が
+  /// 節目(`ReviewConfig.wordCountMilestones`)に達したときだけ依頼を出す。
   ///
-  /// 「ちょうど」で見るので、節目を一度越えた後は削除して登録し直さない限り再び当たらない
+  /// 今回の分でまたいだかで見るので、節目を一度越えた後は削除して登録し直さない限り再び当たらない
   /// (当たっても `ReviewConfig.requestInterval` が止める)。
-  func onWordRegistered() async {
+  func onWordRegistered(added: Int = 1) async {
     do {
       let wordCount = try await dao.countWords()
-      guard ReviewConfig.wordCountMilestones.contains(wordCount), !isWithinInterval() else { return }
+      guard ReviewConfig.crossesMilestone(wordCount: wordCount, added: added), !isWithinInterval() else { return }
       await request("登録単語 \(wordCount) 語", trigger: .wordMilestone)
     } catch {
       log("レビュー依頼に失敗しました: \(error)")

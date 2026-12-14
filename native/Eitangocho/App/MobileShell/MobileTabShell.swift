@@ -175,11 +175,8 @@
       model.overlay.presentSheet { [model, session] dismiss in
         WordRegistrationSheet(
           settings: model.settings, words: session.words, dao: session.database.wordDao, wordInfo: session.wordInfo,
-          analytics: model.analytics, review: session.review, dismiss: dismiss,
-          onRegistered: { headword in
-            celebrate(headword)
-            promptAfterRegistration()
-          })
+          analytics: model.analytics, dismiss: dismiss,
+          onRegistered: { celebrate($0) }, onClosed: { promptAfterRegistration(added: $0) })
       }
     }
 
@@ -222,26 +219,30 @@
       }
     }
 
-    /// 登録の保存直後に、条件を満たせば Pro の案内(条件は ProPrompter)か、リマインダーの許可の案内
-    /// (条件は ReminderPrompter)を出す。2 つを続けて出さないよう、Pro の案内を出した回はリマインダーを次に回す。
-    /// ほかのシート・ダイアログが出ていればどちらも出さず、次の登録に回す。
-    private func promptAfterRegistration() {
+    /// 登録シートを閉じた直後に、条件を満たせばレビュー依頼(条件は ReviewPrompter)・Pro の案内(ProPrompter)・
+    /// リマインダーの許可の案内(ReminderPrompter)のどれか 1 つを出す。`added` はシートを開いている間に登録した語数。
+    /// 続けて登録している途中には出さない(入力の邪魔になるため)。
+    ///
+    /// 続けて出さないよう、登録単語数の節目の回はほかの 2 つが譲り、Pro の案内を出した回はリマインダーを次に回す。
+    /// ほかのシート・ダイアログが出ていれば後の 2 つは出さず、次の登録に回す。
+    private func promptAfterRegistration(added: Int) {
+      Task { [session] in await session.review.onWordRegistered(added: added) }
       Task { [model, session] in
         var offeredPro = false
-        await session.proPrompter.onWordRegistered {
+        await session.proPrompter.onWordRegistered(added: added) {
           guard !overlayCovers else { return false }
           MobileProOfferDialog.present(purchase: model.purchase, source: .proPrompt, overlay: model.overlay)
           offeredPro = true
           return true
         }
         guard !offeredPro else { return }
-        await promptReminderIfNeeded(session: session)
+        await promptReminderIfNeeded(session: session, added: added)
       }
     }
 
     /// 単語を足した直後に、条件を満たせばリマインダーの許可の案内を 1 回だけ出す(条件は ReminderPrompter)。
-    private func promptReminderIfNeeded(session: AppModel.Session) async {
-      await session.reminderPrompter.onWordsAdded {
+    private func promptReminderIfNeeded(session: AppModel.Session, added: Int = 1) async {
+      await session.reminderPrompter.onWordsAdded(added: added) {
         guard !overlayCovers else { return false }
         return await MobileReminderPromptDialog.show(overlay: model.overlay)
       }

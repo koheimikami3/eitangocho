@@ -66,6 +66,8 @@ final class WordRegistrationModel {
   /// 直前に登録した単語。ステップ 1 に「登録しました」と出すために持つ。
   /// 次の単語の取得・手動入力に進んだら消す。
   private(set) var registeredWord: String?
+  /// この画面を開いてから登録した語数。iOS はシートを閉じたときの案内(レビュー依頼など)の判定に使う。
+  private(set) var registeredCount = 0
 
   // 入力欄の値。英単語はステップ 1 とフォームで共有する。
   var word = ""
@@ -86,24 +88,23 @@ final class WordRegistrationModel {
   @ObservationIgnored private let dao: WordDao
   @ObservationIgnored private let wordInfo: any WordInfoProvider
   @ObservationIgnored private let analytics: AnalyticsLogger
-  @ObservationIgnored private let review: ReviewPrompter
   @ObservationIgnored private let currentLanguage: () -> TranslationLanguage
   /// 保存できたら最初のステップへ戻すか。macOS は登録の画面に留まって続けて登録するので戻す。
-  /// iOS は保存したらシートを閉じるので戻さない(戻すと、閉じていくシートに入力の画面と広告が出る)。
+  /// iOS は「登録」ではシートを閉じるので戻さない(戻すと、閉じていくシートに入力の画面と広告が出る)。
+  /// iOS で続けて登録するときは `save(continues:)` で戻す。
   @ObservationIgnored private let resetsAfterSave: Bool
   /// 自動入力のインジケータを見せる最短の時間。同梱の辞書に載る語は通信せずすぐ返るため、
   /// そのままではインジケータが一瞬だけ出て画面が飛んだように見える。
   @ObservationIgnored private let minimumLoading: Duration
 
   init(
-    dao: WordDao, wordInfo: any WordInfoProvider, analytics: AnalyticsLogger, review: ReviewPrompter,
+    dao: WordDao, wordInfo: any WordInfoProvider, analytics: AnalyticsLogger,
     resetsAfterSave: Bool = true, minimumLoading: Duration = .milliseconds(500),
     currentLanguage: @escaping () -> TranslationLanguage
   ) {
     self.dao = dao
     self.wordInfo = wordInfo
     self.analytics = analytics
-    self.review = review
     self.resetsAfterSave = resetsAfterSave
     self.minimumLoading = minimumLoading
     self.currentLanguage = currentLanguage
@@ -239,9 +240,9 @@ final class WordRegistrationModel {
     error = nil
   }
 
-  /// 保存する。保存できたら、`resetsAfterSave` のときは最初のステップへ戻す。
+  /// 保存する。保存できたら、`resetsAfterSave` のときと `continues`(iOS の「続けて登録」)のときは最初のステップへ戻す。
   @discardableResult
-  func save() async -> Bool {
+  func save(continues: Bool = false) async -> Bool {
     guard !busy else { return false }
     let headword = normalizeHeadword(word)
     let trimmedMeaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -251,9 +252,10 @@ final class WordRegistrationModel {
     }
     busy = true
     defer { busy = false }
-    // 押した時点の 🔖 を控え、保存と計測の両方に使う(書き込みを待つ間に 🔖 を押されても食い違わないように)。
+    // 押した時点の 🔖 とグループを控え、保存と計測の両方に使う(書き込みを待つ間に 🔖 を押されても食い違わないように)。
     let bookmarked = self.bookmarked
-    let groupIds = (bookmarked ? [WordGroup.bookmarkID] : []) + self.groupIds
+    let userGroupIds = self.groupIds
+    let groupIds = (bookmarked ? [WordGroup.bookmarkID] : []) + userGroupIds
     // フォームでも英単語を書き換えられるため、保存時にも重複を見る
     // (ステップ 1 で弾いた単語に戻された場合もここで止まる)。
     if await rejectIfDuplicate(headword) { return false }
@@ -290,12 +292,13 @@ final class WordRegistrationModel {
       autoFilled: fetched != nil,
       editedMeaning: fetched.map { trim($0.meaning) != trimmedMeaning } ?? false,
       editedExample: fetched.map { trim($0.exampleEn) != trim(exampleEn) } ?? false,
-      editedIpa: fetched.map { trim($0.ipa) != trim(ipa) } ?? false)
+      editedIpa: fetched.map { trim($0.ipa) != trim(ipa) } ?? false,
+      // macOS は登録の画面に留まる形しか無く、分ける意味が無いので送らない。
+      destination: resetsAfterSave ? nil : (continues ? .next : .list))
     if bookmarked { analytics.logWordBookmarkToggled(isBookmarked: true, screen: .registration) }
-    // 登録単語数の節目でのレビュー依頼(条件は ReviewPrompter が判定する)。依頼は
-    // ReviewConfig.promptDelay だけ待ってから出る。成否は登録に関係しないので待たない。
-    Task { [review] in await review.onWordRegistered() }
-    if resetsAfterSave {
+    if !userGroupIds.isEmpty { analytics.logWordGroupChanged(.added, screen: .registration) }
+    registeredCount += 1
+    if resetsAfterSave || continues {
       reset()
       registeredWord = headword
     }
