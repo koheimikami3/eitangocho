@@ -62,7 +62,8 @@
         headerAccessory: AnyView(
           MobileSheetBookmarkButton(isBookmarked: current.isBookmarked) { value in
             Task { await store.setBookmarked(current, value, screen: .wordEdit) }
-          })
+          }),
+        reachesTop: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           MobileFormRows {

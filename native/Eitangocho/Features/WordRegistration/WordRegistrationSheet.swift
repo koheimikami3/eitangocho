@@ -61,7 +61,8 @@
         rightLabel: rightLabel, onRight: { save() },
         // ブックマークはフォームのときだけ。単語はまだ無いので、「登録」を押したときに一緒に付ける。
         headerAccessory: isForm
-          ? AnyView(MobileSheetBookmarkButton(isBookmarked: model.bookmarked) { model.bookmarked = $0 }) : nil
+          ? AnyView(MobileSheetBookmarkButton(isBookmarked: model.bookmarked) { model.bookmarked = $0 }) : nil,
+        reachesTop: true
       ) {
         stepContent
       } footer: {
