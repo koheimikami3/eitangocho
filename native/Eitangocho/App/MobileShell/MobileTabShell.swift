@@ -110,7 +110,12 @@
     /// (Flutter 版は上に画面が積まれたこと(RouteAware の didPushNext)で隠していた。見えていない広告の
     /// インプレッションを稼がないため)。クイズ結果ではレクタングルに譲る。
     private var bannerVisible: Bool {
-      !overlayCovers && TabBarBannerVisibility.isVisible(view: model.shell.view, quizPhase: session.quiz.phase)
+      !overlayCovers && bannerAllowed
+    }
+
+    /// 今の画面がバナーを出す画面か(シートなどに覆われているかは見ない)。
+    private var bannerAllowed: Bool {
+      TabBarBannerVisibility.isVisible(view: model.shell.view, quizPhase: session.quiz.phase)
     }
 
     /// シート・押して進む画面・ダイアログのどれかが主画面を覆っているか。
@@ -123,8 +128,9 @@
     /// 読み込めた瞬間に ＋ が跳ね上がるのを避けるため。Pro の人・バナーを出さない画面では上げない。
     /// 購入状態は起動から少し経たないと分からないので、分かるまでは前回の起動で分かった値で決める
     /// (`likelyProUnlocked`。待つと、分かった時点で無料の人の ＋ が跳ね上がる)。
+    /// シートなどに覆われている間も下げない(下げると、閉じるときに ＋ が元の位置へ動いて見える)。
     private var addButtonLift: CGFloat {
-      guard let contentWidth, let purchase, !purchase.likelyProUnlocked, bannerVisible,
+      guard let contentWidth, let purchase, !purchase.likelyProUnlocked, bannerAllowed,
         !AdUnitIds.tabBarBanner.isEmpty
       else { return 0 }
       return max(MobileBannerAd.expectedHeight(width: contentWidth) - bannerHeight, 0)
