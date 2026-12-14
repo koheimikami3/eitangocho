@@ -24,7 +24,8 @@
     /// 装飾(背景・境界線・余白)の左右の余白。広告に使える幅を出すのに使う。
     var horizontalInset: CGFloat = 0
     /// 表示中の広告の高さの変化。読み込み前・破棄後は nil。枠の高さぶんレイアウトを空けたい側
-    /// (タブバー上のバナー)が使う。
+    /// (タブバー上のバナー)が使う。枠を画面から外したときは呼ばない(覆われて外した間は高さを残したいなど、
+    /// 返すかどうかは外した理由によるので、外す側が決める)。
     var onHeightChange: (CGFloat?) -> Void = { _ in }
     /// 呼び出し側が持つ読み込み(先読みした広告・枠を外しても捨てない広告)。nil ならこの枠が自分で持つ。
     var loader: MobileAdLoader?
@@ -72,7 +73,6 @@
       .onChange(of: purchase?.proUnlocked == true ? nil : active.loadedSize?.height, initial: true) { _, height in
         onHeightChange(height)
       }
-      .onDisappear { onHeightChange(nil) }
     }
   }
 
