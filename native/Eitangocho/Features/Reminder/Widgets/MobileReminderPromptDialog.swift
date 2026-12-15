@@ -27,7 +27,6 @@
         }
         .multilineTextAlignment(.center)
         .padding(EdgeInsets(top: 28, leading: 24, bottom: 24, trailing: 24))
-        .frame(width: 328)
       }
     }
 
