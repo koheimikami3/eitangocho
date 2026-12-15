@@ -1,0 +1,82 @@
+# アプリの自動入力の計測(autofill_dictionary_miss)で辞書に無かった語から選んだ 69 語(単語 47・句 22)。
+# 範囲: 2026-12-07〜12-15 に計測された 168 語のうち、同梱辞書とほかの単語リストに無い 132 語を読んで選んだ。
+#   除く条件は words/ga-misses.txt と同じ:
+#   - 綴りの誤り(appearence・desition・similiar・unforseen)
+#   - 活用形・複数形(wearers・wincing・underperforming・eggshells)。複数形しか引かれていない語は単数形を足した(knickknack)
+#   - 綴り違い(liquify → liquefy は辞書の見出しの側だけ)
+#   - 人名・略語・語の断片(luke・ruth・vod・diff・re・sab)
+#   - 1 人しか引いていない専門的すぎる語(colorectal・diploid・paresis・retinopathy・periglacial・moraine)
+#   - まれ・新しすぎる語・語の足し算の句(sonder・unrig・one pair・security procedure・electromagnetic wave)
+#   句は見出しの形に直した(role play → role-play)。大文字で始まる語(Confucian)は、その表記を見出しとして持つ。
+# 作り方: GA4 の計測を書き出し、同梱辞書と words/*.txt を引いて残った語を Claude が読んで選んだ。
+# 単語
+affordability
+ail
+ambiguously
+atavism
+befit
+belabor
+butte
+chatbot
+civilize
+Confucian
+contort
+coverall
+cryptically
+cutting-edge
+dehydrate
+deworm
+dexterous
+embolism
+gassy
+herbivorous
+homebody
+insufferably
+introversion
+jeer
+knickknack
+liquefy
+maneuverable
+molester
+moodiness
+mortician
+neurologically
+no-brainer
+omnivorous
+reframe
+retinal
+rewind
+spine-tingling
+storyboard
+sugarcoat
+tagline
+traumatize
+traumatized
+underutilize
+underutilized
+voyeurism
+wearer
+zygote
+# 句・複合語
+box office
+come as no surprise
+cover letter
+field of view
+frame of mind
+ice cap
+law firm
+leave of absence
+make an appearance
+mental gymnastics
+on reflection
+on the mend
+out of sorts
+personal effects
+public relations
+quality control
+role-play
+room divider
+standing joke
+table of contents
+terms and conditions
+walk on eggshells

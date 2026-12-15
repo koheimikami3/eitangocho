@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""熟語の単語リスト(words/idioms.txt)を作る。
+"""熟語の単語リスト(words/idioms.txt・words/idioms-2.txt)を作る。
 
 範囲: Wiktionary の熟語と前置詞句のうち、既存の単語リストに無く、句動詞でもことわざでもなく、
-差別語・古語の表示がなく、Tatoeba の英文で使われる回数が上位 TOP_N のもの。卑語はドラマで出て
+差別語・古語の表示がなく、Tatoeba の英文で使われる回数が多いもの。区切りはリストごとに LISTS で決める。卑語はドラマで出て
 意味を調べたい語なので除かない。見出しは Wiktionary のままで、活用形や one's の置き換えは数えるのにだけ使う。
 
 使い方(tool/dictgen で):
-    python3 pick_idioms.py <作業ディレクトリ> <eng_sentences.tsv.bz2> [--list-only]
+    python3 pick_idioms.py <作業ディレクトリ> <eng_sentences.tsv.bz2> [--list-only] [--list <LISTS の名前>]
+
+--list を省くと idioms を作る。
 
 eng_sentences.tsv.bz2 は Tatoeba の英文データ(約 25 MB、CC BY 2.0 FR)。先に手元へ取っておく:
     https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2
@@ -17,7 +19,7 @@ eng_sentences.tsv.bz2 は Tatoeba の英文データ(約 25 MB、CC BY 2.0 FR)�
 4. 上限数の多い順に kaikki を引き、活用形と意味ごとのタグを取る(kaikki.jsonl に書き足す)。
    すべての意味に EXCLUDED_TAGS のどれかが付くもの・項目が無いものは除く。
    上限数が RANK_DEPTH 位の回数を下回ったら、残りはどうしても届かないので引かない
-5. 原形と活用形を含む英文を数え、多い順に上位 TOP_N を words/idioms.txt へ書く。
+5. 原形と活用形を含む英文を数え、多い順に LISTS の範囲を words/<名前>.txt へ書く。
    全順位は作業ディレクトリの ranked.tsv に書く(区切りを決める判断材料)
 
 kaikki は止まっても続きから進む。--list-only を付けると 2 までで止め、候補の数だけ出す。
@@ -44,8 +46,28 @@ CATEGORIES = ["English idioms", "English prepositional phrases"]
 SKIP_CATEGORIES = ["English phrasal verbs", "English proverbs"]
 # 頻度で落ちない不適切な語だけを除く。vulgar はドラマで出て意味を調べたい語なので除かない
 EXCLUDED_TAGS = {"offensive", "derogatory", "archaic", "obsolete"}
-TOP_N = 2000
-# 区切りを広げて検討できるよう、kaikki はこの順位に届きうる句まで引く
+# idioms は生成済みなので範囲を変えない。idioms-2 はその続きで、同じ文数の句を辞書順で切らないよう、
+# 順位ではなく文数で区切る(句動詞の phrasal-verbs-2 と同じ)
+# idioms-2(4 文以上)の一覧を読んで、熟語でない文で文数に届いたと判断した句
+# (文数は語が並ぶ文を数えるだけなので、熟語の用法かは見分けられない)
+MANUAL_EXCLUDED_ACCIDENTAL_2 = set((
+    "have it,have reason,on the book,for the main,in glass,without coffee,make biscuits,snow on the mountaintop,"
+    "snow on the rooftop,spill juice,walk in the snow,in drawing,in neat,in true,on main,on line,over well,"
+    "half a head,king of birds,featherless biped,sew buttons,of the colors,in the barrel,on the blanket,wheat bread,"
+    "bicycle chain,count to three,on one's bill,for one's heart,on the canvas,on the ladder,pretty pictures,"
+    "rare animal,like a train,on a stick,summer and winter,day or night,above ground,below ground,left turn,in back,"
+    "on the wind,on the hog,in ordinary,in goal,like mushrooms,like candy,your boy,your girl,more equal,"
+    "burn the roof,in one bite,in one's sleeve,the pants off,in a body,make strange,eat one's own,in colour,fly low,"
+    "hang low,move one's body,add oil"
+).split(","))
+LISTS = {
+    "idioms": {"top_n": 2000, "min_count": 1, "title": "熟語", "scope": "使われる頻度が上位 2000 のもの",
+               "manual_excluded": set()},
+    "idioms-2": {"top_n": None, "min_count": 4, "title": "熟語の続き",
+                 "scope": "Tatoeba で 4 文以上のもののうち、words/idioms.txt にも無いもの",
+                 "manual_excluded": MANUAL_EXCLUDED_ACCIDENTAL_2},
+}
+# 区切りを広げて検討できるよう、上位で区切るリストでは kaikki をこの順位に届きうる句まで引く
 RANK_DEPTH = 3000
 # 相手への負荷を抑えるための間隔(秒)。dictgen-collect が Tatoeba に空ける間隔と同じ
 REQUEST_INTERVAL = 0.5
@@ -104,11 +126,11 @@ def fetch_candidates(work, category):
     return titles
 
 
-def listed_words():
-    """既存の単語リストにある語(重複を除くため)。"""
+def listed_words(output_name):
+    """作るリスト以外の単語リストにある語(重複を除くため)。"""
     words = set()
     for path in glob.glob(str(ROOT / "words/*.txt")):
-        if Path(path).name == "idioms.txt":
+        if Path(path).name == output_name:
             continue
         for line in Path(path).read_text(encoding="utf-8").splitlines():
             if line.strip() and not line.startswith("#"):
@@ -228,10 +250,13 @@ def main():
         sys.exit(64)
     work = Path(args[0])
     work.mkdir(parents=True, exist_ok=True)
+    list_name = args[args.index("--list") + 1] if "--list" in args else "idioms"
+    config = LISTS[list_name]
+    output = f"{list_name}.txt"
 
     titles = sorted({t for c in CATEGORIES for t in fetch_candidates(work, c)})
     skipped = {t for c in SKIP_CATEGORIES for t in fetch_candidates(work, c)}
-    listed = listed_words()
+    listed = listed_words(output)
     shaped = [t for t in titles if matches_shape(t)]
     not_skipped = [t for t in shaped if t not in skipped]
     candidates = [t for t in not_skipped if t not in listed]
@@ -252,7 +277,9 @@ def main():
     best = []
     with kaikki_path.open("a", encoding="utf-8") as f:
         for number, phrase in enumerate(sorted(candidates, key=lambda p: (-upper[p], p)), 1):
-            if upper[phrase] == 0 or (len(best) == RANK_DEPTH and upper[phrase] < best[0]):
+            if upper[phrase] < config["min_count"]:
+                break
+            if config["top_n"] and len(best) == RANK_DEPTH and upper[phrase] < best[0]:
                 break
             if phrase not in kaikki:
                 entry = kaikki_entry(phrase)
@@ -274,20 +301,27 @@ def main():
     looked_up = [p for p in candidates if p in kaikki]
     not_found = [p for p in looked_up if not kaikki[p]["found"]]
     excluded = [p for p in looked_up if kaikki[p]["excluded"]]
-    missing = [p for p in candidates if p not in kaikki and upper[p] >= (best[0] if len(best) == RANK_DEPTH else 1)]
+    if config["top_n"]:
+        reachable = best[0] if len(best) == RANK_DEPTH else 1
+    else:
+        reachable = config["min_count"]
+    missing = [p for p in candidates if p not in kaikki and upper[p] >= max(reachable, 1)]
     print(f"kaikki に無い {len(not_found)} / 表示で除いた {len(excluded)} / 残り {len(counts)} / "
           f"頻度が足りず引かなかった {len(candidates) - len(looked_up)}")
     if missing:
         sys.exit(f"取れなかった句が {len(missing)} ある。もう一度実行すると続きから進む")
     ranked = sorted(counts, key=lambda p: (-counts[p], p))
     (work / "ranked.tsv").write_text("".join(f"{p}\t{counts[p]}\t{kaikki[p]['vulgar']}\n" for p in ranked), encoding="utf-8")
-    picked = ranked[:TOP_N]
-    header = f"""# 熟語 {len(picked)} 語。使われる頻度の高い順。
-# 範囲: Wiktionary の熟語と前置詞句のうち、既存の単語リストに無く、句動詞でもことわざでもなく、差別語・古語の表示がなく、使われる頻度が上位 {TOP_N} のもの。
+    picked = [p for p in ranked[:config["top_n"]]
+              if counts[p] >= config["min_count"] and p not in config["manual_excluded"]]
+    manual = sorted(config["manual_excluded"])
+    manual_line = f"#   個別に除いた句: {', '.join(manual)}(熟語でない文で文数に届いたもの)。\n" if manual else ""
+    header = f"""# {config["title"]} {len(picked)} 語。使われる頻度の高い順。
+# 範囲: Wiktionary の熟語と前置詞句のうち、既存の単語リストに無く、句動詞でもことわざでもなく、差別語・古語の表示がなく、{config["scope"]}。
 #   形の条件: 2 語以上、英小文字・空白・ハイフン・アポストロフィのみ。
 #   除く分類: {", ".join(f"Category:{c}" for c in SKIP_CATEGORIES)}。
 #   除く表示: kaikki(Wiktionary の抽出データ)ですべての意味に {", ".join(sorted(EXCLUDED_TAGS))} のどれかが付くもの。卑語(vulgar)は除かない。
-#   頻度: Tatoeba(CC BY 2.0 FR)の英文のうち、原形か活用形(kaikki の forms)を含む文の件数。one's・someone・something は実際の文に出る語(所有格・代名詞・名詞句など)に置き換えて数える。
+{manual_line}#   頻度: Tatoeba(CC BY 2.0 FR)の英文のうち、原形か活用形(kaikki の forms)を含む文の件数。one's・someone・something は実際の文に出る語(所有格・代名詞・名詞句など)に置き換えて数える。
 # 出典: Wiktionary「Category:English idioms」「Category:English prepositional phrases」の項目名
 #   https://en.wiktionary.org/wiki/Category:English_idioms
 #   https://en.wiktionary.org/wiki/Category:English_prepositional_phrases
@@ -295,8 +329,8 @@ def main():
 #   https://creativecommons.org/licenses/by-sa/4.0/
 # 作り方: tool/dictgen/pick_idioms.py
 """
-    (ROOT / "words/idioms.txt").write_text(header + "\n".join(picked) + "\n", encoding="utf-8")
-    print(f"採った {len(picked)} → words/idioms.txt")
+    (ROOT / "words" / output).write_text(header + "\n".join(picked) + "\n", encoding="utf-8")
+    print(f"採った {len(picked)} → words/{output}")
 
 
 if __name__ == "__main__":

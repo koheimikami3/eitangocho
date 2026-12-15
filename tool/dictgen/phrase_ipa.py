@@ -52,6 +52,12 @@ PREPOSITIONAL_PHRASES = {
     "sit on", "skate on", "sleep on", "spit on", "spy on", "stand on", "stand over", "start on", "step on",
     "stomp on", "swear by", "swear on", "talk about", "tap on", "tell on", "touch on", "tread on", "trip over",
     "walk through", "watch over", "work around", "work in", "work on", "work through",
+    # 2026-12-16 に足した句動詞(phrasal-verbs-3・claude-phrasal-verbs)
+    "abut on", "bargain on", "blank on", "clown on", "comb through", "crap on", "dump on", "dunk on", "fawn over",
+    "feed off", "happen across", "inform on", "lord over", "meme on", "pall on", "pick over", "pick through",
+    "plow through", "puzzle over", "rake over", "rat on", "rattle through", "reckon on", "repeat on", "round on",
+    "skate around", "skate over", "slice through", "sour on", "squeal on", "tattle on", "thumb through",
+    "tiptoe around", "tumble on", "whale on", "whip through",
 }
 # 句の頭の語で、辞書(kaikki)の値が動詞の米音でないもの。名詞などの別の読み(do /doʊ/・lead /lɛd/)や、
 # 英音・方言の読み(stop /stɒp/・fight /fəɪt/)が選ばれていた。句動詞の中では動詞として読むので手で直す
@@ -61,7 +67,11 @@ HEAD_OVERRIDES = {
     "wear": "wɛɹ", "write": "ɹaɪt",
 }
 # 決まりに当てはまらない句(come on in は最後の in も副詞、het は単独の語として辞書に無い)
-PHRASE_OVERRIDES = {"come on in": "/ˌkʌm ɑn ˈɪn/", "het up": "/ˌhɛt ˈʌp/"}
+PHRASE_OVERRIDES = {"come on in": "/ˌkʌm ɑn ˈɪn/", "het up": "/ˌhɛt ˈʌp/",
+                    # 同じ綴りで読みの違う語が入る句(close「近い」・tear「涙」・learned は動詞の過去分詞・insult は名詞)
+                    "close one": "/ˈkloʊs wʌn/", "keep a close watch": "/kip ə ˈkloʊs ˈwɑt͡ʃ/",
+                    "crocodile tear": "/ˈkɹɑkədaɪl tɪɹ/", "lessons learned": "/ˈlɛsənz ˈlɝnd/",
+                    "add insult to injury": "/æd ˈɪnˌsʌlt tu ˈɪnd͡ʒɚi/"}
 STRESS = "ˈˌ"
 VOWELS = set("aeiouæɑɒɔəɛɪʊʌɝɚ")
 
@@ -379,6 +389,12 @@ WEB_IPA = {
     "saint vincent and the grenadines": "seɪnt ˈvɪnsənt ænd ðə ˈɡɹɛnədinz", "shikoku": "ʃɪˈkoʊku",
     "busan": "buˈsɑn", "sri lanka": "ˌsɹiˈlɑŋkə", "las vegas": "lɑs ˈveɪɡəs", "southeast asia": "ˌsaʊθˈist ˈeɪʒə",
     "polish": "ˈpoʊlɪʃ",
+    # 句動詞の続き・熟語の続き・計測の語(2026-12-16)。どこにも無い語と、kaikki が英音だった語・句。
+    # Claude が米音を書いた(Web では確かめていない)
+    "scooch": "skut͡ʃ", "dork": "dɔɹk", "futz": "fʌts", "glom": "ɡlɑm", "skeeve": "skiv", "spiff": "spɪf",
+    "yammer": "ˈjæmɚ", "zonk": "zɑŋk", "creeped": "kɹipt", "meds": "mɛdz", "donkey's": "ˈdɑŋkiz",
+    "shitless": "ˈʃɪtləs", "shebang": "ʃəˈbæŋ", "deworm": "diˈwɝm", "reframe": "ˌɹiˈfɹeɪm",
+    "belabor": "bɪˈleɪbɚ", "herbivorous": "hɝˈbɪvəɹəs", "shed a tear": "ˈʃɛd ə ˈtɪɹ",
 }
 
 # 句を組み立てるときだけ使う語の IPA。kaikki の先頭の値が句の意味と合わないもの(bow to の bow は「弓」の発音ではない)、
@@ -395,6 +411,12 @@ PHRASE_WORD_IPA = {
     "relief": "ɹɪˈlif", "road": "ɹoʊd", "sale": "seɪl", "spread": "spɹɛd", "stop": "stɑp", "tank": "tæŋk",
     "tantrum": "ˈtæntɹəm", "tears": "tɪɹz", "that": "ðæt", "there": "ðɛɹ", "trouble": "ˈtɹʌbəl", "what's": "wʌts",
     "wheels": "wilz", "while": "waɪl", "whim": "wɪm", "wife": "waɪf", "write": "ɹaɪt", "you": "ju",
+    # 熟語の続き・句動詞の続きに使われる語を全部読んで直したもの。誤り(drain /dɹin/・ins を略語として読んだ値・
+    # sow「雌豚」)、方言・細かすぎる表記(yank /jeɪŋk/・damp /deəmp/・its /ɪʔs/)、英音(inner /ˈɪnə/)
+    "acquaintance": "əˈkweɪntəns", "area": "ˈɛɹiə", "blare": "blɛɹ", "cents": "ˈsɛnts", "concrete": "ˈkɑnkɹit",
+    "damp": "dæmp", "dodge": "dɑd͡ʒ", "drain": "dɹeɪn", "inner": "ˈɪnɚ", "ins": "ˈɪnz", "its": "ɪts",
+    "plowshares": "ˈplaʊˌʃɛɹz", "prairie": "ˈpɹɛɹi", "revert": "ɹɪˈvɝt", "sexual": "ˈsɛkʃuəl", "sow": "soʊ",
+    "square": "skwɛɹ", "strength": "stɹɛŋkθ", "winnow": "ˈwɪnoʊ", "yank": "jæŋk",
 }
 
 

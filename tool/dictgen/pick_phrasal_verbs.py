@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""句動詞の単語リスト(words/phrasal-verbs.txt・words/phrasal-verbs-2.txt)を作る。
+"""句動詞の単語リスト(words/phrasal-verbs.txt・words/phrasal-verbs-2.txt・words/phrasal-verbs-3.txt)を作る。
 
 範囲: Wiktionary の句動詞のうち、差別語・古語の表示がなく、使われる頻度が高いもの。範囲の違いは LISTS の定義を見る。
 「NGSL の動詞に限る」「例文がある」のような代わりの目安では普通の句(cheer up など)まで落ちたため、
@@ -15,7 +15,7 @@
 3. kaikki で verb の項目を引き、活用形と意味ごとのタグを取る(kaikki.jsonl に書き足す)。
    すべての意味に除くタグのどれかが付くもの・verb の項目が無いものは除く
 4. Tatoeba で原形と活用形を含む英文をまとめて数える(freq.jsonl に書き足す)
-5. 件数の多い順に top_n・min_count の範囲を採り、ほかの単語リストにある句を除いて words/<名前>.txt へ書く
+5. 件数の多い順に top_n・min_count・max_count の範囲を採り、ほかの単語リストにある句を除いて words/<名前>.txt へ書く
 
 3 と 4 は別のサイトなので、kaikki を別スレッドで引きながら、引けた句から順に数える(Tatoeba は TATOEBA_WORKERS 本同時)。
 どちらも止まっても続きから進む。--list-only を付けると 2 までで止め、候補の数だけ出す。
@@ -60,6 +60,12 @@ MANUAL_EXCLUDED_ACCIDENTAL = {
     "blood out",  # blood out of a stone など
     "paw off",  # paws off me など
 }
+# phrasal-verbs-3(2〜3 文)の一覧を読んで、句動詞でない文で文数に届いたと判断した句
+MANUAL_EXCLUDED_ACCIDENTAL_3 = set((
+    "should on,kick to,kick with,seat down,move together,run away together,start into,cut along,bad up,office up,"
+    "mother up,wear up,lead through,hang to,show out,swing through,tail in,touch in,plate out,dance out,score up,"
+    "row up,draw through,bring away,snow over"
+).split(","))
 # phrasal-verbs は生成済みなので範囲を変えない。phrasal-verbs-2 はその続きで、
 # ドラマなどで出て意味を調べたい語のために卑語を除かない(順位は卑語を含めて付け直す)
 LISTS = {
@@ -81,6 +87,18 @@ LISTS = {
         "scope": "差別語・古語の表示がなく(卑語は除かない)、Tatoeba で 4 文以上のもののうち、ほかの単語リストに無いもの",
         "manual_excluded": MANUAL_EXCLUDED | MANUAL_EXCLUDED_ACCIDENTAL,
         "manual_note": "表示では落ちなかった性的・古い意味だけの句と、句動詞でない文で 4 文に届いた句",
+    },
+    "phrasal-verbs-3": {
+        # phrasal-verbs-2 の下の段。1 文以下は珍しい句が大半なので機械的には採らず、
+        # 読んで選んだ句を words/claude-phrasal-verbs.txt に分ける
+        "top_n": None,
+        "min_count": 2,
+        "max_count": 3,
+        "allow_vulgar": True,
+        "title": "句動詞の続き(2)",
+        "scope": "差別語・古語の表示がなく(卑語は除かない)、Tatoeba で 2〜3 文のもののうち、ほかの単語リストに無いもの",
+        "manual_excluded": MANUAL_EXCLUDED | MANUAL_EXCLUDED_ACCIDENTAL | MANUAL_EXCLUDED_ACCIDENTAL_3,
+        "manual_note": "表示では落ちなかった性的・古い意味だけの句と、句動詞でない文で文数に届いた句",
     },
 }
 # 相手への負荷を抑えるための間隔(秒)。dictgen-collect が Tatoeba に空ける間隔と同じ
@@ -264,7 +282,8 @@ def main():
     # 順位はほかのリストにある句も含めて付ける(既存のリストを足してもこのリストの範囲が動かないように)
     listed = listed_words(output) | config["manual_excluded"]
     ranked = sorted(usable, key=lambda p: (-freq[p]["count"], p))[:config["top_n"]]
-    picked = [p for p in ranked if freq[p]["count"] >= config["min_count"] and p not in listed]
+    max_count = config.get("max_count", float("inf"))
+    picked = [p for p in ranked if config["min_count"] <= freq[p]["count"] <= max_count and p not in listed]
     excluded_tags = EXCLUDED_TAGS - {"vulgar"} if allow_vulgar else EXCLUDED_TAGS
     header = f"""# {config["title"]} {len(picked)} 語。使われる頻度の高い順。
 # 範囲: Wiktionary の句動詞のうち、{config["scope"]}。
