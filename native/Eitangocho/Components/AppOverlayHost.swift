@@ -190,20 +190,29 @@ private struct MenuPlacement: Layout {
 }
 
 /// ダイアログの面(Flutter の Dialog: 面の色・影なし・最小幅 280・画面の縁から 40 / 24 空ける)。
+///
+/// 幅は、macOS では中身ごとに決める。iOS ではどのダイアログも同じ幅にするため、ここで決める
+/// (中身では幅を指定しない)。画面の左右を 20 だけ空けて広く使い、大きい画面で間延びしないよう 400 で止める。
 struct AppDialogSurface<Content: View>: View {
   var cornerRadius: CGFloat
   /// 画面の上下の縁から空ける量(Flutter の Dialog の insetPadding の上下。既定は 24)。
   var verticalInset: CGFloat = 24
-  /// 画面の左右の縁から空ける量(Flutter の Dialog の insetPadding の左右。既定は 40)。
-  var horizontalInset: CGFloat = 40
   @ViewBuilder let content: () -> Content
+
+  #if os(iOS)
+    private let horizontalInset: CGFloat = 20
+    private let maxWidth: CGFloat? = 400
+  #else
+    private let horizontalInset: CGFloat = 40
+    private let maxWidth: CGFloat? = nil
+  #endif
 
   @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
 
   var body: some View {
     content()
-      .frame(minWidth: px(280))
+      .frame(minWidth: px(280), maxWidth: maxWidth.map { px($0) })
       .background(RoundedRectangle(cornerRadius: px(cornerRadius)).fill(colors.surface))
       .clipShape(RoundedRectangle(cornerRadius: px(cornerRadius)))
       // ダイアログの中のクリックで幕(外側)の閉じる処理が走らないようにする。

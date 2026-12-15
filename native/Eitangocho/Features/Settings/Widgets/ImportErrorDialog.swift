@@ -49,7 +49,7 @@ struct ImportDialogFrame<Content: View>: View {
         Spacer().frame(height: px(16))
         AppFilledButton(label: String(localized: .close), action: dismiss)
       }
-      // 幅 380 は上限。iPhone のように画面が狭いときは、Flutter の Dialog と同じく縁から 40 空けて縮む。
+      // 幅 380 は macOS の上限。iOS では AppDialogSurface の幅(上限 400)が先に効く。
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(px(24))
       .frame(maxWidth: px(380 + 24 * 2))
