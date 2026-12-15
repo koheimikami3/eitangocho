@@ -99,8 +99,11 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
         }
       }
       for base in Self.baseForms(entries, of: normalized) {
-        if let entry = await prebuiltDictionary.lookup(base, language: language) {
-          return Self.wordInfo(base, entry, language: language)
+        // 原形もハイフンの書き方が辞書と違うことがある(knick-knacks → knick-knack、辞書は knickknack)
+        for spelling in [base] + Self.hyphenVariants(of: base) {
+          if let entry = await prebuiltDictionary.lookup(spelling, language: language) {
+            return Self.wordInfo(base, entry, language: language)
+          }
         }
         // 原形の kaikki が引けなくても、入力の語の自動入力は続ける
         let baseEntries = (try? await kaikkiEntries(base)) ?? []
@@ -219,13 +222,18 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
     return variants
   }
 
-  /// 空白をハイフンにする(ping pong → ping-pong)と、ハイフンを抜いてつなぐ(e-mail → email)の 2 つだけ。
-  /// ハイフンを空白にする向きは試さない。`go-to`(定番の)が `go to`(…へ行く)に当たるように、
-  /// 別の語の訳を返してしまうため。
+  /// 空白をハイフンにする(ping pong → ping-pong)、ハイフンを抜いてつなぐ(e-mail → email)、
+  /// 3 語以上ならハイフンを空白にする(step-by-step → step by step)の順。
+  /// 2 語のハイフンは空白にしない。`go-to`(定番の)が `go to`(…へ行く)に当たるように、
+  /// 別の語の訳を返してしまうため。3 語以上は、名詞の前に置くためにハイフンでつないだ同じ句がほとんど。
   static func hyphenVariants(of word: String) -> [String] {
     var variants: [String] = []
     if word.contains(" ") { variants.append(word.replacingOccurrences(of: " ", with: "-")) }
-    if word.contains("-") { variants.append(word.replacingOccurrences(of: "-", with: "")) }
+    if word.contains("-") {
+      variants.append(word.replacingOccurrences(of: "-", with: ""))
+      let spaced = word.replacingOccurrences(of: "-", with: " ")
+      if spaced.split(separator: " ").count >= 3 { variants.append(spaced) }
+    }
     return variants
   }
 

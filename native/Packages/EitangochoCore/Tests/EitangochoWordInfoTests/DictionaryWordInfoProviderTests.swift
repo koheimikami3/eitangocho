@@ -223,7 +223,17 @@ struct DictionaryWordInfoProviderTests {
     #expect(kaikkiCalls.count == 0)
   }
 
-  @Test("ハイフンを空白にした綴りでは引かない(go-to が go to に当たらない)")
+  @Test("3 語以上の句をハイフンでつないだ入力は、空白にして引き、見出しは入力のまま返す")
+  func prebuiltDictionarySplitsHyphenatedPhrase() async throws {
+    let info = try #require(
+      try await makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }).fetch("keep-one's-word"))
+
+    #expect(info.word == "keep-one's-word")
+    #expect(info.meaning == "約束を守る")
+    #expect(kaikkiCalls.count == 0)
+  }
+
+  @Test("2 語ではハイフンを空白にした綴りで引かない(go-to が go to に当たらない)")
   func prebuiltDictionaryDoesNotSplitHyphen() async throws {
     let info = try await makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }).fetch("go-to")
 
@@ -321,6 +331,16 @@ struct DictionaryWordInfoProviderTests {
     let provider = makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }, kaikki: ok(gaveUp))
 
     #expect(try await provider.fetch("gave up")?.word == "give up")
+  }
+
+  @Test("原形のハイフンの書き方が辞書と違っても引き、見出しは原形にする")
+  func mapsInflectionToHyphenVariant() async throws {
+    let emails = #"{"word":"e-mails","pos":"noun","senses":[{"glosses":["plural of e-mail"],"tags":["form-of","plural"],"form_of":[{"word":"e-mail"}]}]}"#
+    let provider = makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }, kaikki: ok(emails))
+
+    let info = try #require(try await provider.fetch("e-mails"))
+    #expect(info.word == "e-mail")
+    #expect(info.meaning == "電子メール")
   }
 
   @Test("原形が事前生成辞書に無ければ、入力のまま今までの経路で返す")
