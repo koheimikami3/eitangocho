@@ -22,6 +22,96 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 3.7.0 (build 41)
+
+iOS・macOS 共通(両方 build 41)。入った内容が違うので文面を分ける。「自動入力」は同梱の辞書を 32,340 語に増やしたこと
+(足した 2,347 語のほとんどが句動詞と熟語。足した語に韓国語の訳は無い)。「一部の画面」は iOS のダイアログの横幅を揃えたこと。
+ハイフン入りの語の引き方の修正は掲載していない。同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+### iOS
+
+日本語:
+
+```
+自動入力できる句動詞と熟語を増やしました。
+一部の画面のデザインを見やすく調整しました。
+```
+
+繁體中文:
+
+```
+增加了可自動填入的片語動詞與慣用語。
+調整了部分畫面的設計，使其更易於閱讀。
+```
+
+Español:
+
+```
+Aumentamos los verbos frasales y expresiones que se completan automáticamente.
+Ajustamos el diseño de algunas pantallas para que sean más fáciles de leer.
+```
+
+Français:
+
+```
+Plus de verbes à particule et d'expressions remplis automatiquement.
+Ajustement du design de certaines pages pour une meilleure lisibilité.
+```
+
+English:
+
+```
+Autofill now covers more phrasal verbs and idioms.
+Improved the design of some screens for readability.
+```
+
+한국어:
+
+```
+자동 입력되는 구동사와 숙어를 늘렸어요.
+일부 화면의 디자인을 보기 쉽게 조정했어요.
+```
+
+### macOS
+
+日本語:
+
+```
+自動入力できる句動詞と熟語を増やしました。
+```
+
+繁體中文:
+
+```
+增加了可自動填入的片語動詞與慣用語。
+```
+
+Español:
+
+```
+Aumentamos los verbos frasales y expresiones que se completan automáticamente.
+```
+
+Français:
+
+```
+Plus de verbes à particule et d'expressions remplis automatiquement.
+```
+
+English:
+
+```
+Autofill now covers more phrasal verbs and idioms.
+```
+
+한국어:
+
+```
+자동 입력되는 구동사와 숙어를 늘렸어요.
+```
+
+---
+
 ## 3.6.0 (build 40)
 
 iOS・macOS 共通(両方 build 40)。入った内容が違うので文面を分ける。「続けて登録」は iOS の登録画面の下のボタン。「一部の画面」は、
