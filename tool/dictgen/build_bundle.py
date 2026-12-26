@@ -26,7 +26,7 @@ import sys
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from phrase_ipa import PHRASE_WORD_IPA, WEB_IPA, compose, derive, join_words, load_ipa_dict
+from phrase_ipa import HEADWORD_IPA, PHRASE_WORD_IPA, WEB_IPA, compose, derive, join_words, load_ipa_dict
 from validate import check_ko_pair, check_pair
 
 ROOT = Path(__file__).resolve().parent
@@ -86,6 +86,9 @@ def main():
         if UNUSABLE_IPA.search(entry["ipa"]) or word in WRONG_KAIKKI_IPA:
             entry["ipa"] = ""
     filled = fill_missing_ipa(words)
+    # 句の組み立てに影響させないよう、最後に見出しだけを置き換える
+    for word, ipa in HEADWORD_IPA.items():
+        words[word]["ipa"] = f"/{ipa}/"
     DEST.parent.mkdir(parents=True, exist_ok=True)
     DEST.write_text(json.dumps({"version": VERSION, "words": words}, ensure_ascii=False, separators=(",", ":")) + "\n",
                     encoding="utf-8")
