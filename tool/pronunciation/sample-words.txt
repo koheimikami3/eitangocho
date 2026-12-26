@@ -1,0 +1,58 @@
+# 全語を作る前に耳で確かめる 50 語。間違えやすい形を多めに選ぶ
+# 読みが割れる語(heteronyms.json の指定が効くか)
+record
+lead
+use
+close
+tear
+wind
+appropriate
+separate
+polish
+Polish
+# つづりと読みが離れた語・長い語
+cat
+through
+colonel
+queue
+comfortable
+entrepreneur
+phenomenon
+rhythm
+wednesday
+architecture
+vegetable
+miscellaneous
+# 似た音(l と r、th、v と b)
+light
+right
+thought
+vary
+berry
+# 句動詞
+give up
+look forward to
+put up with
+run out of
+get over
+turn down
+come up with
+# 熟語・コロケーション
+once in a blue moon
+take care of
+on the other hand
+due to
+a piece of cake
+as soon as possible
+# 複合語・ハイフン・記号
+ice cream
+high school
+well-known
+state-of-the-art
+café
+# 固有名詞
+Japan
+New York
+Australia
+Adam's apple
+christmas
