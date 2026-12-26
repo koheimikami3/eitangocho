@@ -22,6 +22,56 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 3.8.0 (build 42)
+
+iOS・macOS 共通(両方 build 42)。同じ文面。発音は、事前に作った音声をその場で鳴らすようにしたこと(辞書に無い語と、音声を
+取れないときは今までどおり Google 翻訳を開く)。設定で女性・男性の声か Google 翻訳、速さ 3 段階を選べる。
+読みが複数ある語の発音記号の修正と、計測の追加は掲載していない。同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+日本語:
+
+```
+単語の発音を、ボタンを押すだけで聞けるようにしました。
+発音の声と速さを、設定で選べるようにしました。
+```
+
+繁體中文:
+
+```
+只要按下按鈕，就能直接聆聽單字的發音。
+可在設定中選擇發音的聲音與速度。
+```
+
+Español:
+
+```
+Ahora puedes escuchar la pronunciación de las palabras con solo pulsar un botón.
+Puedes elegir la voz y la velocidad de la pronunciación en los ajustes.
+```
+
+Français:
+
+```
+Écoutez la prononciation des mots en appuyant simplement sur un bouton.
+Choix de la voix et de la vitesse de la prononciation dans les réglages.
+```
+
+English:
+
+```
+You can now hear how words are pronounced with just one press.
+Choose the pronunciation voice and speed in Settings.
+```
+
+한국어:
+
+```
+버튼만 누르면 단어의 발음을 바로 들을 수 있게 했어요.
+발음의 목소리와 속도를 설정에서 고를 수 있게 했어요.
+```
+
+---
+
 ## 3.7.0 (build 41)
 
 iOS・macOS 共通(両方 build 41)。入った内容が違うので文面を分ける。「自動入力」は同梱の辞書を 32,340 語に増やしたこと
