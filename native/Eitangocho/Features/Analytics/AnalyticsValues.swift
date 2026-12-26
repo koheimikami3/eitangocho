@@ -84,6 +84,14 @@ enum PronunciationMethod: String, Sendable {
   case googleNotInDictionary
   /// 音声を取れない・鳴らせないので Google 翻訳を開いた。
   case googleFetchFailed
+
+  /// 音声を鳴らしたか(Google 翻訳を開いたのではないか)。
+  var playsAudio: Bool {
+    switch self {
+    case .audioFemale, .audioMale: true
+    case .google, .googleNotInDictionary, .googleFetchFailed: false
+    }
+  }
 }
 
 /// 0 語の画面で選んだ始め方(empty_state_choice の choice)。

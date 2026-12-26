@@ -144,8 +144,11 @@ struct AnalyticsLogger {
   }
 
   /// 発音を聞いた。`method` で、男性の声・Google 翻訳の選択肢を残すか、辞書の語や配信を見直すかを決める。
-  func logPronunciationOpened(_ view: MainView, method: PronunciationMethod) {
-    log("pronunciation_opened", ["screen": screenName(view), "method": snakeCase(method.rawValue)])
+  /// `speed` は音声を鳴らしたときだけ送り(Google 翻訳では選べない)、既定の速さが合っているか・3 段階とも要るかを見る。
+  func logPronunciationOpened(_ view: MainView, method: PronunciationMethod, speed: PronunciationSpeed) {
+    var parameters: [String: AnyHashable] = ["screen": screenName(view), "method": snakeCase(method.rawValue)]
+    if method.playsAudio { parameters["speed"] = speed.rawValue }
+    log("pronunciation_opened", parameters)
   }
 
   func logSearchUsed(_ view: MainView) {
