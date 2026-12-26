@@ -19,12 +19,12 @@ struct AnalyticsLoggerTests {
 
   // MARK: - pronunciation_opened
 
-  @Test func 発音は画面と聞かせ方を送る() {
-    logger.logPronunciationOpened(.allWords, method: .audioFemale)
-    logger.logPronunciationOpened(.allWords, method: .googleNotInDictionary)
+  @Test func 発音は画面と聞かせ方を送り速さは音声のときだけ送る() {
+    logger.logPronunciationOpened(.allWords, method: .audioFemale, speed: .normal)
+    logger.logPronunciationOpened(.allWords, method: .googleNotInDictionary, speed: .normal)
     #expect(
       client.eventsNamed("pronunciation_opened") == [
-        ["screen": "all_words", "method": "audio_female"],
+        ["screen": "all_words", "method": "audio_female", "speed": "normal"],
         ["screen": "all_words", "method": "google_not_in_dictionary"],
       ])
   }

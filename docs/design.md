@@ -341,7 +341,8 @@
   カスタムディメンションに登録しないと画面で見られない。ユーザープロパティの名前は 24 文字まで
 - 発音は `pronunciation_opened` の `method` で、音声の声(`audio_female` / `audio_male`)と Google 翻訳を開いた理由
   (`google` = 設定で選択 / `google_not_in_dictionary` / `google_fetch_failed`)を分ける。
-  声の選択肢を残すか、辞書の語・配信を直すかの判断に使う
+  声の選択肢を残すか、辞書の語・配信を直すかの判断に使う。`speed`(`fast` / `normal` / `slow`)は音声を鳴らしたときだけ送り、
+  既定の速さが合っているかを見る。`speed` は GA4 のカスタムディメンションに登録しないと画面で見られない
 - 「続けて登録」が使われるかは `word_registered` の `to`(`next` = 続けて登録 / `list` = 登録して閉じた。iOS だけ)で見る
 - クイズの条件は `quiz_started` の `source` / `question_count` で、鍵付きの項目を押したことは
   `quiz_option_locked_tapped` の `option` で送る。`question_count` と `option` は GA4 のカスタムディメンションに

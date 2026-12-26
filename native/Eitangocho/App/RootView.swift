@@ -68,10 +68,11 @@ struct RootView: View {
     // 音声を取っている間に画面を移っても変わらないよう、押した時点で控える。
     let view = model.shell.view
     let settings = model.settings
+    let speed = settings.pronunciationSpeed
     model.pronunciation.tap(
-      word, voice: settings.pronunciationVoice, speed: settings.pronunciationSpeed,
+      word, voice: settings.pronunciationVoice, speed: speed,
       openGoogle: { openGoogleTranslate(word) },
-      log: { [analytics = model.analytics] in analytics.logPronunciationOpened(view, method: $0) })
+      log: { [analytics = model.analytics] in analytics.logPronunciationOpened(view, method: $0, speed: speed) })
   }
 
   /// Google 翻訳を開く。macOS は別ウィンドウ(ページもアプリと同じ拡大率で出す)、iOS はシート。
