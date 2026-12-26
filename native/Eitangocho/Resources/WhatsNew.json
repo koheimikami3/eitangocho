@@ -1,4 +1,58 @@
 {
+  "3.8.0": {
+    "ios": {
+      "ja": [
+        "単語の発音を、ボタンを押すだけで聞けるようにしました。",
+        "発音の声と速さを、設定で選べるようにしました。"
+      ],
+      "zh-Hant": [
+        "只要按下按鈕，就能直接聆聽單字的發音。",
+        "可在設定中選擇發音的聲音與速度。"
+      ],
+      "ko": [
+        "버튼만 누르면 단어의 발음을 바로 들을 수 있게 했어요.",
+        "발음의 목소리와 속도를 설정에서 고를 수 있게 했어요."
+      ],
+      "en": [
+        "You can now hear how words are pronounced with just one press.",
+        "Choose the pronunciation voice and speed in Settings."
+      ],
+      "es": [
+        "Ahora puedes escuchar la pronunciación de las palabras con solo pulsar un botón.",
+        "Puedes elegir la voz y la velocidad de la pronunciación en los ajustes."
+      ],
+      "fr": [
+        "Écoutez la prononciation des mots en appuyant simplement sur un bouton.",
+        "Choix de la voix et de la vitesse de la prononciation dans les réglages."
+      ]
+    },
+    "macos": {
+      "ja": [
+        "単語の発音を、ボタンを押すだけで聞けるようにしました。",
+        "発音の声と速さを、設定で選べるようにしました。"
+      ],
+      "zh-Hant": [
+        "只要按下按鈕，就能直接聆聽單字的發音。",
+        "可在設定中選擇發音的聲音與速度。"
+      ],
+      "ko": [
+        "버튼만 누르면 단어의 발음을 바로 들을 수 있게 했어요.",
+        "발음의 목소리와 속도를 설정에서 고를 수 있게 했어요."
+      ],
+      "en": [
+        "You can now hear how words are pronounced with just one press.",
+        "Choose the pronunciation voice and speed in Settings."
+      ],
+      "es": [
+        "Ahora puedes escuchar la pronunciación de las palabras con solo pulsar un botón.",
+        "Puedes elegir la voz y la velocidad de la pronunciación en los ajustes."
+      ],
+      "fr": [
+        "Écoutez la prononciation des mots en appuyant simplement sur un bouton.",
+        "Choix de la voix et de la vitesse de la prononciation dans les réglages."
+      ]
+    }
+  },
   "3.7.0": {
     "ios": {
       "ja": [
