@@ -23,6 +23,10 @@ final class SettingsStoreTests {
     SettingsStore(defaults: defaults, preferredLanguages: languages)
   }
 
+  @Test func 発音の速さは並びの順に遅くなる() {
+    #expect(PronunciationSpeed.allCases.map(\.rate) == [1, 0.85, 0.75])
+  }
+
   @Test func 発音の声と速さは次回読み込みでも復元される() {
     let settings = makeStore()
     settings.setPronunciationVoice(.google)
