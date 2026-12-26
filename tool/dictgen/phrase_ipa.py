@@ -397,6 +397,24 @@ WEB_IPA = {
     "belabor": "bɪˈleɪbɚ", "herbivorous": "hɝˈbɪvəɹəs", "shed a tear": "ˈʃɛd ə ˈtɪɹ",
 }
 
+# 品詞で読みが変わる見出しのうち、kaikki の値が先頭の意味と合わなかったもの(lead「導く」に鉛の /lɛd/、
+# use「使う」に名詞の /jus/ など)。値は先頭の意味の読みで、発音の音声(tool/pronunciation/heteronyms.json)と揃える。
+# 句の組み立てには使わない(no use・in use のように、句の中では別の読みが正しいことがあるため)
+HEADWORD_IPA = {
+    "advocate": "ˈædvəkeɪt", "alternate": "ˈɔltɚneɪt", "animate": "ˈænɪmeɪt", "annex": "əˈnɛks",
+    "appropriate": "əˈpɹoʊpɹiət", "articulate": "ɑɹˈtɪkjələt", "associate": "əˈsoʊʃieɪt", "attribute": "əˈtɹɪbjut",
+    "august": "ˈɔɡəst", "complex": "kəmˈplɛks", "compound": "ˈkɑmpaʊnd", "compress": "kəmˈpɹɛs",
+    "conduct": "kənˈdʌkt", "console": "kənˈsoʊl", "convict": "kənˈvɪkt", "coordinate": "koʊˈɔɹdəneɪt",
+    "degenerate": "dɪˈd͡ʒɛnəɹeɪt", "discount": "ˈdɪskaʊnt", "dove": "dʌv", "elaborate": "ɪˈlæbɹət",
+    "escort": "ɪˈskɔɹt", "estimate": "ˈɛstəmeɪt", "excuse": "ɪkˈskjus", "exploit": "ɪkˈsplɔɪt",
+    "export": "ɪkˈspɔɹt", "extract": "ɪkˈstɹækt", "graduate": "ˈɡɹæd͡ʒueɪt", "implant": "ˈɪmplænt",
+    "import": "ɪmˈpɔɹt", "intern": "ˈɪntɝn", "intrigue": "ɪnˈtɹiɡ", "lead": "lid", "overlook": "ˌoʊvɚˈlʊk",
+    "postulate": "ˈpɑst͡ʃəleɪt", "refill": "ɹiˈfɪl", "refund": "ˈɹifʌnd", "rewrite": "ɹiˈɹaɪt", "sow": "soʊ",
+    "tear": "tɪɹ", "use": "juz", "lead the way": "ˈlid ðə ˈweɪ", "use one's head": "ˈjuz ˈwʌnz ˈhɛd",
+    "could use": "kʊd ˈjuz", "associate with": "əˈsoʊʃieɪt wɪθ", "graduate from": "ˈɡɹæd͡ʒueɪt fɹʌm",
+    "at a discount": "æt ə ˈdɪskaʊnt", "student discount": "ˈstudənt ˈdɪskaʊnt",
+}
+
 # 句を組み立てるときだけ使う語の IPA。kaikki の先頭の値が句の意味と合わないもの(bow to の bow は「弓」の発音ではない)、
 # 珍しい発音のもの(chew の /t͡ʃju/、remote の /ɹəˈməʊt̞/)、強勢の無いもの(because の /bɪkəz/)。
 # 熟語 2,000 語に使われる語は全部読み、弱形(in /ən/)・方言(fight /fəɪt/)・誤り(do /doʊ/)を直した

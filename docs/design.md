@@ -187,7 +187,8 @@
     大量にダウンロードされても請求が増えないようにする。枠を超えると翌月まで配信が止まるが、Google 翻訳に落ちるだけで済む。
     枠はプロジェクト単位なので、`app-ads.txt` を配る `kohei-mikami` とは分ける(巻き込んで止めないため)
   - 音声の作成だけは課金のある `eitangocho-8d6dd` の API を使う。認証は開発機の gcloud で、アプリには入れない
-  - 読みが割れる語は、辞書の先頭の意味の読みを `heteronyms.json` で指定する
+  - 読みが割れる語は、辞書の先頭の意味の読みを `heteronyms.json` で指定する。画面の IPA と音声が食い違わないよう、
+    辞書の値が違うときは `tool/dictgen/phrase_ipa.py` の `HEADWORD_IPA` も揃える
   - 辞書に語を足したら、音声の生成・配信を**アプリの提出より先に**済ませる(無いとその語は Google 翻訳になる)
 - **Google 翻訳のページ**: iOS はアプリ内 WebView(シート)、macOS はアプリ内の別ウィンドウに置いた
   ネイティブの WKWebView(`macos/Runner/PronunciationWindowPlugin.swift`)で開く。
