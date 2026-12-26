@@ -40,6 +40,8 @@ final class AppModel {
     let reminderScheduler: ReminderScheduler
     /// 単語を足した直後に 1 回だけ出す、リマインダーの許可の案内の判定。
     let reminderPrompter: ReminderPrompter
+    /// 登録した単語の発音の音声を裏で取っておく。
+    let pronunciationPrefetcher: PronunciationPrefetcher
     /// アップデート後の最初の起動で出す変更点の判定。
     let whatsNew: WhatsNewPrompter
   }
@@ -92,6 +94,12 @@ final class AppModel {
   /// 起動の流れが終わる前にリマインダーの通知が押されたか。終わったらクイズを開く。
   @ObservationIgnored private var opensLearningWhenReady = false
 
+  /// 発音の音声の保存と取得。
+  @ObservationIgnored private let pronunciationStore: PronunciationAudioStore
+
+  /// 発音ボタンの動き(音声を鳴らす・Google 翻訳を開く)。
+  let pronunciation: PronunciationController
+
   /// 広告を出してよいか(iOS だけ)。
   let ads: AdsController
 
@@ -105,6 +113,15 @@ final class AppModel {
     self.overlay = overlay
     analytics = AnalyticsLogger(FirebaseAnalyticsClient.start())
     shell = MainShellModel(analytics: analytics)
+    let audioSession = URLSession(configuration: .ephemeral)
+    pronunciationStore = PronunciationAudioStore(
+      directory: PronunciationAudioStore.defaultDirectory, appVersion: AppVersion.display,
+      headword: { await PrebuiltDictionary.bundled.headword(for: $0) },
+      download: { url in
+        let (data, response) = try await audioSession.data(from: url)
+        return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+      })
+    pronunciation = PronunciationController(store: pronunciationStore, player: PronunciationPlayer())
     purchase = PurchaseModel(client: RevenueCatPurchasesClient(), analytics: analytics)
     #if os(iOS)
       tracking = TrackingAuthorizer(
@@ -240,7 +257,8 @@ final class AppModel {
             currentWords: { [words] in words.words }, currentGroups: { [words] in words.groups }),
           review: review, proPrompter: proPrompter, notificationClient: notificationClient,
           reminderScheduler: reminderScheduler,
-          reminderPrompter: reminderPrompter, whatsNew: WhatsNewPrompter()))
+          reminderPrompter: reminderPrompter,
+          pronunciationPrefetcher: PronunciationPrefetcher(store: pronunciationStore), whatsNew: WhatsNewPrompter()))
       // 起動の流れが終わる前のアクティブ化(appDidBecomeActive)では予約し直せないので、ここでも行う。
       if opensLearningWhenReady {
         opensLearningWhenReady = false
@@ -290,6 +308,7 @@ final class AppModel {
     // 開いた時刻から数えて予約し直す(毎日開く人には届く前に先送りされ続ける)。同期より先に行う(同期は待つことがある)。
     // macOS はアプリの前面化(EitangochoApp の didBecomeActive)を開いたとみなす。
     await session.reminderScheduler.reschedule()
+    session.pronunciationPrefetcher.retry()
     await session.sync.appDidBecomeActive()
   }
 

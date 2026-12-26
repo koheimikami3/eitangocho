@@ -34,6 +34,7 @@ struct RootView: View {
       .onAppear { model.reviewClient.action = requestReview }
       .environment(\.colors, AppColors(isDark: isDark, theme: themeColor))
       .environment(\.openPronunciation, openPronunciation)
+      .environment(\.pronunciation, model.pronunciation)
       #if os(iOS)
         .environment(\.palette, AppPalette(isDark: isDark, theme: themeColor))
         .environment(\.textScale, TextScale.factor(for: dynamicTypeSize))
@@ -61,10 +62,20 @@ struct RootView: View {
       selected: model.settings.themeColor, proUnlocked: purchase.isProUnlockedKnown ? purchase.proUnlocked : nil)
   }
 
-  /// 発音確認を開く。macOS は別ウィンドウ(ページもアプリと同じ拡大率で出す)、iOS はシート。
+  /// 発音を聞かせる(設定の声で鳴らすか、Google 翻訳を開く)。
   private func openPronunciation(_ word: String) {
     // ボタンは主画面(学習中・全単語・クイズ)にしか無いので、今の主画面がそのまま押された場所になる。
-    model.analytics.logPronunciationOpened(model.shell.view)
+    // 音声を取っている間に画面を移っても変わらないよう、押した時点で控える。
+    let view = model.shell.view
+    let settings = model.settings
+    model.pronunciation.tap(
+      word, voice: settings.pronunciationVoice, speed: settings.pronunciationSpeed,
+      openGoogle: { openGoogleTranslate(word) },
+      log: { [analytics = model.analytics] in analytics.logPronunciationOpened(view, method: $0) })
+  }
+
+  /// Google 翻訳を開く。macOS は別ウィンドウ(ページもアプリと同じ拡大率で出す)、iOS はシート。
+  private func openGoogleTranslate(_ word: String) {
     // 開いた時点の訳の言語で引く(開いている間に変わることはない)。
     let url = GoogleTranslateURL.make(word, language: model.settings.translationLanguage)
     #if os(macOS)
@@ -90,6 +101,9 @@ struct RootView: View {
           AnalyticsReporting(
             reporter: model.analyticsReporter, shell: model.shell, settings: model.settings, session: session,
             purchase: model.purchase, trackingClient: model.trackingClient))
+        .modifier(
+          PronunciationPrefetching(
+            prefetcher: session.pronunciationPrefetcher, words: session.words, settings: model.settings))
     }
   }
 

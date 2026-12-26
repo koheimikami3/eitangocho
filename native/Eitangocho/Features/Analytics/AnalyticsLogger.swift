@@ -143,8 +143,9 @@ struct AnalyticsLogger {
     log("word_deleted", ["was_learned": boolValue(word.isLearned)])
   }
 
-  func logPronunciationOpened(_ view: MainView) {
-    log("pronunciation_opened", ["screen": screenName(view)])
+  /// 発音を聞いた。`method` で、男性の声・Google 翻訳の選択肢を残すか、辞書の語や配信を見直すかを決める。
+  func logPronunciationOpened(_ view: MainView, method: PronunciationMethod) {
+    log("pronunciation_opened", ["screen": screenName(view), "method": snakeCase(method.rawValue)])
   }
 
   func logSearchUsed(_ view: MainView) {

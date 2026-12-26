@@ -167,6 +167,21 @@ xcodebuild -project native/Eitangocho.xcodeproj -scheme Eitangocho -destination 
 xcodebuild test -project native/Eitangocho.xcodeproj -scheme Eitangocho -destination 'platform=macOS'
 ```
 
+### 発音の音声(tool/pronunciation)
+
+辞書に語を足したら、足りない音声だけを作って配信する。
+
+```bash
+cd tool/pronunciation
+python3 generate.py                    # 足りない音声を作る(途中から再開できる。月 95 万文字で止まる)
+python3 check.py                       # 欠落・無音・途切れ・長さの外れ値
+python3 preview.py --random 50         # 聞いて確かめるページ(out/preview.html)
+firebase deploy --only hosting --project eitangocho-audio
+```
+
+- 配信は置き場の丸ごとの差し替えなので、`out/public` に全語が揃っている状態で行う(欠けた語は配信から消える)
+- 作ったファイルは git に入れない。手元に無いときは全語を作り直す
+
 ## 技術的な疑問の解決
 
 1. プロジェクト固有の設計: `docs/*.md` や既存コードを参照する

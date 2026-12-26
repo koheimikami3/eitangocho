@@ -2,7 +2,8 @@
   import SwiftUI
 
   /// iOS 版の発音確認ボタン(Flutter 版の MobilePronunciationButton)。
-  /// Google 翻訳をアプリ内のシートで開く(開く処理は環境値 `openPronunciation`)。
+  /// 押すと音声を鳴らす(鳴らせない語は Google 翻訳のシートを開く。処理は環境値 `openPronunciation`)。
+  /// 鳴らしている間は青のベタ、音声を取っている間はアイコンを薄くする。
   ///
   /// macOS 版の PronunciationButton と役割は同じだが、ホバー演出とツールチップを持たず、配色を AppPalette から引く。
   struct MobilePronunciationButton: View {
@@ -23,6 +24,7 @@
 
     @Environment(\.palette) private var palette
     @Environment(\.openPronunciation) private var openPronunciation
+    @Environment(\.pronunciation) private var pronunciation
 
     /// アイコンのみの形のタップ領域の幅(Apple のヒューマンインターフェイスガイドラインの 44pt)。
     static let minTapTarget: CGFloat = 44
@@ -44,22 +46,29 @@
       .accessibilityLabel(Text(.listenPronunciation))
     }
 
+    private var isPlaying: Bool { pronunciation?.state == .playing(word) }
+
+    private func icon(size: CGFloat) -> some View {
+      SpeakerIcon(size: size, color: isPlaying ? .white : palette.accentOnSoft)
+        .opacity(pronunciation?.state == .loading(word) ? 0.35 : 1)
+    }
+
     /// タップ領域は既定で 44pt 幅 × 30pt 高。高さを 44pt にするとカードのフッタが間延びするので幅だけ広げる。
     /// 円はタップ領域の右端に揃える(常に行やフッタの末尾に置かれるため、中央寄せだと左寄りに見える)。
     private var iconButton: some View {
       // 淡い青の地 + 青の細い縁のフラットな丸(地だけだと品詞バッジと同じ見た目になりボタンに見えない)。
-      SpeakerIcon(size: Self.iconSize, color: palette.accentOnSoft)
+      icon(size: Self.iconSize)
         .frame(width: Self.circleDiameter, height: Self.circleDiameter)
-        .background(Circle().fill(palette.accentSoft))
+        .background(Circle().fill(isPlaying ? palette.accent : palette.accentSoft))
         .overlay(Circle().strokeBorder(palette.accentLine, lineWidth: 1))
         .frame(width: iconTapWidth, height: Self.circleDiameter, alignment: .trailing)
     }
 
     /// 見た目は iconButton と同じ作りで、円とアイコンを一回り大きくする。タップ領域は 44pt 四方。
     private var largeButton: some View {
-      SpeakerIcon(size: 17, color: palette.accentOnSoft)
+      icon(size: 17)
         .frame(width: Self.largeCircleDiameter, height: Self.largeCircleDiameter)
-        .background(Circle().fill(palette.accentSoft))
+        .background(Circle().fill(isPlaying ? palette.accent : palette.accentSoft))
         .overlay(Circle().strokeBorder(palette.accentLine, lineWidth: 1))
         .frame(width: Self.minTapTarget, height: Self.minTapTarget)
     }

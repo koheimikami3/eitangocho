@@ -57,6 +57,7 @@
           SettingsSection(title: String(localized: .sectionTranslation)) {
             translationLanguages
           }
+          pronunciation
           // iOS と同じく、学習の設定の後・データの前に置く。
           ReminderRows(client: notificationClient, scheduler: reminderScheduler, settings: settings)
           // iCloud 同期と書き出し / 読み込みは、どちらも単語帳そのものの持ち出しを扱うため 1 枚のカードにまとめる。
@@ -88,6 +89,40 @@
         .frame(width: px(560), alignment: .leading)
         .padding(px(28))
         .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+
+    /// 発音の声と速さ。速さは音声を鳴らすときだけ効くので、Google 翻訳を選んでいる間は出さない。
+    @ViewBuilder
+    private var pronunciation: some View {
+      let playsAudio = settings.pronunciationVoice.audioFolder != nil
+      SettingsSection(title: String(localized: .sectionPronunciation)) {
+        VStack(alignment: .leading, spacing: 0) {
+          SettingsCard {
+            ForEach(PronunciationVoice.allCases, id: \.self) { voice in
+              SettingsRadioRow(
+                label: String(localized: voice.label), selected: settings.pronunciationVoice == voice
+              ) { settings.setPronunciationVoice(voice) }
+            }
+          }
+          if playsAudio {
+            Spacer().frame(height: px(6))
+            AppText(.pronunciationCaption, style: AppTextStyle(size: 11, height: 1.6))
+              .foregroundStyle(colors.textQuaternary)
+              .padding(.horizontal, px(AppDimensions.mobileCardRadius))
+          }
+        }
+      }
+      if playsAudio {
+        SettingsSection(title: String(localized: .pronunciationSpeed)) {
+          SettingsCard {
+            ForEach(PronunciationSpeed.allCases, id: \.self) { speed in
+              SettingsRadioRow(
+                label: String(localized: speed.label), selected: settings.pronunciationSpeed == speed
+              ) { settings.setPronunciationSpeed(speed) }
+            }
+          }
+        }
       }
     }
 
