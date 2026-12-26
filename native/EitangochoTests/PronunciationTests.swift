@@ -140,7 +140,7 @@ final class PronunciationTests {
     let controller = PronunciationController(store: store, player: player)
     tap(controller, "apple", voice: .male, speed: .slow)
     #expect(controller.state == .playing("apple"))
-    #expect(player.played.map(\.rate) == [0.75])
+    #expect(player.played.map(\.rate) == [0.7])
     #expect(methods == [.audioMale])
     player.onFinish?()
     #expect(controller.state == .idle)

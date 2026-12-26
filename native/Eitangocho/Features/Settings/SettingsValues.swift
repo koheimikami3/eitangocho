@@ -83,24 +83,25 @@ enum PronunciationVoice: String, CaseIterable, Sendable {
 
 /// 発音の音声の速さ。音声は 1 種類だけ持ち、鳴らすときに変える。
 enum PronunciationSpeed: String, CaseIterable, Sendable {
+  case fast
   case normal
-  case slightlySlow
   case slow
 
   var label: LocalizedStringResource {
     switch self {
+    case .fast: .pronunciationSpeedFast
     case .normal: .pronunciationSpeedNormal
-    case .slightlySlow: .pronunciationSpeedSlightlySlow
     case .slow: .pronunciationSpeedSlow
     }
   }
 
-  /// 何倍の速さで鳴らすか。
+  /// 何倍の速さで鳴らすか。音声の元の速さ(1 倍)は単語だけを聞くには速いので、
+  /// 利用者が聞き慣れた Google 翻訳の再生に近い 0.85 倍を「ふつう」にする。
   var rate: Float {
     switch self {
-    case .normal: 1
-    case .slightlySlow: 0.85
-    case .slow: 0.75
+    case .fast: 1
+    case .normal: 0.85
+    case .slow: 0.7
     }
   }
 }
