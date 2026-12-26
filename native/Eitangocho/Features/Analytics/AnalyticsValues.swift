@@ -75,6 +75,17 @@ enum RegistrationDestination: String, Sendable {
   case list
 }
 
+/// 発音をどう聞かせたか(pronunciation_opened の method)。
+enum PronunciationMethod: String, Sendable {
+  case audioFemale, audioMale
+  /// 設定で Google 翻訳を選んでいる。
+  case google
+  /// 辞書に無い語なので Google 翻訳を開いた。
+  case googleNotInDictionary
+  /// 音声を取れない・鳴らせないので Google 翻訳を開いた。
+  case googleFetchFailed
+}
+
 /// 0 語の画面で選んだ始め方(empty_state_choice の choice)。
 enum EmptyStateChoice: String, Sendable {
   /// 「自分で登録」(登録シートを開く)。

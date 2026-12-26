@@ -108,6 +108,9 @@
         MobileSettingsLinkRow(
           label: String(localized: .sectionTranslation), value: String(localized: settings.translationLanguage.label)
         ) { overlay?.push { TranslationLanguageViewMobile(settings: settings) } }
+        MobileSettingsLinkRow(
+          label: String(localized: .sectionPronunciation), value: String(localized: settings.pronunciationVoice.label)
+        ) { overlay?.push { PronunciationViewMobile(settings: settings) } }
       }
     }
   }

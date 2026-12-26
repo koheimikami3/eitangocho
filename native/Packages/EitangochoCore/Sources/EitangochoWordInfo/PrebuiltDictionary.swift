@@ -77,6 +77,11 @@ public actor PrebuiltDictionary {
     resolve(word) != nil
   }
 
+  /// 辞書の見出しの表記(言語を問わない)。無ければ nil。発音の音声は見出しごとに作ってあるので、そのファイルを引くのに使う。
+  public func headword(for word: String) -> String? {
+    resolve(word)
+  }
+
   /// 入力の表記 → 小文字 → 大文字・小文字を区別しない、の順に探した見出し。無ければ nil。
   /// 小文字を先に見るのは、Turkey と入力しても小文字の turkey(七面鳥 / トルコ)を引くため。
   /// 大文字の見出しだけの語(Japan)は、japan と入力しても引ける。

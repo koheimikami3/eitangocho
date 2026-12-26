@@ -56,6 +56,46 @@ enum LearningCardLayout: String, CaseIterable, Sendable {
   var columns: Int { self == .twoColumns ? 2 : 1 }
 }
 
+/// 発音ボタンで聞く声。
+enum PronunciationVoice: String, CaseIterable, Sendable {
+  case female
+  case male
+  /// 音声を鳴らさず、今までどおり Google 翻訳のページを開く。
+  case google
+
+  var label: LocalizedStringResource {
+    switch self {
+    case .female: .pronunciationVoiceFemale
+    case .male: .pronunciationVoiceMale
+    case .google: .pronunciationVoiceGoogle
+    }
+  }
+
+  /// 音声の置き場のフォルダ(tool/pronunciation/common.py の VOICES と合わせる)。音声を鳴らさないなら nil。
+  var audioFolder: String? {
+    switch self {
+    case .female: "female"
+    case .male: "male"
+    case .google: nil
+    }
+  }
+}
+
+/// 発音の音声の速さ。音声は 1 種類だけ持ち、鳴らすときに変える。
+enum PronunciationSpeed: String, CaseIterable, Sendable {
+  case normal
+  case slow
+
+  var label: LocalizedStringResource {
+    switch self {
+    case .normal: .pronunciationSpeedNormal
+    case .slow: .pronunciationSpeedSlow
+    }
+  }
+
+  var rate: Float { self == .slow ? 0.75 : 1 }
+}
+
 /// クイズの出題方向。表面に何を出すかを決める(既定は英語 → 訳)。
 ///
 /// 値の名前は訳の言語が日本語だけだった頃のままにしている。UserDefaults に

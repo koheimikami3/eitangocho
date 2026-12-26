@@ -28,6 +28,9 @@ final class SettingsStore {
     static let quizCycleStarts = "quizCycleStarts"
     /// 3.3.0 で足した(iOS の学習のリマインダー)。
     static let reminderEnabled = "reminderEnabled"
+    /// 3.8.0 で足した(発音の音声)。
+    static let pronunciationVoice = "pronunciationVoice"
+    static let pronunciationSpeed = "pronunciationSpeed"
   }
 
   private(set) var quizDirection: QuizDirection
@@ -62,6 +65,10 @@ final class SettingsStore {
   /// 訳の言語。未保存のときは端末の言語から決める(保存はしない)。
   private(set) var translationLanguage: TranslationLanguage
 
+  /// 発音ボタンで聞く声と速さ。更新前からの利用者も、押したその場で鳴る女性の声を既定にする。
+  private(set) var pronunciationVoice: PronunciationVoice
+  private(set) var pronunciationSpeed: PronunciationSpeed
+
   /// 学習のリマインダーをアプリの側でオンにしているか(iOS 専用)。実際に送るのは OS の通知の許可もあるときだけ
   /// (ReminderScheduler)。既定をオンにするのは、許可を求める案内で「通知を受け取る」を選んだ人に、
   /// 設定を触らせずに届けるため(許可が無いうちは何も送らない)。
@@ -95,12 +102,24 @@ final class SettingsStore {
     // 端末)は ja になり、OS のアプリ別の言語設定を変えたときも追従する。
     translationLanguage = value(
       Key.translationLanguage, default: AppLocale.defaultTranslationLanguage(for: preferredLanguages))
+    pronunciationVoice = value(Key.pronunciationVoice, default: .female)
+    pronunciationSpeed = value(Key.pronunciationSpeed, default: .normal)
     reminderEnabled = defaults.object(forKey: Key.reminderEnabled) as? Bool ?? true
   }
 
   func setTranslationLanguage(_ language: TranslationLanguage) {
     defaults.set(language.rawValue, forKey: Key.translationLanguage)
     translationLanguage = language
+  }
+
+  func setPronunciationVoice(_ voice: PronunciationVoice) {
+    defaults.set(voice.rawValue, forKey: Key.pronunciationVoice)
+    pronunciationVoice = voice
+  }
+
+  func setPronunciationSpeed(_ speed: PronunciationSpeed) {
+    defaults.set(speed.rawValue, forKey: Key.pronunciationSpeed)
+    pronunciationSpeed = speed
   }
 
   func setQuizDirection(_ direction: QuizDirection) {

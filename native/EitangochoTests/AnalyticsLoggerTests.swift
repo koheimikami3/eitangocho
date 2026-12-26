@@ -17,6 +17,18 @@ struct AnalyticsLoggerTests {
       updatedAt: date)
   }
 
+  // MARK: - pronunciation_opened
+
+  @Test func 発音は画面と聞かせ方を送る() {
+    logger.logPronunciationOpened(.allWords, method: .audioFemale)
+    logger.logPronunciationOpened(.allWords, method: .googleNotInDictionary)
+    #expect(
+      client.eventsNamed("pronunciation_opened") == [
+        ["screen": "all_words", "method": "audio_female"],
+        ["screen": "all_words", "method": "google_not_in_dictionary"],
+      ])
+  }
+
   // MARK: - autofill_result
 
   @Test func 取得できたときだけnoticeを送り警告が無ければnone() {

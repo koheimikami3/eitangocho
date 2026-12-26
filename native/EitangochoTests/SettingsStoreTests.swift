@@ -23,6 +23,14 @@ final class SettingsStoreTests {
     SettingsStore(defaults: defaults, preferredLanguages: languages)
   }
 
+  @Test func 発音の声と速さは次回読み込みでも復元される() {
+    let settings = makeStore()
+    settings.setPronunciationVoice(.google)
+    settings.setPronunciationSpeed(.slow)
+    #expect(makeStore().pronunciationVoice == .google)
+    #expect(makeStore().pronunciationSpeed == .slow)
+  }
+
   @Test func 未設定のときは既定値を返す() {
     let settings = makeStore()
     #expect(settings.quizDirection == .enToJa)
@@ -36,6 +44,8 @@ final class SettingsStoreTests {
     // 訳の言語は端末の言語から決まる。英語の端末は日本語になる。
     #expect(settings.translationLanguage == .ja)
     #expect(settings.appearance == .light)
+    #expect(settings.pronunciationVoice == .female)
+    #expect(settings.pronunciationSpeed == .normal)
     // 学習のリマインダーはアプリの側では既定でオン(送るのは OS の許可もあるときだけ)。
     #expect(settings.reminderEnabled)
   }

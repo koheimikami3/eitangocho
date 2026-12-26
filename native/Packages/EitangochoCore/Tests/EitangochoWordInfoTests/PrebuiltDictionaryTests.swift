@@ -35,6 +35,14 @@ struct PrebuiltDictionaryTests {
     #expect(await PrebuiltDictionary.bundled.contains("give up"))
   }
 
+  @Test("見出しは大文字・小文字の違いを寄せ、別の見出しがある綴りは分ける")
+  func headword() async {
+    #expect(await PrebuiltDictionary.bundled.headword(for: "Give Up") == "give up")
+    #expect(await PrebuiltDictionary.bundled.headword(for: "Polish") == "Polish")
+    #expect(await PrebuiltDictionary.bundled.headword(for: "polish") == "polish")
+    #expect(await PrebuiltDictionary.bundled.headword(for: "floccinaucinihilipilification") == nil)
+  }
+
   @Test("編集距離は隣り合う 2 文字の入れ替えを 1 と数える")
   func editDistance() {
     #expect(PrebuiltDictionary.editDistance(Array("recieve"), Array("receive")) == 1)

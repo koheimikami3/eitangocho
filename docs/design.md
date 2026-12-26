@@ -23,7 +23,7 @@
 | 単語の訳(日本語以外) | kaikki の `translations`(繁体字は cmn の `實現 /实现` の繁体字側だけ採る。韓国語は事前生成辞書に無い語だけ) |
 | 例文の訳 | Tatoeba の対訳(繁体字は `script == Hant` の訳だけ。字形変換はしない) |
 | 例文の訳(予備) | DeepL API Free(設定 UI は隠してある。コードとチェーンは残す) |
-| 発音 | Google 翻訳の URL を生成して開く(音声は再生しない) |
+| 発音 | 事前に作った音声(Google Cloud Text-to-Speech)を端末に取って再生。音声の無い語は Google 翻訳の URL を開く |
 
 - **日本語・繁体字・韓国語では、同梱の事前生成辞書(ネイティブ版のみ)を最優先する。** 載っている語は
   通信せず辞書の値だけを入れ、取得経路と混ぜない(検査済みの値を揃えて作ってあるため)。
@@ -181,7 +181,15 @@
   ヘッダ・シートの見出し・広告の帯の境目は細い線だけにし、影は付けない(カードやガラスの影と重なってうるさいため)
 - **CocoaPods は使わない(SPM のみ)**。ネイティブ SDK を含むパッケージは、
   SPM に対応した版以降しか選べない
-- **発音**: iOS はアプリ内 WebView(シート)、macOS はアプリ内の別ウィンドウに置いた
+- **発音の音声**(ネイティブ版のみ): 事前生成辞書の全見出しを `tool/pronunciation` で MP3 にして配信し、登録した語の分だけを端末に取る。
+  読み上げを端末の合成音声にしないのは、音質が Google 翻訳より大きく劣るため。
+  - 配信は**課金を付けない専用の Firebase プロジェクト**(`eitangocho-audio`)に置く。URL は公開されるので、
+    大量にダウンロードされても請求が増えないようにする。枠を超えると翌月まで配信が止まるが、Google 翻訳に落ちるだけで済む。
+    枠はプロジェクト単位なので、`app-ads.txt` を配る `kohei-mikami` とは分ける(巻き込んで止めないため)
+  - 音声の作成だけは課金のある `eitangocho-8d6dd` の API を使う。認証は開発機の gcloud で、アプリには入れない
+  - 読みが割れる語は、辞書の先頭の意味の読みを `heteronyms.json` で指定する
+  - 辞書に語を足したら、音声の生成・配信を**アプリの提出より先に**済ませる(無いとその語は Google 翻訳になる)
+- **Google 翻訳のページ**: iOS はアプリ内 WebView(シート)、macOS はアプリ内の別ウィンドウに置いた
   ネイティブの WKWebView(`macos/Runner/PronunciationWindowPlugin.swift`)で開く。
   macOS の platform view はジェスチャに未対応で、Flutter の画面に埋め込むと再生ボタンを
   押せないため。外部ブラウザは予備で、開くときは `LaunchMode.externalApplication` を
@@ -330,6 +338,9 @@
   クイズでの利用は `quiz_started` の `source=group`。**グループの名前は送らない**。名前の変更と削除は、値で変わる判断が無いので送らない。
   `group_count_bucket`(作った数)と `grouped_words_bucket`(入っている単語数)は GA4 のユーザースコープの
   カスタムディメンションに登録しないと画面で見られない。ユーザープロパティの名前は 24 文字まで
+- 発音は `pronunciation_opened` の `method` で、音声の声(`audio_female` / `audio_male`)と Google 翻訳を開いた理由
+  (`google` = 設定で選択 / `google_not_in_dictionary` / `google_fetch_failed`)を分ける。
+  声の選択肢を残すか、辞書の語・配信を直すかの判断に使う
 - 「続けて登録」が使われるかは `word_registered` の `to`(`next` = 続けて登録 / `list` = 登録して閉じた。iOS だけ)で見る
 - クイズの条件は `quiz_started` の `source` / `question_count` で、鍵付きの項目を押したことは
   `quiz_option_locked_tapped` の `option` で送る。`question_count` と `option` は GA4 のカスタムディメンションに
