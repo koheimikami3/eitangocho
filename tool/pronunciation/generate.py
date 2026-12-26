@@ -35,6 +35,7 @@ MONTHLY_LIMIT = 950_000
 REQUESTS_PER_MINUTE = 800
 WORKERS = 12
 MAX_ATTEMPTS = 6
+MAX_FAILURES = 50
 USAGE = OUT / "usage.json"
 
 
@@ -48,16 +49,20 @@ class Client:
         self.next_at = 0.0
         self.usage = json.loads(USAGE.read_text()) if USAGE.exists() else {}
         self.token = None
-        self.token_at = 0.0
 
     def access_token(self):
-        # トークンは 1 時間で切れるので、長い実行では途中で取り直す
         with self.lock:
-            if self.token is None or time.monotonic() - self.token_at > 1800:
+            if self.token is None:
                 command = ["gcloud", "auth", "print-access-token"]
                 self.token = subprocess.check_output(command, text=True).strip()
-                self.token_at = time.monotonic()
             return self.token
+
+    def discard_token(self, expired):
+        """切れたトークンを捨てる。gcloud は残り時間の短いトークンも返すので、時間ではなく 401 で判断する。"""
+        with self.lock:
+            # ほかのスレッドが取り直した後なら、新しい方を捨てない
+            if self.token == expired:
+                self.token = None
 
     def reserve(self, characters):
         """文字数を数えて間を空ける。失敗した送信も数える(少なく数えて課金されるより安全なため)。"""
@@ -82,11 +87,12 @@ class Client:
         }
         for attempt in range(MAX_ATTEMPTS):
             self.reserve(len(next(iter(source.values()))))
+            token = self.access_token()
             request = urllib.request.Request(
                 ENDPOINT,
                 json.dumps(body).encode(),
                 {
-                    "Authorization": f"Bearer {self.access_token()}",
+                    "Authorization": f"Bearer {token}",
                     "x-goog-user-project": PROJECT,
                     "Content-Type": "application/json",
                 },
@@ -95,7 +101,9 @@ class Client:
                 with urllib.request.urlopen(request, timeout=30) as response:
                     return base64.b64decode(json.load(response)["audioContent"])
             except urllib.error.HTTPError as error:
-                if error.code not in (429, 500, 502, 503, 504) or attempt == MAX_ATTEMPTS - 1:
+                if error.code == 401:
+                    self.discard_token(token)
+                if error.code not in (401, 429, 500, 502, 503, 504) or attempt == MAX_ATTEMPTS - 1:
                     raise RuntimeError(f"HTTP {error.code}: {error.read().decode()[:300]}") from error
             except OSError:
                 if attempt == MAX_ATTEMPTS - 1:
@@ -153,6 +161,11 @@ def main():
             done += 1
             if failure:
                 failures.append(failure)
+                if len(failures) <= 5:
+                    print(f"失敗: {failure}", flush=True)
+                # 続けて失敗しているときは、文字数を無駄に数えないよう止める
+                if len(failures) >= MAX_FAILURES:
+                    stop.set()
             if done % 1000 == 0:
                 print(f"{done}/{len(jobs)} 失敗 {len(failures)}", flush=True)
     print(f"送信文字数: {client.usage}")
