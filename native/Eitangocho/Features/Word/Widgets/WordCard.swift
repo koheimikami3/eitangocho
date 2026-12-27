@@ -16,6 +16,7 @@
     let checked: Bool
     let onLearned: () -> Void
     let onEdit: () -> Void
+    let onFlip: () -> Void
     /// 右クリックのメニューを開く(押した位置を受け取る)。
     let onContextMenu: (CGPoint) -> Void
 
@@ -143,6 +144,7 @@
     }
 
     private func flip() {
+      onFlip()
       withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.45)) { revealed.toggle() }
     }
 

@@ -158,7 +158,9 @@
     static func present(
       purchase: PurchaseModel, source: ProPurchaseSource, highlight: ProHighlight? = nil, overlay: AppOverlay?
     ) {
-      overlay?.present(fromBottom: true) { dismiss in
+      guard let overlay else { return }
+      purchase.offerShown(source: source)
+      overlay.present(fromBottom: true) { dismiss in
         MobileProOfferSheet(purchase: purchase, source: source, highlight: highlight, dismiss: dismiss)
       }
     }

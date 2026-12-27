@@ -88,6 +88,7 @@
         checked: learned.checkedIDs.contains(word.id),
         onLearned: { learned.learn(word, store: store, voiceOver: voiceOverEnabled) },
         onEdit: { EditWordDialog.present(word, store: store, language: language, overlay: overlay) },
+        onFlip: { store.cardFlipped() },
         onContextMenu: { position in
           WordContextMenu.show(
             at: position, word: word, store: store, language: language, screen: .learning, overlay: overlay,

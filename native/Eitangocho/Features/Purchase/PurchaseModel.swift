@@ -152,6 +152,11 @@ final class PurchaseModel {
     proUnlockedKnown.fire()
   }
 
+  /// Pro の案内を開いたとき(計測用)。`source` は開いた場所。
+  func offerShown(source: ProPurchaseSource) {
+    analytics.logProOfferShown(source: source)
+  }
+
   /// 買い切り商品を購入する。
   ///
   /// 価格が取れていないときは何もしない(商品が引けていない = 購入もできない)。

@@ -28,6 +28,8 @@ final class WordStore {
   @ObservationIgnored private var observation: Task<Void, Never>?
   @ObservationIgnored private var groupObservation: Task<Void, Never>?
 
+  @ObservationIgnored private var hasLoggedCardFlip = false
+
   private static let logger = Logger(subsystem: "com.kohei.mikami.eitangocho", category: "words")
 
   init(dao: WordDao, groupDao: WordGroupDao, analytics: AnalyticsLogger) {
@@ -119,10 +121,18 @@ final class WordStore {
   ///
   /// 学習中・全単語の画面が同じことをするため 1 つにまとめる(計測の送り忘れを防ぐ)。
   /// クイズの「忘れていた」による学習中への戻しはユーザーの操作ではないので、ここを通さない。
+  /// `isUndo` は学習中のカードの「元に戻す」から呼んだか(計測用)。
   @discardableResult
-  func setLearned(_ word: Word, _ isLearned: Bool) async -> Bool {
-    analytics.logWordLearnedToggled(word, isLearned: isLearned)
+  func setLearned(_ word: Word, _ isLearned: Bool, isUndo: Bool = false) async -> Bool {
+    analytics.logWordLearnedToggled(word, isLearned: isLearned, isUndo: isUndo)
     return await perform { try await dao.setLearned(id: word.id, isLearned) }
+  }
+
+  /// 学習中のカードを裏返したとき(計測用)。何度も裏返すものなので、起動ごとに最初の 1 回だけ送る。
+  func cardFlipped() {
+    guard !hasLoggedCardFlip else { return }
+    hasLoggedCardFlip = true
+    analytics.logCardFlipped()
   }
 
   /// カード・一覧の 🔖 の操作。学習中・全単語の画面が同じことをするため 1 つにまとめる(`setLearned` と同じ)。

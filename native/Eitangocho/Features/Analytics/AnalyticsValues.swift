@@ -43,7 +43,7 @@ enum ProPurchaseStage: String, Sendable {
   case tapped, success, cancelled, failed
 }
 
-/// Pro の購入を始めた場所(pro_purchase の source)。
+/// Pro の購入を始めた場所(pro_purchase・pro_offer_shown の source)。
 enum ProPurchaseSource: String, Sendable {
   /// 設定画面の Pro の欄。
   case settings

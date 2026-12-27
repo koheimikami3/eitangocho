@@ -8,11 +8,12 @@ import Testing
 struct LearnedFlowTests {
   private let database: AppDatabase
   private let store: WordStore
+  private let analytics = FakeAnalyticsClient()
 
   init() throws {
     database = try AppDatabase.inMemory()
     store = WordStore(
-      dao: database.wordDao, groupDao: database.wordGroupDao, analytics: AnalyticsLogger(FakeAnalyticsClient()))
+      dao: database.wordDao, groupDao: database.wordGroupDao, analytics: AnalyticsLogger(analytics))
   }
 
   private func insertWord() async throws -> Word {
@@ -49,5 +50,22 @@ struct LearnedFlowTests {
 
     try await waitUntil { flow.undoable != nil }
     try await waitUntil { flow.undoable == nil }
+  }
+
+  @Test func 元に戻すで戻したことが分かるように送る() async throws {
+    let word = try await insertWord()
+    LearnedFlow().undo(word, store: store)
+
+    try await waitUntil { !analytics.eventsNamed("word_learned_toggled").isEmpty }
+    #expect(
+      analytics.eventsNamed("word_learned_toggled") == [
+        ["to": "learning", "soon_after_quiz": "false", "trigger": "undo"]
+      ])
+  }
+
+  @Test func カードを裏返したことは最初の1回だけ送る() {
+    store.cardFlipped()
+    store.cardFlipped()
+    #expect(analytics.eventsNamed("card_flipped").count == 1)
   }
 }

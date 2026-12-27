@@ -128,8 +128,9 @@
     static func present(
       purchase: PurchaseModel?, source: ProPurchaseSource, highlight: ProHighlight?, overlay: AppOverlay?
     ) {
-      guard let purchase, purchase.available else { return }
-      overlay?.present { dismiss in
+      guard let purchase, purchase.available, let overlay else { return }
+      purchase.offerShown(source: source)
+      overlay.present { dismiss in
         ProOfferDialog(purchase: purchase, source: source, highlight: highlight, dismiss: dismiss)
       }
     }

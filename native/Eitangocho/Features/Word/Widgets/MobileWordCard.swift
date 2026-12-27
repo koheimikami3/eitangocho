@@ -22,6 +22,7 @@
     let checked: Bool
     let onLearned: () -> Void
     let onEdit: () -> Void
+    let onFlip: () -> Void
 
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -195,6 +196,7 @@
     }
 
     private func flip() {
+      onFlip()
       withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.45)) { revealed.toggle() }
     }
 

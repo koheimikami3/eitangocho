@@ -83,7 +83,8 @@
                   word: word, showIpa: settings.showIpa, singleColumn: columns == 1,
                   checked: learned.checkedIDs.contains(word.id),
                   onLearned: { learned.learn(word, store: store, voiceOver: voiceOverEnabled) },
-                  onEdit: { onEdit(word) }
+                  onEdit: { onEdit(word) },
+                  onFlip: { store.cardFlipped() }
                 )
                 // 裏返しても下のカードが動かないよう、行ごとに高さをそろえる。
                 .frame(maxHeight: .infinity, alignment: .top)

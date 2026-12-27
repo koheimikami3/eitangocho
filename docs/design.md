@@ -362,6 +362,9 @@
 - クイズの条件は `quiz_started` の `source` / `question_count` で、鍵付きの項目を押したことは
   `quiz_option_locked_tapped` の `option` で送る。`question_count` と `option` は GA4 のカスタムディメンションに
   登録しないと画面で見られない(`source` は `pro_purchase` と共用で登録済み)
+- Pro の案内を開いたことは `pro_offer_shown`(自動で出した分も含む)で送り、`source` を `pro_purchase` と揃えて
+  入口ごとに購入へ進む割合を見る。学習中のカードを裏返したことは `card_flipped` を起動ごとに 1 回だけ送り、人数で見る。
+  「覚えた」を「元に戻す」で戻したときは `word_learned_toggled` に `trigger=undo` を付け、一覧で戻した操作と分ける
 - `flutterfire configure` は pbxproj を丸ごと書き直して並び順を崩す。再実行したら、
   plist の追加分だけを残して他の差分は戻す
 

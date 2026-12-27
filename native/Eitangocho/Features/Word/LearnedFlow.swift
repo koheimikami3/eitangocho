@@ -55,7 +55,7 @@ final class LearnedFlow {
     // 飛んだ直後に押されても、払った後の位置ではなく元の位置に出るようにする。
     checkedIDs.remove(word.id)
     flyingIDs.remove(word.id)
-    Task { await store.setLearned(word, false) }
+    Task { await store.setLearned(word, false, isUndo: true) }
   }
 
   /// 帯を出して読み上げ、しばらくしたら消す。

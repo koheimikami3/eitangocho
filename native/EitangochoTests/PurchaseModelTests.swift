@@ -272,4 +272,11 @@ final class PurchaseModelTests {
         ["stage": "tapped", "source": "theme_color"], ["stage": "cancelled", "source": "theme_color"],
       ])
   }
+
+  @Test func 案内を開いたことを開いた場所と一緒に送る() async {
+    let model = await initialized()
+    model.offerShown(source: .settings)
+    model.offerShown(source: .launchPrompt)
+    #expect(analytics.eventsNamed("pro_offer_shown") == [["source": "settings"], ["source": "launch_prompt"]])
+  }
 }
