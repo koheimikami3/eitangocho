@@ -9,8 +9,8 @@
 /// `rawValue` は設定(UserDefaults の `translationLanguage`)に保存する名前で、
 /// Flutter 版の enum の name と同じ。DB と同期 JSON に入れる `storageCode` とは別の値。
 ///
-/// `enDefinition` だけは訳ではなく英語の語義(英英)。対応外の言語の端末で
-/// 日本語などの訳を出さないための既定で、訳の欄に語義を入れ、例文の訳は持たない。
+/// `enDefinition` だけは訳ではなく英語の語義(英英)。端末の優先言語に
+/// 英語以外の対応言語が無いときの既定で、訳の欄に語義を入れ、例文の訳は持たない。
 ///
 /// 値の順が設定の選択肢の順になる(日本語を先頭にアジアの言語、次にヨーロッパの言語)。
 public enum TranslationLanguage: String, CaseIterable, Sendable {

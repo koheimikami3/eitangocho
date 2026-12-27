@@ -25,15 +25,11 @@ enum AppLocale {
   ///
   /// **簡体字は対応言語として扱わず、次の候補へ進む**。繁体字の画面を
   /// 簡体字の利用者に出すより、英語の方が読みやすいため。
-  static func resolve(_ preferred: [String]) -> Language { match(preferred) ?? .en }
+  static func resolve(_ preferred: [String]) -> Language { supported(preferred).first ?? .en }
 
-  /// `preferred` に対応言語が 1 つも無いか(ドイツ語・簡体字の端末など)。
-  /// 画面は英語になり、訳の言語の既定は英語の語義になる。
-  static func isUnsupported(_ preferred: [String]) -> Bool { match(preferred) == nil }
-
-  /// 端末の優先言語を上から見て、最初に対応しているものを返す。無ければ nil。
-  private static func match(_ preferred: [String]) -> Language? {
-    for identifier in preferred {
+  /// 端末の優先言語のうち、対応しているものを上から順に返す。
+  private static func supported(_ preferred: [String]) -> [Language] {
+    preferred.compactMap { identifier -> Language? in
       let language = Locale.Language(identifier: identifier)
       switch language.languageCode?.identifier {
       case "ja": return .ja
@@ -42,10 +38,9 @@ enum AppLocale {
       case "es": return .es
       case "fr": return .fr
       case "ko": return .ko
-      default: continue
+      default: return nil
       }
     }
-    return nil
   }
 
   /// 文字体系の無い `zh-TW` / `zh-HK` も繁体字とみなす。`Locale.Language.script` は
@@ -55,40 +50,36 @@ enum AppLocale {
     language.script?.identifier == "Hant"
   }
 
-  /// 訳の言語の既定。画面の言語と同じ訳の言語があればそれ、無ければ日本語
-  /// (繁体字の画面なら繁体字、スペイン語の画面ならスペイン語)。
-  ///
-  /// 英語の画面になる利用者も日本語にするのは、今の利用者のほとんどが
-  /// 日本語話者で(端末を英語にしている海外在住者を含む)、英語を英語で
-  /// 訳すことはできないため。
-  static func defaultTranslationLanguage(_ appLanguage: Language) -> TranslationLanguage {
-    switch appLanguage {
-    case .zhHant: .zhHant
-    case .es: .es
-    case .fr: .fr
-    case .ko: .ko
-    case .ja, .en: .ja
-    }
-  }
-
   /// `preferred` の端末での訳の言語の既定。
   ///
-  /// 対応外の言語の端末は英語の語義にする。どの訳の言語も利用者の言語では
-  /// ないので、日本語などの訳を出すより英英の方が読める。英語の端末は
-  /// defaultTranslationLanguage のとおり日本語のまま(海外在住の日本語話者)。
+  /// 端末の優先言語を上から見て、英語以外で最初に対応している言語の訳にする。
+  /// 画面が英語でも、一覧にある言語なら読めるとみなす(端末を英語にしている
+  /// 日本語話者や台湾の利用者など)。1 つも無ければ英語の語義にする。英語を英語に
+  /// 訳すことはできず、一覧に無い言語の訳を出すより英英の方が読めるため。
   static func defaultTranslationLanguage(for preferred: [String]) -> TranslationLanguage {
-    isUnsupported(preferred) ? .enDefinition : defaultTranslationLanguage(resolve(preferred))
+    for language in supported(preferred) {
+      switch language {
+      case .ja: return .ja
+      case .zhHant: return .zhHant
+      case .es: return .es
+      case .fr: return .fr
+      case .ko: return .ko
+      case .en: continue
+      }
+    }
+    return .enDefinition
   }
 
   /// 設定に出す訳の言語の選択肢。
   ///
-  /// 英語の語義は対応外の言語の端末と、すでに選んでいる利用者にだけ出す。
-  /// 対応言語の端末の設定画面を今までと変えないため。
+  /// 英語の語義は、英語の画面になる端末(英語・対応外の言語)と、すでに選んでいる
+  /// 利用者にだけ出す。英語を母語とする人に合う選択肢が、ほかに無いため。英語以外の
+  /// 画面の端末には、その言語の訳があるので出さない。
   static func translationLanguageChoices(
     _ preferred: [String], current: TranslationLanguage
   ) -> [TranslationLanguage] {
     TranslationLanguage.allCases.filter {
-      !$0.usesDefinition || current == $0 || isUnsupported(preferred)
+      !$0.usesDefinition || current == $0 || resolve(preferred) == .en
     }
   }
 

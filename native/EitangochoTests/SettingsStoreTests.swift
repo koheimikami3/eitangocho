@@ -45,8 +45,8 @@ final class SettingsStoreTests {
     #expect(settings.cardLayout == .twoColumns)
     // 全単語の並びの既定は登録日の新しい順(並び替え導入前と同じ)。
     #expect(settings.wordSortOrder == .newest)
-    // 訳の言語は端末の言語から決まる。英語の端末は日本語になる。
-    #expect(settings.translationLanguage == .ja)
+    // 訳の言語は端末の優先言語から決まる。英語だけの端末は英語の語義になる。
+    #expect(settings.translationLanguage == .enDefinition)
     #expect(settings.appearance == .light)
     #expect(settings.pronunciationVoice == .female)
     #expect(settings.pronunciationSpeed == .normal)

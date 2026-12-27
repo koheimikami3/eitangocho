@@ -50,34 +50,30 @@ struct AppLocaleTests {
     #expect(resolved == AppLocale.resolve(preferred).rawValue)
   }
 
-  @Test func 訳の言語の既定は画面と同じ言語があればそれで無ければ日本語() {
-    #expect(AppLocale.defaultTranslationLanguage(.zhHant) == .zhHant)
-    #expect(AppLocale.defaultTranslationLanguage(.es) == .es)
-    #expect(AppLocale.defaultTranslationLanguage(.fr) == .fr)
-    #expect(AppLocale.defaultTranslationLanguage(.ko) == .ko)
-    #expect(AppLocale.defaultTranslationLanguage(.ja) == .ja)
-    // 英語の画面(対応外の言語の端末・英語設定の日本語話者)も日本語。
-    #expect(AppLocale.defaultTranslationLanguage(.en) == .ja)
-  }
-
-  @Test func 対応言語が1つも無いときだけ対応外とみなす() {
-    #expect(AppLocale.isUnsupported(["de-DE"]))
-    #expect(AppLocale.isUnsupported(["zh-Hans"]))
-    #expect(AppLocale.isUnsupported([]))
-    #expect(!AppLocale.isUnsupported(["en-US"]))
-    #expect(!AppLocale.isUnsupported(["de", "ja"]))
-    #expect(!AppLocale.isUnsupported(["ko-KR"]))
-  }
-
-  @Test func 対応外の端末の訳の言語の既定は英語の語義で英語の端末は日本語のまま() {
-    #expect(AppLocale.defaultTranslationLanguage(for: ["de-DE"]) == .enDefinition)
+  @Test func 訳の言語の既定は優先言語のうち英語以外で最初に対応している言語にする() {
+    #expect(AppLocale.defaultTranslationLanguage(for: ["ja-JP"]) == .ja)
+    #expect(AppLocale.defaultTranslationLanguage(for: ["zh-Hant-TW", "en-TW"]) == .zhHant)
     #expect(AppLocale.defaultTranslationLanguage(for: ["ko-KR"]) == .ko)
-    #expect(AppLocale.defaultTranslationLanguage(for: ["en-US"]) == .ja)
+    #expect(AppLocale.defaultTranslationLanguage(for: ["es-MX"]) == .es)
     #expect(AppLocale.defaultTranslationLanguage(for: ["fr-CA"]) == .fr)
+    // 画面が英語でも、一覧にある言語の訳にする。複数あれば上にあるもの。
+    #expect(AppLocale.defaultTranslationLanguage(for: ["en-US", "ja-JP"]) == .ja)
+    #expect(AppLocale.defaultTranslationLanguage(for: ["en-US", "zh-Hant-TW", "ja-JP"]) == .zhHant)
+    #expect(AppLocale.defaultTranslationLanguage(for: ["en-US", "ja-JP", "zh-Hant-TW"]) == .ja)
+    #expect(AppLocale.defaultTranslationLanguage(for: ["en-US", "de-DE", "ko-KR"]) == .ko)
   }
 
-  @Test func 英語の語義は対応外の端末と選んでいる利用者にだけ選択肢に出す() {
+  @Test func 英語以外の対応言語が優先言語に無ければ訳の言語の既定は英語の語義() {
+    #expect(AppLocale.defaultTranslationLanguage(for: ["en-US"]) == .enDefinition)
+    #expect(AppLocale.defaultTranslationLanguage(for: ["de-DE", "en-DE"]) == .enDefinition)
+    // 簡体字は対応言語として扱わない(resolve と同じ)。
+    #expect(AppLocale.defaultTranslationLanguage(for: ["en-US", "zh-Hans-CN"]) == .enDefinition)
+    #expect(AppLocale.defaultTranslationLanguage(for: []) == .enDefinition)
+  }
+
+  @Test func 英語の語義は英語の画面の端末と選んでいる利用者にだけ選択肢に出す() {
     #expect(AppLocale.translationLanguageChoices(["de-DE"], current: .ja) == TranslationLanguage.allCases)
+    #expect(AppLocale.translationLanguageChoices(["en-US"], current: .ja) == TranslationLanguage.allCases)
     #expect(!AppLocale.translationLanguageChoices(["ja"], current: .ja).contains(.enDefinition))
     #expect(AppLocale.translationLanguageChoices(["ja"], current: .enDefinition).contains(.enDefinition))
   }
