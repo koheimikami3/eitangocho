@@ -1,4 +1,64 @@
 {
+  "4.0.0": {
+    "ios": {
+      "ja": [
+        "画面全体のデザインをリニューアルしました。",
+        "アプリアイコンを新しいデザインに変更しました。"
+      ],
+      "zh-Hant": [
+        "全新設計了整體畫面。",
+        "更換了全新設計的 App 圖示。"
+      ],
+      "ko": [
+        "전체 화면의 디자인을 새롭게 바꿨어요.",
+        "앱 아이콘을 새로운 디자인으로 바꿨어요."
+      ],
+      "en": [
+        "Redesigned the entire app.",
+        "Updated the app icon with a new design."
+      ],
+      "es": [
+        "Renovamos el diseño de toda la app.",
+        "Cambiamos el icono de la app por un nuevo diseño."
+      ],
+      "fr": [
+        "Refonte du design de toute l'app.",
+        "Nouveau design pour l'icône de l'app."
+      ]
+    },
+    "macos": {
+      "ja": [
+        "画面全体のデザインをリニューアルしました。",
+        "アプリアイコンを新しいデザインに変更しました。",
+        "単語の発音を、ボタンを押すだけで聞けるようにしました。声と速さも設定で選べます。"
+      ],
+      "zh-Hant": [
+        "全新設計了整體畫面。",
+        "更換了全新設計的 App 圖示。",
+        "只要按下按鈕，就能直接聆聽單字的發音，也可在設定中選擇聲音與速度。"
+      ],
+      "ko": [
+        "전체 화면의 디자인을 새롭게 바꿨어요.",
+        "앱 아이콘을 새로운 디자인으로 바꿨어요.",
+        "버튼만 누르면 단어의 발음을 바로 들을 수 있게 했어요. 목소리와 속도도 설정에서 고를 수 있어요."
+      ],
+      "en": [
+        "Redesigned the entire app.",
+        "Updated the app icon with a new design.",
+        "You can now hear how words are pronounced with just one press. Choose the voice and speed in Settings."
+      ],
+      "es": [
+        "Renovamos el diseño de toda la app.",
+        "Cambiamos el icono de la app por un nuevo diseño.",
+        "Ahora puedes escuchar la pronunciación de las palabras con solo pulsar un botón. Elige la voz y la velocidad en los ajustes."
+      ],
+      "fr": [
+        "Refonte du design de toute l'app.",
+        "Nouveau design pour l'icône de l'app.",
+        "Écoutez la prononciation des mots en appuyant simplement sur un bouton. Voix et vitesse au choix dans les réglages."
+      ]
+    }
+  },
   "3.8.0": {
     "ios": {
       "ja": [

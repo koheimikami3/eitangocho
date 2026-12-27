@@ -22,9 +22,112 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 4.0.0 (build 43)
+
+iOS・macOS 共通(両方 build 43)。macOS は 3.8.0 を審査中に取り下げてこの版にまとめたので、発音の行を足して文面を分ける。
+「画面全体のデザイン」は、単語カードを裏返して訳を見る形にしたことと、各画面・Pro の案内の作り直し。
+訳の言語の既定を端末の言語一覧から選ぶようにしたこと、漢字の字形の修正、計測の追加は掲載していない。
+ストアの名前・説明文・画像・動画もこの版で差し替える。同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+### iOS
+
+日本語:
+
+```
+画面全体のデザインをリニューアルしました。
+アプリアイコンを新しいデザインに変更しました。
+```
+
+繁體中文:
+
+```
+全新設計了整體畫面。
+更換了全新設計的 App 圖示。
+```
+
+Español:
+
+```
+Renovamos el diseño de toda la app.
+Cambiamos el icono de la app por un nuevo diseño.
+```
+
+Français:
+
+```
+Refonte du design de toute l'app.
+Nouveau design pour l'icône de l'app.
+```
+
+English:
+
+```
+Redesigned the entire app.
+Updated the app icon with a new design.
+```
+
+한국어:
+
+```
+전체 화면의 디자인을 새롭게 바꿨어요.
+앱 아이콘을 새로운 디자인으로 바꿨어요.
+```
+
+### macOS
+
+日本語:
+
+```
+画面全体のデザインをリニューアルしました。
+アプリアイコンを新しいデザインに変更しました。
+単語の発音を、ボタンを押すだけで聞けるようにしました。声と速さも設定で選べます。
+```
+
+繁體中文:
+
+```
+全新設計了整體畫面。
+更換了全新設計的 App 圖示。
+只要按下按鈕，就能直接聆聽單字的發音，也可在設定中選擇聲音與速度。
+```
+
+Español:
+
+```
+Renovamos el diseño de toda la app.
+Cambiamos el icono de la app por un nuevo diseño.
+Ahora puedes escuchar la pronunciación de las palabras con solo pulsar un botón. Elige la voz y la velocidad en los ajustes.
+```
+
+Français:
+
+```
+Refonte du design de toute l'app.
+Nouveau design pour l'icône de l'app.
+Écoutez la prononciation des mots en appuyant simplement sur un bouton. Voix et vitesse au choix dans les réglages.
+```
+
+English:
+
+```
+Redesigned the entire app.
+Updated the app icon with a new design.
+You can now hear how words are pronounced with just one press. Choose the voice and speed in Settings.
+```
+
+한국어:
+
+```
+전체 화면의 디자인을 새롭게 바꿨어요.
+앱 아이콘을 새로운 디자인으로 바꿨어요.
+버튼만 누르면 단어의 발음을 바로 들을 수 있게 했어요. 목소리와 속도도 설정에서 고를 수 있어요.
+```
+
+---
+
 ## 3.8.0 (build 42)
 
-iOS・macOS 共通(両方 build 42)。同じ文面。発音は、事前に作った音声をその場で鳴らすようにしたこと(辞書に無い語と、音声を
+iOS のみ公開。macOS も同じ build 42 で提出したが、審査中に取り下げて 4.0.0 にまとめた。発音は、事前に作った音声をその場で鳴らすようにしたこと(辞書に無い語と、音声を
 取れないときは今までどおり Google 翻訳を開く)。設定で女性・男性の声か Google 翻訳、速さ 3 段階を選べる。
 読みが複数ある語の発音記号の修正と、計測の追加は掲載していない。同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
 
