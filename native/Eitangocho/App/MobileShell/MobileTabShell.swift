@@ -79,18 +79,50 @@
         sheetBannerPreloader?.prepare(width: width, ads: ads, purchase: purchase)
         registrationRectanglePreloader?.prepare(width: width, ads: ads, purchase: purchase)
       }
-      .task { await showWhatsNewIfNeeded() }
+      .task { await showLaunchPrompts() }
     }
 
-    /// アップデート後の最初の起動なら、その版の変更点を出す(条件は WhatsNewPrompter)。
+    /// アップデート後の最初の起動なら、その版の変更点を出し(条件は WhatsNewPrompter)、閉じたら Pro の案内を
+    /// 1 回だけ出す(条件は ProPrompter)。
     ///
     /// 広告を出すかの判定を待ってから出す。その中で ATT の案内と OS のダイアログが済むので、変更点が
     /// それらと重ならない(Pro・広告の無い人はすぐ返る。判定は一度きりで、ここで待っても二度は走らない)。
     /// 根の画面が出直して `.task` がもう一度走っても、版を記録済みなので 2 回は出ない。
-    private func showWhatsNewIfNeeded() async {
+    private func showLaunchPrompts() async {
+      // 新規インストールかは、広告の許可を待つ前に見る(待っている間にアプリを落とされると、次の起動では
+      // 既存の利用者と見分けられないため)。linesToShow が今の版を記録する前でもある。
+      if session.whatsNew.lastVersion == nil, !WhatsNewPrompter.isExistingInstall(session.importOutcome) {
+        session.proPrompter.skipLaunchOffer()
+      }
       _ = await model.ads.isEnabled()
-      guard let lines = session.whatsNew.linesToShow(importOutcome: session.importOutcome) else { return }
-      MobileWhatsNewDialog.present(version: session.whatsNew.currentVersion, lines: lines, overlay: model.overlay)
+      await model.splashFinished.wait()
+      if let lines = session.whatsNew.linesToShow(importOutcome: session.importOutcome) {
+        MobileWhatsNewDialog.present(version: session.whatsNew.currentVersion, lines: lines, overlay: model.overlay)
+      }
+      await offerProOnLaunch()
+    }
+
+    /// 起動直後の Pro の案内。変更点・シート・押して進む画面が出ている間と、
+    /// クイズ・検索の途中は待ち、終わって一息おいてから出す(1 回きりの案内を、作業の邪魔をする形で使い切らないため)。
+    private func offerProOnLaunch() async {
+      await model.purchase.waitUntilInitialized()
+      guard session.proPrompter.shouldOfferOnLaunch else { return }
+      do {
+        repeat {
+          while isBusyForLaunchOffer { try await Task.sleep(for: .milliseconds(300)) }
+          try await Task.sleep(for: .milliseconds(500))
+        } while isBusyForLaunchOffer
+      } catch { return }
+      // 待っている間に買われた・登録の直後の案内で見た人には出さない。
+      guard session.proPrompter.shouldOfferOnLaunch else { return }
+      MobileProOfferSheet.present(purchase: model.purchase, source: .launchPrompt, overlay: model.overlay)
+      await session.proPrompter.onLaunchOfferShown()
+    }
+
+    /// 起動直後の Pro の案内を待たせるか。クイズは結果の画面でも待つ(全画面の広告やレビューの依頼と重なるため)。
+    private var isBusyForLaunchOffer: Bool {
+      overlayCovers || model.shell.isSearchOpen
+        || (model.shell.view == .quiz && session.quiz.phase != .entrance)
     }
 
     /// タブの選択。クイズのタブは、回が無いときだけ出題を始め、途中の回・結果はそのまま見せる
@@ -237,7 +269,7 @@
         var offeredPro = false
         await session.proPrompter.onWordRegistered(added: added) {
           guard !overlayCovers else { return false }
-          MobileProOfferDialog.present(purchase: model.purchase, source: .proPrompt, overlay: model.overlay)
+          MobileProOfferSheet.present(purchase: model.purchase, source: .proPrompt, overlay: model.overlay)
           offeredPro = true
           return true
         }

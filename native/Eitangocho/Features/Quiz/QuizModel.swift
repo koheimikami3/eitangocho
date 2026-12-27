@@ -105,13 +105,19 @@ final class QuizModel {
   /// 保存した値は消さない(買い直したら戻るように。テーマカラーと同じ考え方)。
   /// `proUnlocked` が nil(購入状態がまだ分からない)の間は保存した値のまま(Pro の人の条件を戻さないように)。
   /// 保存したグループが消えていたら(ほかの端末で消したときも)ブックマークに戻して見せる。
+  /// 選ばれるはずの出題元が 0 語なら(学習済みをすべて忘れたときなど)、学習中(それも無ければ学習済み)を選んで見せる。
+  /// 開いてすぐ始められない画面にしないため。
   func entranceSource(proUnlocked: Bool?) -> QuizSource {
     let words = currentWords()
     var saved = settings?.quizSource ?? Self.defaultSource(words)
     if case .group(let id) = saved, id != WordGroup.bookmarkID, !currentGroups().contains(where: { $0.id == id }) {
       saved = .bookmarks
     }
-    return saved.requiresPro && proUnlocked == false ? Self.defaultSource(words) : saved
+    if saved.requiresPro && proUnlocked == false { saved = Self.defaultSource(words) }
+    if saved.words(from: words).isEmpty {
+      return WordListing.learning(words).isEmpty && !words.isEmpty ? .learned : .learning
+    }
+    return saved
   }
 
   /// 利用者が作ったグループ(入口のグループの選択肢)。
@@ -247,9 +253,8 @@ final class QuizModel {
     switch phase {
     case .entrance:
       showEntrance()
-      // 入口で選ばれている出題元が空なら、今までの空の画面と同じく記録する(Pro かは問わず保存した値で見る)。
-      let source = settings?.quizSource ?? Self.defaultSource(currentWords())
-      if wordCount(source) == 0 { analytics.logQuizEmptyShown() }
+      // 入口で選ばれている出題元が空(= 登録が 0 語)なら、今までの空の画面と同じく記録する。
+      if wordCount(entranceSource(proUnlocked: nil)) == 0 { analytics.logQuizEmptyShown() }
     case .active: refreshRemainingQuestions()
     case .done: break
     }

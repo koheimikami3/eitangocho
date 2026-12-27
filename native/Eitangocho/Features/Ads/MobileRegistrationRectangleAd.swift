@@ -21,6 +21,9 @@
     /// 上の「スキップして手動で入力する」との間。押し間違えて広告に触れないよう広めに空ける。
     private static let topPadding: CGFloat = 24
 
+    /// 上の余白も含めた、広告が占める高さ(上のカードの絵の高さを決めるのに使う)。
+    static var height: CGFloat { topPadding + 250 + MobileRectangleAdCard.inset * 2 }
+
     var body: some View {
       Group {
         if let loader, layout.keyboardHeight == 0 {

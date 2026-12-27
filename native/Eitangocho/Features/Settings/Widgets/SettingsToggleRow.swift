@@ -16,6 +16,7 @@
         AppText(label, style: SettingsRowStyle.label)
           .foregroundStyle(colors.textPrimary)
           .frame(maxWidth: .infinity, alignment: .leading)
+          .accessibilityHidden(true)
         toggle
       }
       .padding(px(SettingsRowStyle.padding))
@@ -36,6 +37,10 @@
       .contentShape(Capsule())
       .onTapGesture { onChange(!value) }
       .pointerStyle(.link)
+      // 自前の描画なので、読み上げには標準のトグルとして見せる(iOS の設定の行と同じ)。
+      .accessibilityRepresentation {
+        Toggle(isOn: Binding(get: { value }, set: { onChange($0) })) { Text(verbatim: label) }
+      }
     }
   }
 #endif

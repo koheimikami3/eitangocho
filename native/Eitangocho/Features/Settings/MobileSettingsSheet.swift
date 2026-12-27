@@ -24,6 +24,9 @@
         SettingsViewMobile(session: session, settings: settings)
           .background(palette.background)
       }
+      // 次の階層の画面が覆っている間は、設定のトップを読み上げの対象から外す。
+      .accessibilityElement(children: .contain)
+      .accessibilityHidden(overlay?.pages.isEmpty == false)
       .overlay {
         if let overlay {
           MobilePushLayer(overlay: overlay)

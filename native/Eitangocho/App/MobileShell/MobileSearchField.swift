@@ -65,12 +65,12 @@
     private var fieldContent: some View {
       let hint = String(localized: .search)
       return HStack(spacing: 0) {
-        // 先頭に検索アイコンを置く。色はヒントと揃え、入力の邪魔をしない。
-        MaterialIconView(.search, size: Self.iconSize, color: palette.textAlpha(30))
+        // 先頭に検索アイコンを置く。色はヒントと揃える(欄の名前はヒントにしか無いので、補助の文字と同じ濃さで読めるようにする)。
+        MaterialIconView(.search, size: Self.iconSize, color: palette.textAlpha(60))
           .padding(.leading, 14)
         TextField(
           "", text: Binding(get: { shell.searchQuery }, set: { shell.updateSearchQuery($0) }),
-          prompt: Text(verbatim: hint).foregroundStyle(palette.textAlpha(30))
+          prompt: Text(verbatim: hint).foregroundStyle(palette.textAlpha(60))
         )
         .font(Self.textStyle.font(.none, textScale: textScale))
         .tracking(Self.textStyle.letterSpacing)
@@ -85,7 +85,7 @@
         .padding(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: resultCount == nil ? 16 : 8))
         if let resultCount {
           AppText(String(localized: .wordCount(resultCount)), style: AppTextStyle(size: 12))
-            .foregroundStyle(palette.textAlpha(40))
+            .foregroundStyle(palette.textAlpha(60))
             .lineLimit(1)
             .fixedSize()
             .padding(.trailing, 16)

@@ -5,7 +5,8 @@
   /// iOS 版の品詞選択チップ(複数選択可。Flutter 版の MobilePosChipSelector)。
   ///
   /// 5 つを同じ幅で 1 行に並べる。ラベルが入り切らないとき(英語の adjective や、文字サイズを
-  /// 大きくした端末)だけ 3 + 2 の 2 段にする。選択中はその品詞のバッジ色(文字色で縁取り)、未選択は面の色 + 淡い縁。
+  /// 大きくした端末)だけ 3 + 2 の 2 段にする。
+  /// 地は MobileChoiceChipBackground(選択中は品詞の色で塗って文字を白に、未選択は細い枠だけ)。
   struct MobilePosChipSelector: View {
     let selected: Set<PartOfSpeech>
     let onToggle: (PartOfSpeech) -> Void
@@ -14,8 +15,8 @@
     @State private var width: CGFloat = 0
 
     private static var gap: CGFloat { 6 }
-    private static var horizontalPadding: CGFloat { 4 }
-    private static var borderWidth: CGFloat { 1 }
+    /// 1 行に並べるときに文字の左右に残す余白。4 だと英語の adjective が枠ぎりぎりで 1 行に収まってしまう。
+    private static var horizontalPadding: CGFloat { 6 }
     /// 1 行に収まらないときの 1 段目の数。残りは 2 段目に同じ幅で左から並べる。
     private static var firstRowCount: Int { 3 }
 
@@ -41,10 +42,9 @@
     }
 
     /// すべてのラベルが `chipWidth` のチップに 1 行で収まるか。
-    /// 選択中は太字になり幅が増えるので、太字で測る(選んだ途端に段組みが変わらないようにする)。
     private func labelsFit(_ chipWidth: CGFloat) -> Bool {
-      let available = chipWidth - (Self.horizontalPadding + Self.borderWidth) * 2
-      let style = MobilePosChip.textStyle(selected: true)
+      let available = chipWidth - Self.horizontalPadding * 2
+      let style = MobilePosChip.textStyle
       return PartOfSpeech.allCases.allSatisfy {
         style.width(of: String(localized: $0.label), scale: .none, textScale: textScale) <= available
       }
@@ -68,26 +68,20 @@
 
     @Environment(\.palette) private var palette
 
-    static func textStyle(selected: Bool) -> AppTextStyle {
-      AppTextStyle(size: 13, weight: selected ? .w700 : .w500)
-    }
+    /// 太さは選択で変えない(選ぶたびに文字がずれるため)。
+    static let textStyle = AppTextStyle(size: 13, weight: .w600)
 
     var body: some View {
-      let (background, foreground) = pos.badgeColors(palette)
       MobilePressable(action: action) {
-        AppText(pos.label, style: Self.textStyle(selected: isSelected))
-          .foregroundStyle(isSelected ? foreground : palette.textAlpha(55))
+        AppText(pos.label, style: Self.textStyle)
+          .foregroundStyle(isSelected ? .white : palette.textAlpha(70))
           .lineLimit(1)
           .frame(maxWidth: .infinity)
-          .padding(.horizontal, 4 + 1)
-          .padding(.vertical, 9 + 1)
-          .background(Capsule().fill(isSelected ? background : palette.surface))
-          // 選択中は文字色で縁取り、未選択は淡い縁で「押せる面」に見せる。影は付けない(縁だけで押せる面に見え、
-          // iOS 26 の平らな見た目に馴染むため。2026-11-09 のユーザー判断)。
-          // 縁の濃さは入力欄の枠(AppPalette.wellShadow)と揃える。
-          .overlay(Capsule().strokeBorder(isSelected ? foreground : palette.borderAlpha(28), lineWidth: 1))
+          .padding(.vertical, 10)
+          .background(MobileChoiceChipBackground(isSelected: isSelected, selectedFill: pos.selectedFill))
           .animation(.linear(duration: 0.12), value: isSelected)
       }
+      .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
   }
 #endif

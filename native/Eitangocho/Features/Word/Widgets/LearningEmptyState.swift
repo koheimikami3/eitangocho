@@ -19,8 +19,10 @@ struct LearningEmptyState: View {
 
   var body: some View {
     VStack(spacing: 0) {
+      WordCardTrio()
+        .padding(.bottom, px(30))
       AppText(message, style: AppTextStyle(size: 14, height: 1.7))
-        .foregroundStyle(colors.textTertiary)
+        .foregroundStyle(colors.textSecondary)
         .multilineTextAlignment(.center)
       Spacer().frame(height: px(14))
       if let onAddWordSet {

@@ -98,7 +98,7 @@ final class SettingsStore {
     themeColor = value(Key.themeColor, default: ThemeColor.free)
     cardLayout = value(Key.cardLayout, default: .twoColumns)
     wordSortOrder = value(Key.wordSortOrder, default: .newest)
-    // 未保存なら端末の言語から決め、保存はしない。既存の利用者(日本語の
+    // 未保存なら端末の優先言語から決め、保存はしない。既存の利用者(日本語の
     // 端末)は ja になり、OS のアプリ別の言語設定を変えたときも追従する。
     translationLanguage = value(
       Key.translationLanguage, default: AppLocale.defaultTranslationLanguage(for: preferredLanguages))

@@ -1,10 +1,8 @@
 import EitangochoData
 import SwiftUI
 
-/// 品詞バッジ(ピル)。品詞ごとに 1 枚ずつ、その品詞の色で並べる(Flutter 版の PosBadge)。
-///
-/// 全品詞を 1 枚に連結していた頃は、表の狭い列で品詞が多いと 1 枚の中で
-/// 文字が折り返して塊になっていた。1 枚ずつなら、収まらない分はピルの形のまま次の行に回る。
+/// macOS 版の品詞の表示(色の丸 + 品詞名)。品詞ごとに並べ、収まらない分は次の行に回す(iOS の MobilePosBadge と同じ見た目)。
+/// 地は敷かない(色の丸と地が重なると、小さいわりに要素が多く、単語や訳より先に目に入るため)。
 struct PosBadge: View {
   let partsOfSpeech: [PartOfSpeech]
 
@@ -12,14 +10,14 @@ struct PosBadge: View {
   @Environment(\.uiScale) private var px
 
   var body: some View {
-    FlowLayout(spacing: px(4), runSpacing: px(4)) {
+    FlowLayout(spacing: px(8), runSpacing: px(2)) {
       ForEach(partsOfSpeech.isEmpty ? [.other] : partsOfSpeech.inChipOrder, id: \.self) { pos in
-        let (background, foreground) = pos.badgeColors(colors)
-        AppText(pos.label, style: AppTextStyle(size: 11, weight: .w600))
-          .foregroundStyle(foreground)
-          .padding(.horizontal, px(8))
-          .padding(.vertical, px(2))
-          .background(Capsule().fill(background))
+        HStack(spacing: px(4)) {
+          Circle().fill(pos.dotColor(isDark: colors.isDark)).frame(width: px(7), height: px(7))
+          AppText(pos.label, style: AppTextStyle(size: 11, weight: .w600))
+            .foregroundStyle(colors.textAlpha(65))
+        }
+        .padding(.vertical, px(2))
       }
     }
   }

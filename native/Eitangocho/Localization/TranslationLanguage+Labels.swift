@@ -32,23 +32,13 @@ extension TranslationLanguage {
     usesDefinition ? .fieldDefinition : .fieldMeaning(String(localized: shortLabel))
   }
 
-  /// iOS のカードの「訳を表示」(言語名を付けない短い形)。
+  /// カードの「訳を表示」(言語名を付けない短い形)。
   var showMeaningShortLabel: LocalizedStringResource {
     usesDefinition ? .showDefinition : .showMeaning
-  }
-
-  /// カードの「訳を表示」ボタンの文言。
-  var showMeaningLabel: LocalizedStringResource {
-    usesDefinition ? .showDefinition : .showMeaningWithLanguage(String(localized: shortLabel))
   }
 
   /// 全単語の表の訳の列名。
   var meaningColumnLabel: LocalizedStringResource {
     usesDefinition ? .tableDefinition : .tableMeaning(String(localized: shortLabel))
-  }
-
-  /// 登録画面の説明文。iOS の登録シートで 1 行に収まるよう、訳の言語名は入れない(選んだ言語の訳なのは自明なため)。
-  var registrationIntro: LocalizedStringResource {
-    usesDefinition ? .registrationIntroDefinition : .registrationIntro
   }
 }

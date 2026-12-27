@@ -57,8 +57,6 @@ nonisolated struct AppPalette: Equatable, Sendable {
   /// うまくいったことを伝える文字(「○○」を登録しました。)。AppColors.success と同じ値。
   var success: Color { isDark ? Color(argb: 0xFF6F_D39A) : Color(argb: 0xFF1C_7A3F) }
 
-  var autoFillBadgeBackground: Color { isDark ? Color(argb: 0x3830_A060) : Color(argb: 0xFFE2_F3E8) }
-  var autoFillBadgeForeground: Color { isDark ? Color(argb: 0xFF6F_D39A) : Color(argb: 0xFF1C_7A3F) }
   var warningBannerBackground: Color { isDark ? Color(argb: 0x2EB4_9628) : Color(argb: 0xFFFD_F6E3) }
   var warningBannerForeground: Color { isDark ? Color(argb: 0xFFE8_C766) : Color(argb: 0xFF8A_6D1A) }
   var warningBannerBorder: Color { isDark ? Color(argb: 0x66C8_AA3C) : Color(argb: 0xFFEC_D9A0) }
@@ -74,7 +72,7 @@ nonisolated struct AppPalette: Equatable, Sendable {
 
   /// 白地・淡いアクセントの地に置く文字・アイコン色(--acc-text)。押せる「文字」はすべてこの色にする。
   ///
-  /// ブルーのライトの #1B78C2 は accentSoft の上で 4.14:1 と 4.5:1 に届かないが、
+  /// ブルーのライトの #1B78C2 は accentSoft の上で 4.13:1 と 4.5:1 に届かないが、
   /// 刷新案 A で accent と同じ色相に揃えるデザイン判断として採用した(白地の上では 4.65:1)。
   var accentOnSoft: Color { opaque(isDark ? tones.onSoftDark : tones.onSoftLight) }
 
@@ -104,8 +102,11 @@ nonisolated struct AppPalette: Equatable, Sendable {
   var dangerLine: Color { isDark ? Color(argb: 0x80FF_6B6B) : Color(argb: 0x73C0_3030) }
   var dangerSoft: Color { isDark ? Color(argb: 0x1FFF_6B6B) : Color(argb: 0x12C0_3030) }
 
-  /// 赤の淡いボタン(クイズの「忘れていた」)の地。accentSoftButton と同じ理由で dangerSoft より一段濃く敷く。
-  var dangerSoftButton: Color { isDark ? Color(argb: 0x33FF_6B6B) : Color(argb: 0x21C0_3030) }
+  /// クイズの結果の「忘れていた」の数字。赤は削除や間違いの色で、忘れたことを責めて見えるため、動詞の丸に近い暖色にする。
+  /// 「覚えている」と並べて見分ける所だけに使う。回答のボタンは青の隣でなじまないので、淡いアクセント色にする。
+  var forgot: Color { isDark ? Color(argb: 0xFFF2_A788) : Color(argb: 0xFFA8_481F) }
+  /// 結果の成績の帯で「忘れていた」の分を塗る色。
+  var forgotBar: Color { isDark ? Color(argb: 0xFFD9_8A68) : Color(argb: 0xFFE9_946F) }
 
   // MARK: - 線
 
@@ -171,7 +172,15 @@ nonisolated struct AppPalette: Equatable, Sendable {
   }
 
   /// シート・ダイアログの後ろに敷く幕(デザインのオーバーレイ rgba(20,25,35,0.35))。
-  var barrier: Color { Color(argb: 0x5914_1923) }
+  /// ダークは後ろの面とシートの色が近いので、幕を濃くして見分ける。
+  var barrier: Color { isDark ? Color(argb: 0x9400_0000) : Color(argb: 0x5914_1923) }
+  /// ダイアログの後ろに敷く幕。シートの上にも重なるので、シートの幕より濃くする。
+  var dialogBarrier: Color { isDark ? Color(argb: 0xA300_0000) : Color(argb: 0x6614_1923) }
+
+  /// ダイアログの面。ダークはカード(surface)と同じ色だと後ろのカードに溶けて見えるので、一段明るくする。
+  var dialogSurface: Color { isDark ? Color(argb: 0xFF2D_2D31) : .white }
+  /// シート・ダイアログの外周の細い線。影の見えないダークだけに引く。
+  var overlayOutline: Color { isDark ? Color(argb: 0x24FF_FFFF) : .clear }
 
   /// 本文系の不透明度つき色(デザインの `--t70` 等)。ライトは黒ベース、ダークは白ベースで、
   /// `percent` はその不透明度(%)。

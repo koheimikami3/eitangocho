@@ -3,8 +3,11 @@
 
   /// iOS 版のクイズの入口(2.18.0)。出題元・問題数・向きを選んで始める。
   ///
-  /// 選ぶ項目が少ないので 1 画面にすべて並べ、別の画面へは分けない。出題元の各行に語数を出し、
-  /// 何が出るのかを数で分からせる。開始ボタンには実際に出せる数を出す(学習中が 7 語なら「7問で始める」)。
+  /// 上に白いカードを 1 枚置き、選んでいる出題元と開始ボタンを載せて主役にする(試作)。条件は前回のものを覚えていて
+  /// 毎回選び直す人は少ないので、下に小さなチップでまとめる。鍵付きの項目も隠さず並べる(Pro で何を選べるか分かるように)。
+  /// 開始ボタンには実際に出せる数を出す(学習中が 7 語なら「7問で始める」)。
+  /// 始めると 1 問目へ軽くフェードして切り替える(動きは QuizViewMobile の startTransition。
+  /// カードがめくれて始まる動きは、要らないとして外した。2026-12-27 のユーザー判断)。
   /// 選んだ条件は始めたときに覚え、次に開いたときはその状態から始まる(QuizModel.start(source:count:trigger:))。
   /// 鍵付きの項目(Pro)を押したら、テーマカラーと同じ Pro の案内を出す。
   struct MobileQuizEntrance: View {
@@ -25,8 +28,6 @@
     /// グループのタイルに出すグループ。グループ以外の出題元を選んでいる間も、最後に選んだグループを出し続ける。
     @State private var pickedGroup: QuizSource?
 
-    private static let tileColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
-
     var body: some View {
       // 購入状態がまだ分からない間(nil)は鍵を掛けず、保存した条件のまま見せる(テーマカラーと同じ)。
       // 分からないのを未購入として扱うと、Pro の人が読み込み前に始めたとき、保存した条件が無料の値で上書きされるため。
@@ -36,82 +37,120 @@
       let count = pickedCount ?? quiz.entranceCount(proUnlocked: proUnlocked)
       if !quiz.hasAnyWords {
         // 登録が 0 語なら、出題元を選んでも出せるものが無いので登録へ案内する。
-        MobileLearningEmptyState(
-          message: .quizNoWords, screen: .quiz, onRegister: onRegister, onAddWordSet: onAddWordSet)
+        MobileLearningEmptyState(screen: .quiz, onRegister: onRegister, onAddWordSet: onAddWordSet)
+        // 左右の余白は空の状態の側にもあるので、QuizViewMobile が付ける分を打ち消して学習中の画面と幅をそろえる。
+        .padding(.horizontal, -20)
       } else {
-        VStack(spacing: 20) {
-          // 出題元は 2×2 のタイル(試作)。名前・語数・鍵を 1 枚に載せ、縦を詰めて入口がスクロールなしで収まりやすくする。
-          MobileQuizEntranceGroup(title: String(localized: .quizSourceHeader)) {
-            LazyVGrid(columns: Self.tileColumns, spacing: 10) {
-              let groupSource = source.isGroup ? source : (pickedGroup ?? .bookmarks)
-              ForEach([QuizSource.learning, .learned, groupSource, .all], id: \.self) { option in
-                let lock = locksPro ? option.lockedOption : nil
-                let tile = MobileQuizSourceTile(
-                  label: option.label(groups: quiz.groups), count: quiz.wordCount(option), selected: option == source,
-                  locked: lock != nil, picksGroup: option.isGroup && lock == nil && !quiz.groups.isEmpty)
-                if let lock {
-                  MobilePressable(style: .card, action: { offerPro(lock) }) { tile }
-                } else if option.isGroup && !quiz.groups.isEmpty {
-                  // グループを作っていれば、押すとブックマークと各グループから選ぶ(タイルは 1 枚のまま増やさない)。
-                  Menu {
-                    ForEach([QuizSource.bookmarks] + quiz.groups.map { .group($0.id) }, id: \.self) { group in
-                      Toggle(isOn: isPicked(group, current: source)) {
-                        Text(verbatim: "\(group.label(groups: quiz.groups))  \(String(localized: .quizWordCount(quiz.wordCount(group))))")
-                      }
-                    }
-                  } label: {
-                    tile
+        VStack(spacing: 22) {
+          startCard(source: source, count: count)
+          VStack(alignment: .leading, spacing: 16) {
+            MobileQuizEntranceGroup(title: String(localized: .quizSourceHeader), inset: 0) {
+              MobileQuizChipGrid(columns: 2) {
+                let groupSource = source.isGroup ? source : (pickedGroup ?? .bookmarks)
+                ForEach([QuizSource.learning, .learned, groupSource, .all], id: \.self) { option in
+                  sourceChip(option, selected: option == source, lock: locksPro ? option.lockedOption : nil)
+                }
+              }
+            }
+            MobileQuizEntranceGroup(title: String(localized: .quizCountHeader), inset: 0) {
+              MobileQuizChipGrid(columns: 4) {
+                ForEach(QuizQuestionCount.allCases, id: \.self) { option in
+                  let lock = locksPro ? option.lockedOption : nil
+                  MobilePressable(action: {
+                    if let lock { offerPro(lock) } else { pickedCount = option }
+                  }) {
+                    MobileQuizChip(label: String(localized: option.label), selected: option == count, locked: lock != nil)
                   }
-                } else {
-                  MobilePressable(style: .card, action: { pickedSource = option }) { tile }
+                  .accessibilityValue(Text(verbatim: lock == nil ? "" : "Pro"))
+                  .accessibilityAddTraits(option == count ? .isSelected : [])
+                }
+              }
+            }
+            MobileQuizEntranceGroup(title: String(localized: .quizDirectionHeader), inset: 0) {
+              MobileQuizChipGrid(columns: 2) {
+                ForEach(QuizDirection.allCases, id: \.self) { option in
+                  let selected = option == settings.quizDirection
+                  MobilePressable(action: { settings.setQuizDirection(option) }) {
+                    MobileQuizChip(label: String(localized: option.label(settings.translationLanguage)), selected: selected)
+                  }
+                  .accessibilityAddTraits(selected ? .isSelected : [])
                 }
               }
             }
           }
-          MobileQuizEntranceGroup(title: String(localized: .quizCountHeader)) {
-            MobileQuizSegments(
-              options: QuizQuestionCount.allCases, selected: count,
-              label: { String(localized: $0.label) }, locked: { locksPro && $0.requiresPro }
-            ) { option in
-              if locksPro, let lock = option.lockedOption {
-                offerPro(lock)
-              } else {
-                pickedCount = option
-              }
-            }
-          }
-          MobileQuizEntranceGroup(title: String(localized: .quizDirectionHeader)) {
-            MobileQuizSegments(
-              options: QuizDirection.allCases, selected: settings.quizDirection,
-              label: { String(localized: $0.label(settings.translationLanguage)) }, locked: { _ in false }
-            ) { settings.setQuizDirection($0) }
-          }
-          footer(source: source, count: count)
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
     }
 
-    /// 開始ボタン。選んだ出題元が空なら押せないボタンにする。全部のときは下に一巡の進み具合を出す。
-    /// 進み具合はボタンの下に置く(上だと、問題数を切り替えるたびにボタンが上下に動くため)。
-    @ViewBuilder
-    private func footer(source: QuizSource, count: QuizQuestionCount) -> some View {
+    // MARK: - 始めるカード
+
+    /// 選んでいる出題元と開始ボタンを載せたカード。
+    private func startCard(source: QuizSource, count: QuizQuestionCount) -> some View {
       let available = quiz.availableCount(source: source, count: count)
       let progress = count == .all ? quiz.cycleProgress(source) : nil
-      VStack(spacing: 10) {
-        // 0 語なら同じ位置・大きさの押せないボタンにする(出題元を切り替えても下が動かず、始める場所が変わらない)。
-        // 文言は 1 行の短いものだけ。理由はタイルの「0語」で分かる。
-        MobileFilledButton(
-          label: String(localized: available == 0 ? .quizSourceEmpty : .quizStartCount(available)), expands: true,
-          action: available == 0 ? nil : { quiz.start(source: source, count: count, trigger: .tab) })
-        if let progress, progress.done < progress.total {
-          AppText(.quizCycleProgress(progress.done, progress.total), style: AppTextStyle(size: 12))
-            .foregroundStyle(palette.textAlpha(50))
+      return MobileQuizStartCard {
+        VStack(spacing: 0) {
+          Spacer(minLength: 0)
+          AppText(source.label(groups: quiz.groups), style: AppTextStyle(size: 28, weight: .w700, letterSpacing: 0))
+            .foregroundStyle(palette.text)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+          AppText(.quizWordCount(quiz.wordCount(source)), style: AppTextStyle(size: 14))
+            .foregroundStyle(palette.textAlpha(60))
+            .padding(.top, 6)
+          // 全部のときの一巡の進み具合。カードの高さは一定なので、出ても下の条件は動かない。
+          if let progress, progress.done < progress.total {
+            AppText(.quizCycleProgress(progress.done, progress.total), style: AppTextStyle(size: 12))
+              .foregroundStyle(palette.textAlpha(60))
+              .padding(.top, 4)
+          }
+          Spacer(minLength: 12)
+          // 0 語なら同じ位置・大きさの押せないボタンにする(始める場所が変わらない)。理由は上の「0語」で分かる。
+          MobileFilledButton(
+            label: String(localized: available == 0 ? .quizSourceEmpty : .quizStartCount(available)), expands: true,
+            action: available == 0 ? nil : {
+              withAnimation(.easeOut(duration: 0.28)) { quiz.start(source: source, count: count, trigger: .tab) }
+            })
+        }
+        .multilineTextAlignment(.center)
+      }
+    }
+
+    // MARK: - 条件
+
+    @ViewBuilder
+    private func sourceChip(_ option: QuizSource, selected: Bool, lock: QuizLockedOption?) -> some View {
+      let picksGroup = option.isGroup && lock == nil && !quiz.groups.isEmpty
+      let chip = MobileQuizChip(
+        label: option.label(groups: quiz.groups), count: quiz.wordCount(option), selected: selected,
+        locked: lock != nil, picksGroup: picksGroup)
+      Group {
+        if picksGroup {
+          // グループを作っていれば、押すとブックマークと各グループから選ぶ(チップは 1 つのまま増やさない)。
+          Menu {
+            ForEach([QuizSource.bookmarks] + quiz.groups.map { .group($0.id) }, id: \.self) { group in
+              Toggle(isOn: isPicked(group, current: selected ? option : nil)) {
+                Text(verbatim: "\(group.label(groups: quiz.groups))  \(String(localized: .quizWordCount(quiz.wordCount(group))))")
+              }
+            }
+          } label: {
+            chip
+          }
+        } else {
+          MobilePressable(action: {
+            if let lock { offerPro(lock) } else { pickedSource = option }
+          }) { chip }
         }
       }
+      .accessibilityLabel(
+        Text(verbatim: "\(option.label(groups: quiz.groups)), \(String(localized: .quizWordCount(quiz.wordCount(option))))"))
+      .accessibilityValue(Text(verbatim: lock == nil ? "" : "Pro"))
+      .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     /// グループのメニューの項目を選んでいるか。選んだら出題元にする(選んでいるものを押し直しても外れない)。
-    private func isPicked(_ group: QuizSource, current: QuizSource) -> Binding<Bool> {
+    private func isPicked(_ group: QuizSource, current: QuizSource?) -> Binding<Bool> {
       Binding(
         get: { current == group },
         set: { _ in
@@ -123,127 +162,80 @@
     private func offerPro(_ option: QuizLockedOption) {
       analytics.logQuizOptionLockedTapped(option)
       if let purchase {
-        MobileProOfferDialog.present(purchase: purchase, source: .quiz, highlight: .quiz(option), overlay: overlay)
+        MobileProOfferSheet.present(purchase: purchase, source: .quiz, highlight: .quiz(option), overlay: overlay)
       }
     }
   }
 
-  /// 出題元のタイル(押す動作は持たず、呼び出し元がボタンかメニューで包む)。
-  /// 選んでいるものはアクセントの淡い地 + アクセントの枠、それ以外は面の色 + 影。
-  private struct MobileQuizSourceTile: View {
+  /// 始めるカードの面。出題のカードと同じ白い面にする。
+  private struct MobileQuizStartCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+      let shape = RoundedRectangle(cornerRadius: 14)
+      content
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 200)
+        .background(shape.fill(palette.surface).appShadows(palette.elevation, in: shape, scale: 1))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  /// 条件のチップの並び。幅を揃えて、左右の端を上のカードに合わせる。
+  /// 文字の長さなりの幅にすると、端がばらばらで 1 つだけ次の行に落ち、散らかって見えるため。
+  private struct MobileQuizChipGrid<Content: View>: View {
+    let columns: Int
+    @ViewBuilder let content: Content
+
+    var body: some View {
+      LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) { content }
+    }
+  }
+
+  /// 条件のチップ(押す動作は持たず、呼び出し元がボタンかメニューで包む)。
+  /// 選んでいるものは淡いアクセント色の地と文字にする。濃いアクセント色は開始ボタンだけに使う(並ぶと競うため)。
+  /// 文字の太さは選んでいてもいなくても同じにする(太さで幅が変わり、選ぶたびに隣がずれるため)。
+  private struct MobileQuizChip: View {
     let label: String
-    let count: Int
+    /// 語数(出題元だけ)。
+    var count: Int?
     let selected: Bool
-    let locked: Bool
+    var locked = false
     /// 押すとグループを選ぶメニューが開くか。開くなら上下の矢印を添える(押しても即座に選ばれないことを示す)。
     var picksGroup = false
 
     @Environment(\.palette) private var palette
 
     var body: some View {
-      let shape = RoundedRectangle(cornerRadius: AppDimensions.mobileCardRadius)
-      Group {
-        VStack(alignment: .leading, spacing: 6) {
-          HStack(spacing: 6) {
-            AppText(label, style: AppTextStyle(size: 15, weight: .w600))
-              .foregroundStyle(selected ? palette.accentOnSoft : palette.text)
-              .lineLimit(1)
-              .minimumScaleFactor(0.8)
-            Spacer(minLength: 0)
-            if locked {
-              // 切り替えの鍵と同じ、小さなグレーの鍵。アクセント色の丸だと、選べない印が選んでいるタイルより目立つため。
-              MobileQuizLockMark()
-            } else if picksGroup {
-              Image(systemName: "chevron.up.chevron.down")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(selected ? palette.accentOnSoft : palette.textAlpha(45))
-            }
-          }
-          AppText(.quizWordCount(count), style: AppTextStyle(size: 12))
-            .foregroundStyle(selected ? palette.accentOnSoft.opacity(0.75) : palette.textAlpha(45))
+      HStack(spacing: 5) {
+        AppText(label, style: AppTextStyle(size: 13, weight: .w600))
+          .foregroundStyle(selected ? palette.accentOnSoft : palette.text)
+        if let count {
+          AppText("\(count)", style: AppTextStyle(size: 12))
+            .foregroundStyle(selected ? palette.accentOnSoft : palette.textAlpha(60))
         }
-        .padding(EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(shape.fill(selected ? palette.accentSoft : palette.surface))
-        .overlay(shape.strokeBorder(selected ? palette.accentLine : .clear, lineWidth: 1.5))
-        .appShadows(selected ? [] : palette.elevation, in: shape, scale: 1)
+        if locked {
+          MobileQuizLockMark()
+        } else if picksGroup {
+          Image(systemName: "chevron.up.chevron.down")
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(selected ? palette.accentOnSoft : palette.textAlpha(55))
+        }
       }
-      .contentShape(shape)
-      .accessibilityAddTraits(selected ? .isSelected : [])
+      .lineLimit(1)
+      // 幅が決まっているので、長いグループ名や訳の言語の名前は縮めて収める。
+      .minimumScaleFactor(0.75)
+      .padding(.horizontal, 8)
+      .padding(.vertical, 10)
+      .frame(maxWidth: .infinity)
+      .background(MobileChoiceChipBackground(isSelected: selected, idleFill: palette.surface))
+      .contentShape(Capsule())
     }
   }
 
-  /// 入口の横並びの選択肢(問題数・向き)。設定のカードの中に置く。鍵付きの項目には鍵を添える。
-  private struct MobileQuizSegments<Option: Hashable>: View {
-    let options: [Option]
-    let selected: Option
-    let label: (Option) -> String
-    let locked: (Option) -> Bool
-    let action: (Option) -> Void
-
-    @Environment(\.palette) private var palette
-    @Namespace private var thumb
-
-    var body: some View {
-      // 切り替え(試作): 選んだ項目へつまみが滑って動く。出題元のタイルと同じ見分け方にする:
-      // 溝はタイルの選んでいないものと同じ白い面 + 影、つまみは「選んでいる」タイルと同じ淡いアクセント色の地 +
-      // アクセント色の枠・文字(グレーの溝 + 白や淡い青のつまみは、タイルと見分け方が食い違って見えた)。
-      // 濃いアクセント色のつまみは開始ボタンの青と競ったため使わず、濃い色は押して進む開始ボタンだけにする。
-      // 文字の太さは全項目で揃え、選んだ項目は濃い文字・それ以外は薄い文字で分ける。選んだ項目だけ太くすると、
-      // 矢印や空白(欧文の書体)の幅が太さで変わり、切り替えるたびに文字が左右にずれて見えたため。
-      // 動かすのはつまみだけで、文字の色は即座に切り替える(文字までアニメーションさせると遅れて見えるため)。
-      HStack(spacing: 0) {
-        ForEach(Array(options.enumerated()), id: \.element) { index, option in
-          let isSelected = option == selected
-          // 区切り線は選んでいない項目どうしの間にだけ出し、つまみに接する所では消す(iOS 標準と同じ)。
-          let showsDivider = index > 0 && !isSelected && options[index - 1] != selected
-          HStack(spacing: 4) {
-            AppText(label(option), style: AppTextStyle(size: 13, weight: .w600))
-              .lineLimit(1)
-              .minimumScaleFactor(0.8)
-            if locked(option) {
-              MobileQuizLockMark()
-            }
-          }
-          .foregroundStyle(isSelected ? palette.accentOnSoft : palette.textAlpha(55))
-          .transaction { $0.animation = nil }
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 8)
-          .background {
-            if isSelected {
-              let shape = RoundedRectangle(cornerRadius: 8)
-              // accentSoft は半透明で、溝のグレーに直接重ねると灰色がかって濁るため、先に画面の背景色で
-              // 塗ってから重ねる(タイルと同じく背景の上に淡い色を敷いた色になる)。
-              shape.fill(palette.background)
-                .overlay(shape.fill(palette.accentSoft))
-                .overlay(shape.strokeBorder(palette.accentLine, lineWidth: 1.5))
-                .matchedGeometryEffect(id: "thumb", in: thumb)
-            }
-          }
-          .contentShape(Rectangle())
-          .onTapGesture {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { action(option) }
-          }
-          .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-          .overlay(alignment: .leading) {
-            Rectangle()
-              .fill(palette.borderAlpha(15))
-              .frame(width: 1, height: 16)
-              .opacity(showsDivider ? 1 : 0)
-          }
-        }
-      }
-      .padding(4)
-      .background {
-        // 溝はタイルの選んでいないものと同じ面の色 + 影(白い面は背景の薄いグレーとの差が小さく、影が無いとぼやけるため)。
-        let track = RoundedRectangle(cornerRadius: 11)
-        track.fill(palette.surface)
-          .appShadows(palette.elevation, in: track, scale: 1)
-      }
-    }
-  }
-
-  /// Pro の項目の鍵(タイルと切り替えで共通)。
+  /// Pro の項目の鍵。
   private struct MobileQuizLockMark: View {
     @Environment(\.palette) private var palette
 
@@ -251,12 +243,15 @@
       Image(systemName: "lock.fill")
         .font(.system(size: 10, weight: .semibold))
         .foregroundStyle(palette.textAlpha(40))
+        .accessibilityHidden(true)
     }
   }
 
-  /// 入口の欄(見出し + 中身)。切り替えはカードに載せず、見出しの下にそのまま置く。
-  private struct MobileQuizEntranceGroup<Content: View>: View {
+  /// 入口と結果の欄(見出し + 中身)。
+  struct MobileQuizEntranceGroup<Content: View>: View {
     let title: String
+    /// 見出しの左右の余白。角丸のカードの上に置くときは、角の分だけ内側へ寄せる。
+    var inset: CGFloat = 14
     @ViewBuilder let content: () -> Content
 
     @Environment(\.palette) private var palette
@@ -264,8 +259,8 @@
     var body: some View {
       VStack(alignment: .leading, spacing: 8) {
         AppText(title, style: AppTextStyle(size: 12, weight: .w700))
-          .foregroundStyle(palette.textAlpha(50))
-          .padding(.horizontal, AppDimensions.mobileCardRadius)
+          .foregroundStyle(palette.textAlpha(60))
+          .padding(.horizontal, inset)
         content()
       }
     }

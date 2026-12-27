@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 学習済みチェック(18×18 角丸・白レ点)。Flutter 版の LearnedCheckbox。
+/// 学習済みチェック(18×18 の丸・白レ点)。Flutter 版の LearnedCheckbox。
 /// 押せる範囲を広げるため、四辺に 6 の余白を持つ。
 struct LearnedCheckbox: View {
   let value: Bool
@@ -10,13 +10,14 @@ struct LearnedCheckbox: View {
   @Environment(\.uiScale) private var px
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: px(4))
+    // 四角いと入力フォームのように硬く見えるため、iOS と同じ丸にする。
+    let shape = Circle()
     ZStack {
-      shape.fill(value ? colors.accent : colors.inputFill)
-      shape.strokeBorder(value ? colors.accent : colors.controlBorder, lineWidth: px(value ? 1 : 1.5))
+      shape.fill(value ? colors.accent : .clear)
+      shape.strokeBorder(value ? colors.accent : colors.controlBorder, lineWidth: px(1.5))
       CheckMark()
         .fill(.white)
-        .frame(width: px(6), height: px(11))
+        .frame(width: px(5.5), height: px(9.5))
         // レ点は L 字(右+下の白い線)を 45 度回してから、少し左上へ寄せる。
         .rotationEffect(.degrees(45))
         .offset(x: px(-0.5), y: px(-1.5))
@@ -27,6 +28,10 @@ struct LearnedCheckbox: View {
     .padding(px(6))
     .contentShape(Rectangle())
     .onTapGesture { onChange(!value) }
+    .accessibilityElement()
+    .accessibilityLabel(Text(.tableLearned))
+    .accessibilityAddTraits(value ? [.isButton, .isSelected] : .isButton)
+    .accessibilityAction { onChange(!value) }
   }
 
   /// 右と下の太さ 2.5 の線でできた L 字(幅 6・高さ 11 の枠に対して)。

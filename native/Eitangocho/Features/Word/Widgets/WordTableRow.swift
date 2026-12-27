@@ -25,8 +25,18 @@ struct WordTableRow: View {
         .offset(x: px(-6), y: px(-6))
         .frame(width: px(WordTableColumns.learned), alignment: .topLeading)
       VStack(alignment: .leading, spacing: 0) {
-        AppText(word.word, style: AppTextStyle(size: 13, weight: .w600))
-          .foregroundStyle(colors.textPrimary)
+        AppText(word.word, style: AppTextStyle(size: 14, weight: .w700, letterSpacing: 0))
+          // 覚えた単語は文字を薄くし、まだの単語を目立たせる(行の地は変えない。覚えた単語が多いと表がまだらになるため)。
+          .foregroundStyle(word.isLearned ? colors.textSecondary : colors.textPrimary)
+          // 行のどこを押しても編集が開くことを、読み上げでは単語をボタンにして伝える。
+          .accessibilityAddTraits(.isButton)
+          .accessibilityAction(.default, onTap)
+          // 付けていない語の 🔖 はポインタを乗せるまで透明で読み上げの対象から外れるので、単語の側から付けられるようにする。
+          .accessibilityActions {
+            if !word.isBookmarked {
+              Button { onToggleBookmark(true) } label: { Text(.addBookmark) }
+            }
+          }
         // 単語の列は幅が狭いため、iOS と違い横ではなく下に置く。
         if showCorrectCount {
           Spacer().frame(height: px(2))
@@ -36,30 +46,33 @@ struct WordTableRow: View {
       }
       .frame(width: px(WordTableColumns.word), alignment: .leading)
       AppText(word.ipa, style: AppTextStyle(size: 14, family: .ipa))
-        .foregroundStyle(colors.textAlpha(50))
+        .foregroundStyle(colors.textAlpha(55))
         .frame(width: px(WordTableColumns.ipa), alignment: .leading)
-      // ピルは文字の幅に収める(列幅は整列のため確保)。
       PosBadge(partsOfSpeech: word.partsOfSpeech)
         .frame(width: px(WordTableColumns.partOfSpeech), alignment: .leading)
       AppText(word.meaning, style: AppTextStyle(size: 13))
+        .translationGlyphs(code: word.translationLanguage)
         .foregroundStyle(colors.textAlpha(75))
         .frame(width: px(columns.meaning), alignment: .leading)
       Group {
         if hasExample {
           AppText("\(word.exampleEn)\n\(word.exampleTranslation)", style: AppTextStyle(size: 12, height: 1.5))
+            .translationGlyphs(code: word.translationLanguage)
             .foregroundStyle(colors.textSecondary)
         } else {
           AppText(.noExample, style: AppTextStyle(size: 12))
-            .foregroundStyle(colors.textDisabled)
+            .foregroundStyle(colors.textAlpha(55))
         }
       }
       .frame(width: px(columns.example), alignment: .leading)
       // 行は上揃えなので、28 のボタンをそのまま置くと 13px の文字の行より低く見える。
       // 上下中央を先頭列のチェックの箱に揃えるだけ、見た目だけ引き上げる(🔖 と 🔊 で同じ)。
-      BookmarkButton(isBookmarked: word.isBookmarked, onToggle: onToggleBookmark)
+      // 付けていない語の 🔖 は、行にポインタを乗せたときだけ出す(空の印が全行に並ぶとアイコンばかりが目立つため)。
+      BookmarkButton(isBookmarked: word.isBookmarked, iconHeight: 15, onToggle: onToggleBookmark)
+        .opacity(word.isBookmarked || isHovered ? 1 : 0)
         .offset(y: px(-5))
         .frame(width: px(WordTableColumns.bookmark), alignment: .topLeading)
-      PronunciationButton(word: word.word, variant: .tableIcon)
+      PronunciationButton(word: word.word)
         .offset(y: px(-5))
         .frame(width: px(WordTableColumns.pronunciation), alignment: .topLeading)
     }
@@ -67,7 +80,7 @@ struct WordTableRow: View {
     .padding(.top, px(10))
     .padding(.bottom, px(10 + 1))
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(isHovered ? colors.rowHoverBackground : word.isLearned ? colors.learnedRowBackground : colors.surface)
+    .background(isHovered ? colors.rowHoverBackground : colors.surface)
     .overlay(alignment: .bottom) {
       Rectangle().fill(colors.borderAlpha(6)).frame(height: px(1))
     }

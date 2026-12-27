@@ -26,7 +26,7 @@
           }
         case .failure:
           AppText(.licenseLoadFailed, style: AppTextStyle(size: 13))
-            .foregroundStyle(palette.textAlpha(45))
+            .foregroundStyle(palette.textAlpha(60))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
       }
@@ -40,24 +40,27 @@
     @Environment(\.palette) private var palette
 
     var body: some View {
-      HStack(spacing: 0) {
-        VStack(alignment: .leading, spacing: 2) {
-          AppText(item.name, style: AppTextStyle(size: 15))
-            .foregroundStyle(palette.text)
-          AppText(item.summary ?? String(localized: .licenseCount(item.texts.count)), style: AppTextStyle(size: 12))
-            .foregroundStyle(palette.textAlpha(45))
+      MobilePressable(style: .row, action: action) { pressed in
+        HStack(spacing: 0) {
+          VStack(alignment: .leading, spacing: 2) {
+            AppText(item.name, style: AppTextStyle(size: 15))
+              .foregroundStyle(palette.text)
+            AppText(item.summary ?? String(localized: .licenseCount(item.texts.count)), style: AppTextStyle(size: 12))
+              .foregroundStyle(palette.textAlpha(60))
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          Image(systemName: "chevron.right")
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(palette.textAlpha(30))
+            .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        AppText("›", style: AppTextStyle(size: 16, height: 1))
-          .foregroundStyle(palette.textAlpha(30))
+        // 下の線の太さの分は下の余白に足す(Flutter の Container は枠線の幅を内側の余白に足す)。
+        .padding(EdgeInsets(top: 13, leading: 16, bottom: 13 + 1, trailing: 16))
+        .overlay(alignment: .bottom) {
+          Rectangle().fill(palette.rowLine).frame(height: 1)
+        }
+        .background(pressed ? palette.pressBackground : .clear)
       }
-      // 下の線の太さの分は下の余白に足す(Flutter の Container は枠線の幅を内側の余白に足す)。
-      .padding(EdgeInsets(top: 13, leading: 16, bottom: 13 + 1, trailing: 16))
-      .overlay(alignment: .bottom) {
-        Rectangle().fill(palette.rowLine).frame(height: 1)
-      }
-      .contentShape(Rectangle())
-      .onTapGesture(perform: action)
     }
   }
 #endif

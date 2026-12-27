@@ -9,7 +9,7 @@
     @Environment(\.uiScale) private var px
 
     var body: some View {
-      let shape = RoundedRectangle(cornerRadius: px(AppDimensions.mobileCardRadius))
+      let shape = RoundedRectangle(cornerRadius: px(AppDimensions.cardRadius))
       VStack(spacing: 0) {
         Group(subviews: content()) { rows in
           ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in

@@ -3,7 +3,6 @@
 
   /// iOS 版のラベル付き入力欄(Flutter 版の MobileLabeledField)。
   ///
-  /// `autoFilled` が true のときはラベル脇に「自動入力」バッジを出す(単語登録で辞書から埋まった項目)。
   /// `lineLimit` に範囲を渡すと内容量に応じて欄が伸びる(下限の行数ぶんの高さを確保する)。
   struct MobileLabeledField: View {
     let label: String
@@ -12,7 +11,6 @@
     var hint: String?
     /// 行数の範囲。nil は 1 行。
     var lineLimit: ClosedRange<Int>?
-    var autoFilled = false
     /// 半角英字キーボードに固定するか(英単語・英例文の入力欄)。
     var asciiKeyboard = false
     /// 自動修正・変換候補を出すか。見出し語は入力どおりに保存されるため切るが、
@@ -20,14 +18,27 @@
     var correction = true
     var onSubmit: (() -> Void)?
     var focus: FocusState<Bool>.Binding?
+    /// この欄を直さないと保存できない理由。欄のすぐ下に赤で出し、枠も赤くする。
+    var error: String?
+
+    @Environment(\.palette) private var palette
 
     var body: some View {
       VStack(alignment: .leading, spacing: 5) {
-        MobileFieldLabel(label: label, autoFilled: autoFilled)
+        // 欄の側に同じ名前を付けるので、見出しは読み上げない(二重に読まれるため)。
+        // 見出しと下のエラーは画面の文言なので、訳の字形(translationGlyphs)にしない。
+        MobileFieldLabel(label: label).accessibilityHidden(true)
+          .environment(\.glyphLanguage, AppLocale.current)
         // 枠線は引かず、内側の影で沈めた面に置く(立体案)。
         MobileTextField(
           text: $text, hint: hint ?? String(localized: .manualInputHint), lineLimit: lineLimit,
-          asciiKeyboard: asciiKeyboard, correction: correction, onSubmit: onSubmit, focus: focus)
+          asciiKeyboard: asciiKeyboard, correction: correction, onSubmit: onSubmit, focus: focus,
+          accessibilityName: label, isInvalid: error != nil)
+        if let error {
+          AppText(error, style: AppTextStyle(size: 12, weight: .w600))
+            .foregroundStyle(palette.danger)
+            .environment(\.glyphLanguage, AppLocale.current)
+        }
       }
     }
   }
@@ -41,9 +52,12 @@
     let correction: Bool
     let onSubmit: (() -> Void)?
     let focus: FocusState<Bool>.Binding?
+    let accessibilityName: String
+    let isInvalid: Bool
 
     @Environment(\.palette) private var palette
     @Environment(\.textScale) private var textScale
+    @Environment(\.glyphLanguage) private var glyphLanguage
     @FocusState private var ownFocus: Bool
 
     /// iOS で入力欄をタップしたときに拡大されないよう 16px 以上にする。
@@ -53,7 +67,9 @@
 
     var body: some View {
       let layout = Self.textStyle.lineLayout(for: text.isEmpty ? hint : text, scale: .none, textScale: textScale)
-      let prompt = Text(verbatim: hint).foregroundStyle(palette.textAlpha(30))
+      // 入力した文字より薄く、欄の地の上で 4.5:1 を保つ濃さ(ライト 4.8:1・ダーク 6.2:1)。
+      let prompt = Text(verbatim: hint).font(Self.textStyle.font(.none, textScale: textScale))
+        .foregroundStyle(palette.textAlpha(55))
       MobileWell(color: palette.wellBackground, shadows: palette.wellShadow, cornerRadius: 9) {
         Group {
           if let lineLimit {
@@ -79,7 +95,7 @@
             TextField("", text: $text, prompt: prompt)
           }
         }
-        .font(Self.textStyle.font(.none, textScale: textScale))
+        .font(Self.textStyle.font(.none, textScale: textScale, language: glyphLanguage))
         .tracking(Self.textStyle.letterSpacing)
         .foregroundStyle(palette.text)
         .tint(palette.accent)
@@ -89,6 +105,7 @@
         .textInputAutocapitalization(.never)
         .focused(isFocused)
         .onSubmit { onSubmit?() }
+        .accessibilityLabel(Text(verbatim: accessibilityName))
         .padding(.horizontal, 12)
         // 1 行の欄は行の高さ + 上下の余白の枠の中で上下中央に置く。複数行の欄は下限の行数ぶんを確保し、
         // その外に上下の余白を付ける(Flutter の InputDecorator と同じ高さ)。
@@ -100,6 +117,11 @@
         )
         .padding(.vertical, lineLimit == nil ? 0 : Self.verticalPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .overlay {
+        if isInvalid {
+          RoundedRectangle(cornerRadius: 9).strokeBorder(palette.danger, lineWidth: 1.5).allowsHitTesting(false)
+        }
       }
     }
 

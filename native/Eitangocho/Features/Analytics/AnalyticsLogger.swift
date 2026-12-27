@@ -100,9 +100,22 @@ struct AnalyticsLogger {
   ///
   /// soon_after_quiz は、クイズで答えてから `soonAfterQuiz` 以内の操作か。「忘れていた」で学習中に
   /// 戻された単語をすぐ付け直しているかを見て、自動で戻す仕様の要否を判断するためのもの。
-  func logWordLearnedToggled(_ word: Word, isLearned: Bool, now: Date = .now) {
+  ///
+  /// `isUndo` は学習中のカードの「元に戻す」から戻したか(trigger=undo を付ける)。一覧で学習中に戻した操作と分け、
+  /// 押し間違いが多ければ「覚えた」のボタンの位置や大きさを見直す。
+  func logWordLearnedToggled(_ word: Word, isLearned: Bool, isUndo: Bool = false, now: Date = .now) {
     let soon = word.lastReviewedAt.map { now.timeIntervalSince($0) < Self.soonAfterQuiz } ?? false
-    log("word_learned_toggled", ["to": isLearned ? "learned" : "learning", "soon_after_quiz": boolValue(soon)])
+    var parameters: [String: AnyHashable] = [
+      "to": isLearned ? "learned" : "learning", "soon_after_quiz": boolValue(soon),
+    ]
+    if isUndo { parameters["trigger"] = "undo" }
+    log("word_learned_toggled", parameters)
+  }
+
+  /// 学習中のカードを裏返した(起動ごとに最初の 1 回だけ。WordStore.cardFlipped)。裏返せることに気づかれているかを
+  /// 人数で見て、少なければカードに案内を足す。
+  func logCardFlipped() {
+    log("card_flipped")
   }
 
   /// ブックマークの付け外し。`screen` は押した画面(全単語の一覧・編集・登録・右クリックのメニュー)。
@@ -205,6 +218,12 @@ struct AnalyticsLogger {
     log("pro_purchase", ["stage": stage.rawValue, "source": snakeCase(source.rawValue)])
   }
 
+  /// Pro の案内を開いた(自動で出した分も含む)。`source` は pro_purchase と同じ値で、開いた人のうち
+  /// 購入に進む人の割合を入口ごとに見る(購入が減ったときに、開かれていないのか、開いても買われないのかを分ける)。
+  func logProOfferShown(source: ProPurchaseSource) {
+    log("pro_offer_shown", ["source": snakeCase(source.rawValue)])
+  }
+
   /// 未購入の人が鍵付きのテーマカラーを押した(iOS だけ)。pro_purchase の source と並べて、
   /// 押す人が少ない(色が購入の動機になっていない)のか、押しても買われない(案内や価格の問題)のかを分ける。
   func logThemeColorLockedTapped() {
@@ -217,11 +236,11 @@ struct AnalyticsLogger {
     log("quiz_option_locked_tapped", ["option": snakeCase(option.rawValue)])
   }
 
-  /// 登録単語数が一定を超えた人に Pro の案内を出した(iOS だけ。ProPrompter)。pro_purchase の source=pro_prompt と
+  /// Pro の案内を自動で出した(iOS だけ。ProPrompter)。契機ごとに pro_purchase の source=pro_prompt・launch_prompt と
   /// 並べて、出した人のうち購入まで進む人の割合を見る(案内を続けるか・出し直すかの判断用)。
   /// 出し直したときもイベント名は変えず、日付で分ける。
-  func logProPromptShown() {
-    log("pro_prompt_shown")
+  func logProPromptShown(_ trigger: ProPromptTrigger) {
+    log("pro_prompt_shown", ["trigger": snakeCase(trigger.rawValue)])
   }
 
   /// クイズ結果の広告の下にある Pro への導線を押した(iOS だけ。Phase 6 で呼ぶ)。導線を残すか外すかの

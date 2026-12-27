@@ -6,6 +6,22 @@ struct AppOverlayHost: View {
 
   @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
+  #if os(iOS)
+    @Environment(\.palette) private var palette
+    /// 画面の上下のセーフエリア。ダイアログの層は全面に広げていて中では測れないので、ここで測って下端のシートに渡す。
+    @State private var safeArea = EdgeInsets()
+    /// 画面の高さ(セーフエリアを含む)。
+    @State private var screenHeight: CGFloat = 0
+  #endif
+
+  /// ダイアログの後ろに敷く幕の色。
+  private var barrier: Color {
+    #if os(iOS)
+      palette.dialogBarrier
+    #else
+      colors.barrier
+    #endif
+  }
 
   var body: some View {
     ZStack {
@@ -17,13 +33,30 @@ struct AppOverlayHost: View {
       #endif
       ZStack {
         ForEach(overlay.dialogs) { dialog in
-          ZStack {
-            (dialog.barrier ?? colors.barrier)
-              .contentShape(Rectangle())
-              .onTapGesture { if dialog.dismissible { overlay.dismiss(dialog.id) } }
-            dialog.content
-              .onEscape { if dialog.dismissible { overlay.dismiss(dialog.id) } }
-          }
+          #if os(iOS)
+            if dialog.fromBottom {
+              // 幕は薄れて、シートは下から出入りするよう、1 つの入れ物にまとめずに並べる。
+              barrier
+                .contentShape(Rectangle())
+                .onTapGesture { if dialog.dismissible { overlay.dismiss(dialog.id) } }
+                .accessibilityHidden(true)
+                .transition(.opacity)
+              dialog.content
+                .environment(
+                  \.mobileSheetLayout,
+                  MobileSheetLayout(
+                    availableHeight: screenHeight, bottomSafeArea: safeArea.bottom, topSafeArea: safeArea.top))
+                .accessibilityElement(children: .contain)
+                .accessibilityHidden(dialog.id != overlay.dialogs.last?.id)
+                .accessibilityAction(.escape) { if dialog.dismissible { overlay.dismiss(dialog.id) } }
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .transition(.move(edge: .bottom))
+            } else {
+              centered(dialog)
+            }
+          #else
+            centered(dialog)
+          #endif
         }
         if let menu = overlay.menu {
           // メニューの外を押したら閉じる(押したものには届かない。Flutter の showMenu と同じ)。
@@ -49,6 +82,32 @@ struct AppOverlayHost: View {
       .ignoresSafeArea(.keyboard)
       .animation(.easeOut(duration: 0.25), value: overlay.snackBar)
     }
+    #if os(iOS)
+      .onGeometryChange(for: EdgeInsets.self, of: { $0.safeAreaInsets }) { safeArea = $0 }
+      .onGeometryChange(for: CGFloat.self, of: { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom }) {
+        screenHeight = $0
+      }
+    #endif
+  }
+
+  /// 中央に出すダイアログと、その後ろの幕。
+  private func centered(_ dialog: AppOverlay.Dialog) -> some View {
+    ZStack {
+      barrier
+        .contentShape(Rectangle())
+        .onTapGesture { if dialog.dismissible { overlay.dismiss(dialog.id) } }
+        .accessibilityHidden(true)
+      dialog.content
+        .onEscape { if dialog.dismissible { overlay.dismiss(dialog.id) } }
+    }
+    #if os(iOS)
+      // 重ねたときは、いちばん上のダイアログだけを読み上げる。2 本指のスクラブで閉じられるようにもする。
+      // contain で区切るのは、外側の accessibilityHidden(false) が、中で隠した飾り(チェックの印など)まで
+      // 読み上げの対象に戻してしまうため。
+      .accessibilityElement(children: .contain)
+      .accessibilityHidden(dialog.id != overlay.dialogs.last?.id)
+      .accessibilityAction(.escape) { if dialog.dismissible { overlay.dismiss(dialog.id) } }
+    #endif
   }
 }
 
@@ -207,14 +266,24 @@ struct AppDialogSurface<Content: View>: View {
     private let maxWidth: CGFloat? = nil
   #endif
 
-  @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
+  #if os(iOS)
+    @Environment(\.palette) private var palette
+    private var surface: Color { palette.dialogSurface }
+    private var outline: Color { palette.overlayOutline }
+  #else
+    @Environment(\.colors) private var colors
+    private var surface: Color { colors.dialogSurface }
+    private var outline: Color { colors.overlayOutline }
+  #endif
 
   var body: some View {
+    let shape = RoundedRectangle(cornerRadius: px(cornerRadius))
     content()
       .frame(minWidth: px(280), maxWidth: maxWidth.map { px($0) })
-      .background(RoundedRectangle(cornerRadius: px(cornerRadius)).fill(colors.surface))
-      .clipShape(RoundedRectangle(cornerRadius: px(cornerRadius)))
+      .background(shape.fill(surface))
+      .clipShape(shape)
+      .overlay { shape.strokeBorder(outline, lineWidth: 0.5).allowsHitTesting(false) }
       // ダイアログの中のクリックで幕(外側)の閉じる処理が走らないようにする。
       .contentShape(Rectangle())
       .onTapGesture {}

@@ -47,6 +47,7 @@ struct SpellingSuggestionBanner: View {
         .underline()
         .opacity(isHovered ? 0.7 : 1)
         .hoverTap($isHovered, in: Rectangle(), action: action)
+        .accessibilityAddTraits(.isButton)
     }
   }
 }

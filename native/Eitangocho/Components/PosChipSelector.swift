@@ -23,21 +23,23 @@ struct PosChip: View {
   let isSelected: Bool
   let action: () -> Void
 
+  @State private var isHovered = false
   @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
 
   var body: some View {
-    // 選択中は品詞バッジと同じ配色にし、文字色で縁取る(iOS のチップと揃える)。
-    let (background, foreground) = pos.badgeColors(colors)
-    // 選択しても太さは変えない。チップは文字の幅に合わせて伸び縮みする
-    // ため、太字にすると押すたびに幅が変わって並びがずれる(選択は配色と縁取りで示す)。
+    // 選択中は品詞の色で塗り、文字を白にする。未選択はクイズの条件のチップと同じ淡いグレー。縁は付けない。
+    // 選択しても太さは変えない。チップは文字の幅に合わせて伸び縮みするため、太字にすると押すたびに並びがずれる。
     AppText(pos.label, style: AppTextStyle(size: 12, weight: .w600))
-      .foregroundStyle(isSelected ? foreground : colors.textAlpha(65))
-      .padding(.horizontal, px(14 + 1))
-      .padding(.vertical, px(5 + 1))
-      .background(Capsule().fill(isSelected ? background : colors.surface))
-      .overlay(Capsule().strokeBorder(isSelected ? foreground : colors.inputBorder, lineWidth: px(1)))
-      .contentShape(Capsule())
-      .onTapGesture(perform: action)
+      .foregroundStyle(isSelected ? .white : colors.textAlpha(70))
+      .padding(.horizontal, px(13))
+      .padding(.vertical, px(7))
+      .background(Capsule().fill(isSelected ? pos.selectedFill : colors.borderAlpha(isHovered ? 11 : 7)))
+      .hoverTap($isHovered, in: Capsule(), action: action)
+      #if os(macOS)
+        .pointerStyle(.link)
+      #endif
+      .accessibilityElement(children: .combine)
+      .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
   }
 }

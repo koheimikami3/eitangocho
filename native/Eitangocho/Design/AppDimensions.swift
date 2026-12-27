@@ -35,8 +35,8 @@ nonisolated enum AppDimensions {
   /// iOS の画面外周パディング
   static let mobilePadding: CGFloat = 16
 
-  /// iOS のカード(単語カード・設定のセクションなど)の角丸。
-  static let mobileCardRadius: CGFloat = 8
+  /// カード(設定のセクション・クイズのカードなど)の角丸。学習中の単語カードだけは一回り小さいので 12 にする。
+  static let cardRadius: CGFloat = 14
 
   /// iOS の学習中カードグリッドの間隔
   static let mobileGridGap: CGFloat = 12

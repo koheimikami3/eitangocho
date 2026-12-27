@@ -28,6 +28,9 @@ struct BookmarkButton: View {
         .pointerStyle(.link)
       #endif
       .help(Text(label))
+      .accessibilityElement()
       .accessibilityLabel(Text(label))
+      .accessibilityAddTraits(.isButton)
+      .accessibilityAction { onToggle(!isBookmarked) }
   }
 }

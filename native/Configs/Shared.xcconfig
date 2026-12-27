@@ -37,18 +37,17 @@ ASSETCATALOG_COMPILER_APPICON_NAME = $(APP_ICON_NAME)
 
 // 両 OS のバージョン(どちらもこの Swift 版から出す。pubspec.yaml は Flutter 版に戻す版のときだけ使う)。
 // 更新はリリースの作業で行い、ビルド番号は docs/release-notes.md の台帳の最大 + 1 にする。
-MARKETING_VERSION = 3.8.0
-CURRENT_PROJECT_VERSION = 42
+MARKETING_VERSION = 4.0.0
+CURRENT_PROJECT_VERSION = 43
 
 GENERATE_INFOPLIST_FILE = YES
-// 生成の Info.plist に無いキー(Firebase の自動の screen_view を止める)だけを重ねる。
+// 生成の Info.plist に無いキー(Firebase の自動の screen_view を止める・起動画面の色など)だけを重ねる。
 INFOPLIST_FILE = Support/Info.plist
 INFOPLIST_KEY_CFBundleDisplayName = $(APP_DISPLAY_NAME)
 INFOPLIST_KEY_CFBundleDisplayName[sdk=macosx*] = $(PRODUCT_NAME)
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.education
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
-INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait
 // ATT のダイアログの説明文(各言語の訳は Resources/InfoPlist.xcstrings)。使うのは iOS だけだが、
 // 訳は両 OS の成果物に入るので、macOS にも値を置く(空だと Xcode が警告する。macOS では要求しない)。

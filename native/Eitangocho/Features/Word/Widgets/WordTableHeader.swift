@@ -31,7 +31,7 @@ struct WordTableHeader: View {
 
   private func cell(_ text: String, width: CGFloat) -> some View {
     AppText(text, style: AppTextStyle(size: 11, weight: .w700))
-      .foregroundStyle(colors.textTertiary)
+      .foregroundStyle(colors.textSecondary)
       .frame(width: px(width), alignment: .leading)
   }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 「スキップして手動で入力する」のリンク。ホバーでは下線ではなく色を濃い青に変える。
+/// 「スキップして手動で入力する」のリンク。ホバーでは下線を出す。
 struct SkipLink: View {
   let action: () -> Void
 
@@ -9,8 +9,10 @@ struct SkipLink: View {
 
   var body: some View {
     AppText(.skipToManual, style: AppTextStyle(size: 13))
-      .foregroundStyle(isHovered ? colors.accentOnSoft : colors.accent)
+      .foregroundStyle(colors.accentOnSoft)
+      .underline(isHovered)
       .hoverTap($isHovered, in: Rectangle(), action: action)
+      .accessibilityAddTraits(.isButton)
       #if os(macOS)
         .pointerStyle(.link)
       #endif

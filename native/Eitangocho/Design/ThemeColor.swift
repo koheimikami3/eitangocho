@@ -19,30 +19,30 @@ nonisolated enum ThemeColor: String, CaseIterable, Sendable {
 
   /// 画面に使う色。Pro でなければブルーにする(選んだ色は設定に残したまま)。
   ///
-  /// `proUnlocked` が nil(購入状態がまだ分からない)の間は選んだ色のままにする。
-  /// Pro の人の起動のたびに、一瞬ブルーに戻って見えないように。
-  static func displayed(selected: ThemeColor, proUnlocked: Bool?) -> ThemeColor {
-    return proUnlocked == false ? free : selected
+  /// 起動直後の購入状態がまだ分からない間は、前回の起動で分かった状態(`PurchaseModel.likelyProUnlocked`)を渡す。
+  /// Pro の人が一瞬ブルーに戻ることも、Pro でなくなった人に前に選んだ色が一瞬出ることもないように。
+  static func displayed(selected: ThemeColor, proUnlocked: Bool) -> ThemeColor {
+    proUnlocked ? selected : free
   }
 
   /// 色の値。AppPalette のアクセント系のトークンはすべてここから作る。
   ///
-  /// ブルーは 2.13.0 までのアプリの値そのまま。ほかの色は、淡い地(アクセント 12%)に載せる文字が 4.5:1 前後に
-  /// なるよう `onSoft` を決めている(候補を比べた ~/Desktop/テーマカラー候補.html と同じ値)。
+  /// ブルーはアプリアイコンの地の色と同じ(片方だけ変えない)。ほかの色は、淡い地(アクセント 12%)に載せる文字が 4.5:1 前後に
+  /// なるよう `onSoft` を決めている。インディゴとパープルは、並べたときブルーより重く見えないよう少し淡くしている。
   var tones: Tones {
     switch self {
     case .blue:
       Tones(
-        accent: 0x429FF0, accentDark: 0x429FF0, onSoftLight: 0x1B78C2, onSoftDark: 0x7EC2FF,
-        gradientLight: (0x4DA4F2, 0x3F9CEF), gradientDark: (0x449DF0, 0x3795E9))
+        accent: 0x4A98E3, accentDark: 0x4A98E3, onSoftLight: 0x1B78C2, onSoftDark: 0x7EC2FF,
+        gradientLight: (0x559EE5, 0x4796E2), gradientDark: (0x4C99E3, 0x3F8FDC))
     case .indigo:
       Tones(
-        accent: 0x5B6EE8, accentDark: 0x5B6EE8, onSoftLight: 0x495EE5, onSoftDark: 0x9CA7F1,
-        gradientLight: (0x687AEA, 0x5B6EE8), gradientDark: (0x5B6EE8, 0x4E62E6))
+        accent: 0x687DE9, accentDark: 0x687DE9, onSoftLight: 0x495EE5, onSoftDark: 0x9CA7F1,
+        gradientLight: (0x6D82EE, 0x687DE9), gradientDark: (0x687DE9, 0x6277E2))
     case .purple:
       Tones(
-        accent: 0x9A62E0, accentDark: 0x9A62E0, onSoftLight: 0x8A48DB, onSoftDark: 0xC09EEC,
-        gradientLight: (0xA26FE3, 0x9A62E0), gradientDark: (0x9A62E0, 0x9255DD))
+        accent: 0x9F71DE, accentDark: 0x9F71DE, onSoftLight: 0x8A48DB, onSoftDark: 0xC09EEC,
+        gradientLight: (0xA476E3, 0x9F71DE), gradientDark: (0x9F71DE, 0x996BD7))
     case .pink:
       Tones(
         accent: 0xE8578F, accentDark: 0xE8578F, onSoftLight: 0xD11D62, onSoftDark: 0xF091B6,

@@ -43,15 +43,17 @@ enum ProPurchaseStage: String, Sendable {
   case tapped, success, cancelled, failed
 }
 
-/// Pro の購入を始めた場所(pro_purchase の source)。
+/// Pro の購入を始めた場所(pro_purchase・pro_offer_shown の source)。
 enum ProPurchaseSource: String, Sendable {
   /// 設定画面の Pro の欄。
   case settings
-  /// テーマカラーの鍵の案内(MobileProOfferDialog)。
+  /// テーマカラーの鍵の案内(MobileProOfferSheet)。
   case themeColor
   /// 登録単語数が一定を超えた人に保存直後に 1 回だけ出す案内(ProPrompter)。
   case proPrompt
-  /// クイズの入口の鍵付きの項目の案内(MobileProOfferDialog。2.18.0)。
+  /// 更新した人に起動直後に 1 回だけ出す案内(ProPrompter)。
+  case launchPrompt
+  /// クイズの入口の鍵付きの項目の案内(MobileProOfferSheet。2.18.0)。
   case quiz
   /// グループを作ろうとしたときの案内(3.5.0)。
   case group
@@ -127,6 +129,14 @@ enum BookmarkScreen: String, Sendable {
   case wordEdit
   /// 単語の登録シート(登録したときに付いていれば送る)。
   case registration
+}
+
+/// Pro の案内を自動で出した契機(pro_prompt_shown の trigger)。
+enum ProPromptTrigger: String, Sendable {
+  /// 登録単語数が一定を超えた人の、単語登録の保存直後。
+  case registration
+  /// 更新した人の起動直後。
+  case launch
 }
 
 /// レビュー依頼を出した契機(review_requested の trigger)。

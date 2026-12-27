@@ -21,7 +21,8 @@
 
     var body: some View {
       AppText(ipa, style: Self.style(fontSize))
-        .foregroundStyle(palette.textAlpha(45))
+        // 45% では白地で 3.4:1 と薄いので、4.5:1 を満たす 55% にする。
+        .foregroundStyle(palette.textAlpha(55))
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }

@@ -22,10 +22,8 @@
       ) {
         ScrollView {
           VStack(alignment: .leading, spacing: 8) {
-            if store.groups.isEmpty {
-              MobileSettingsCaption(text: String(localized: .groupsEmpty))
-                .padding(.bottom, 8)
-            } else {
+            // 1 つも無いときは作るボタンだけを出す(説明は付けない。ボタンの名前で分かるため)。
+            if !store.groups.isEmpty {
               MobileSettingsSection(title: nil) {
                 ForEach(store.groups) { group in
                   MobileGroupRow(

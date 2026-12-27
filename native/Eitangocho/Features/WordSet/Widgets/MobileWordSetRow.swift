@@ -20,29 +20,38 @@
     private var isDone: Bool { remaining == 0 }
 
     var body: some View {
+      let level = WordSetLevelLabel(label)
       MobilePressable(style: .row, action: isDone ? nil : action) { pressed in
         HStack(spacing: 12) {
+          SoftIconBox(size: 42) {
+            Text(verbatim: level.code).font(.system(size: 15, weight: .bold))
+          }
+          .opacity(isDone ? 0.55 : 1)
           VStack(alignment: .leading, spacing: 3) {
-            AppText(label, style: AppTextStyle(size: 14))
-              .foregroundStyle(isDone ? palette.textAlpha(40) : palette.text)
+            AppText(level.name, style: AppTextStyle(size: 15, weight: .w700))
+              // 左の四角は飾りとして読み上げから外しているので、記号は見出しと一緒に伝える。
+              .accessibilityLabel(Text(verbatim: label))
+              .foregroundStyle(isDone ? palette.textAlpha(60) : palette.text)
             AppText(detail, style: AppTextStyle(size: 12))
-              .foregroundStyle(palette.textAlpha(isDone ? 30 : 45))
+              .foregroundStyle(palette.textAlpha(isDone ? 55 : 70))
             AppText(examples, style: AppTextStyle(size: 12))
-              .foregroundStyle(palette.textAlpha(isDone ? 25 : 35))
+              .foregroundStyle(palette.textAlpha(isDone ? 55 : 60))
               .lineLimit(1)
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           if isDone {
             AppText(.wordSetAllAdded, style: AppTextStyle(size: 13))
-              .foregroundStyle(palette.textAlpha(40))
+              .foregroundStyle(palette.textAlpha(60))
               .lineLimit(1)
           } else {
-            AppText("›", style: AppTextStyle(size: 16, height: 1))
+            Image(systemName: "chevron.right")
+              .font(.system(size: 11, weight: .bold))
               .foregroundStyle(palette.textAlpha(30))
+              .accessibilityHidden(true)
           }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 11)
+        .padding(.vertical, 12)
         .background(pressed ? palette.pressBackground : .clear)
       }
     }

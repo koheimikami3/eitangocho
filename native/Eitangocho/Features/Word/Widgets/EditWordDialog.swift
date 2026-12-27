@@ -57,7 +57,7 @@ struct EditWordDialog: View {
   }
 
   var body: some View {
-    AppDialogSurface(cornerRadius: 13) {
+    AppDialogSurface(cornerRadius: 14) {
       VStack(spacing: 0) {
         ViewThatFits(in: .vertical) {
           fields
@@ -88,7 +88,7 @@ struct EditWordDialog: View {
       // 付け外しは一覧の値で見る(このダイアログが受け取った word は開いた時点の写しなので)。
       let current = store.words.first { $0.id == word.id } ?? word
       HStack(spacing: 0) {
-        AppText(.editWordTitle, style: AppTextStyle(size: 16, weight: .w700))
+        AppText(.editWordTitle, style: AppTextStyle(size: 19, weight: .w700))
           .foregroundStyle(colors.textPrimary)
         Spacer(minLength: px(8))
         BookmarkButton(isBookmarked: current.isBookmarked, iconHeight: 20) { value in
@@ -102,9 +102,9 @@ struct EditWordDialog: View {
       }
       Spacer().frame(height: px(16))
       LabeledTextField(label: String(localized: language.meaningFieldLabel), text: $meaning, lineLimit: 1...Int.max)
+        .translationGlyphs(code: word.translationLanguage)
       Spacer().frame(height: px(16))
-      AppText(.fieldPartsOfSpeech, style: AppTextStyle(size: 12, weight: .w600))
-        .foregroundStyle(colors.textSecondary)
+      FieldLabel(label: String(localized: .fieldPartsOfSpeech))
       Spacer().frame(height: px(5))
       PosChipSelector(selected: partsOfSpeech) { pos in
         if partsOfSpeech.contains(pos) { partsOfSpeech.remove(pos) } else { partsOfSpeech.insert(pos) }
@@ -116,14 +116,14 @@ struct EditWordDialog: View {
         LabeledTextField(
           label: String(localized: .fieldExampleTranslation(String(localized: language.shortLabel))),
           text: $exampleTranslation, lineLimit: 2...Int.max)
+          .translationGlyphs(code: word.translationLanguage)
       }
       Spacer().frame(height: px(16))
       LabeledTextField(label: String(localized: .fieldNote), text: $note, lineLimit: 2...Int.max)
       #if os(macOS)
         // 無料の人にも出す(「＋ 新しいグループ」から Pro の案内に進めるよう、機能があることを見せる。iOS と同じ)。
         Spacer().frame(height: px(16))
-        AppText(.groupsTitle, style: AppTextStyle(size: 12, weight: .w600))
-          .foregroundStyle(colors.textSecondary)
+        FieldLabel(label: String(localized: .groupsTitle))
         Spacer().frame(height: px(5))
         GroupChipSelector(groups: store.groups, selected: groupIds) { group in
           if groupIds.contains(group.id) { groupIds.remove(group.id) } else { groupIds.insert(group.id) }

@@ -20,9 +20,9 @@
             AppText(app.name, style: AppTextStyle(size: 15, weight: .w600))
               .foregroundStyle(palette.text)
             AppText(app.tagline, style: AppTextStyle(size: 12, height: 1.4))
-              .foregroundStyle(palette.textAlpha(45))
+              .foregroundStyle(palette.textAlpha(60))
             AppText(app.availability, style: AppTextStyle(size: 11))
-              .foregroundStyle(palette.textAlpha(40))
+              .foregroundStyle(palette.textAlpha(60))
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           getLabel
@@ -51,13 +51,13 @@
     }
 
     /// 「入手」は App Store のボタンに合わせた見た目のラベルで、ボタンではない(押せるのは行全体)。
+    /// 濃いアクセント色は購入ボタンだけに使い、ここは淡い地にする(他のアプリの紹介が設定で一番目立たないように)。
     private var getLabel: some View {
       AppText(.getApp, style: AppTextStyle(size: 13, weight: .w700))
-        .foregroundStyle(.white)
+        .foregroundStyle(palette.accentOnSoft)
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(Capsule().fill(palette.buttonFill))
-        .appShadows(palette.buttonShadow, in: Capsule(), scale: 1)
+        .background(Capsule().fill(palette.accentSoftButton))
     }
 
     /// App Store を外で開く(https の universal link で App Store アプリに渡る)。

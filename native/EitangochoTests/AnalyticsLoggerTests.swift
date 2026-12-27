@@ -116,6 +116,14 @@ struct AnalyticsLoggerTests {
       ])
   }
 
+  @Test func 元に戻すで学習中に戻したときだけtriggerを付ける() {
+    logger.logWordLearnedToggled(Self.word(), isLearned: false, isUndo: true, now: now)
+    #expect(
+      client.eventsNamed("word_learned_toggled") == [
+        ["to": "learning", "soon_after_quiz": "false", "trigger": "undo"]
+      ])
+  }
+
   @Test func ブックマークの付け外しと絞り込みは画面と向きを送る() {
     logger.logWordBookmarkToggled(isBookmarked: true, screen: .wordEdit)
     logger.logWordBookmarkToggled(isBookmarked: false, screen: .allWords)

@@ -23,7 +23,7 @@
           Spacer(minLength: 12)
           if let value {
             AppText(value, style: AppTextStyle(size: 13))
-              .foregroundStyle(palette.textAlpha(40))
+              .foregroundStyle(palette.textAlpha(60))
               .lineLimit(1)
             Spacer().frame(width: 8)
           }
@@ -31,8 +31,10 @@
             Circle().fill(valueColor).frame(width: 22, height: 22)
             Spacer().frame(width: 8)
           }
-          AppText("›", style: AppTextStyle(size: 16, height: 1))
+          Image(systemName: "chevron.right")
+            .font(.system(size: 11, weight: .bold))
             .foregroundStyle(palette.textAlpha(30))
+            .accessibilityHidden(true)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 13)

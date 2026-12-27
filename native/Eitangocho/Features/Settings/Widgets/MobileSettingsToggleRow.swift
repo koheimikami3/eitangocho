@@ -17,6 +17,8 @@
         AppText(label, style: AppTextStyle(size: 14))
           .foregroundStyle(palette.text)
           .frame(maxWidth: .infinity, alignment: .leading)
+          // スイッチが同じ名前を持つので、二度読ませない。
+          .accessibilityHidden(true)
         Toggle(label, isOn: Binding(get: { value }, set: onChanged))
           .labelsHidden()
           .tint(palette.accent)

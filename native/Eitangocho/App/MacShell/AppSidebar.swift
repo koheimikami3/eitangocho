@@ -19,7 +19,7 @@
         // (ドラッグで移動、ダブルクリックで拡大 / 元に戻す)。
         WindowDragArea().frame(height: px(52))
         AppText(.sidebarTitle, style: AppTextStyle(size: 11, weight: .w700))
-          .foregroundStyle(colors.textTertiary)
+          .foregroundStyle(colors.textSecondary)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(EdgeInsets(top: px(6), leading: px(18), bottom: px(2), trailing: 0))
         item(.navLearning, count: "\(learningCount)", view: .learning)
@@ -30,15 +30,7 @@
         item(.navRegistration, view: .registration)
         Spacer(minLength: 0)
         item(.navSettings, view: .settings)
-        AppText(.sidebarSavedLocally, style: AppTextStyle(size: 11))
-          .foregroundStyle(colors.textAlpha(35))
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.top, px(12))
-          .overlay(alignment: .top) {
-            Rectangle().fill(colors.borderAlpha(6)).frame(height: px(1))
-          }
-          .padding(.horizontal, px(18))
-          .padding(.vertical, px(12))
+          .padding(.bottom, px(12))
       }
       // 右の境界線の分だけ中身を狭める(Flutter の Container は枠線の幅を内側の余白に足す)。
       .padding(.trailing, px(1))

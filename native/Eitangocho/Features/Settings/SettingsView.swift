@@ -2,18 +2,17 @@
   import EitangochoSync
   import SwiftUI
 
-  /// macOS 版の設定画面(Pro・表示・外観・テーマカラー・訳の言語・通知・データ・サポート・情報)。変更は即保存。
+  /// macOS 版の設定画面。変更は即保存。欄と行の並びは iOS(SettingsViewMobile)と同じにする。
   /// クイズの出題の向きは 2.18.0 でクイズの入口へ移した(iOS と同じ)。
   /// Flutter 版の SettingsView。
   struct SettingsView: View {
     let settings: SettingsStore
     let sync: SyncController
     let exportService: WordExportService
-    /// 通知の許可の状態と、学習のリマインダーの予約(「通知」の欄)。
+    /// 通知の許可の状態と、学習のリマインダーの予約。
     let notificationClient: any NotificationClient
     let reminderScheduler: ReminderScheduler
 
-    @Environment(\.colors) private var colors
     @Environment(\.uiScale) private var px
     @Environment(\.openURL) private var openURL
     @Environment(\.appOverlay) private var overlay
@@ -29,37 +28,8 @@
           if let purchase, purchase.available {
             ProSection(purchase: purchase)
           }
-          SettingsSection(title: String(localized: .sectionDisplay)) {
-            SettingsCard {
-              SettingsToggleRow(label: String(localized: .showIpa), value: settings.showIpa) {
-                settings.setShowIpa($0)
-              }
-              // 表示サイズは macOS 専用。iOS では OS の文字サイズ設定に委ねるため出さない。
-              UiScaleSlider(value: settings.uiScale) { settings.setUiScale($0) }
-            }
-          }
-          // iOS は次の階層の画面に分けるが、macOS は横幅に余裕があるので、独立したセクションにラジオの行を並べる。
-          SettingsSection(title: String(localized: .sectionAppearance)) {
-            SettingsCard {
-              ForEach(AppAppearance.allCases, id: \.self) { appearance in
-                SettingsRadioRow(
-                  label: String(localized: appearance.label), selected: settings.appearance == appearance
-                ) { settings.setAppearance(appearance) }
-              }
-            }
-          }
-          // テーマカラーは外観とは別の欄にする(iOS と同じく別の行に分け、Pro で解放するものとして目に入るように)。
-          SettingsSection(title: String(localized: .themeColor)) {
-            SettingsCard {
-              ThemeColorPicker(settings: settings)
-            }
-          }
-          SettingsSection(title: String(localized: .sectionTranslation)) {
-            translationLanguages
-          }
-          pronunciation
-          // iOS と同じく、学習の設定の後・データの前に置く。
-          ReminderRows(client: notificationClient, scheduler: reminderScheduler, settings: settings)
+          learning
+          display
           // iCloud 同期と書き出し / 読み込みは、どちらも単語帳そのものの持ち出しを扱うため 1 枚のカードにまとめる。
           SettingsSection(title: String(localized: .sectionData)) {
             SettingsCard {
@@ -67,7 +37,7 @@
               DataBackupRows(service: exportService)
             }
           }
-          SettingsSection(title: String(localized: .sectionSupport)) {
+          SettingsSection(title: String(localized: .sectionInfo)) {
             SettingsCard {
               // 自分から書きたい人の受け皿。OS のレビュー依頼は年 3 回の上限で出ないことがあるため、
               // 常設の導線を別に置く。
@@ -75,10 +45,6 @@
                 analytics.logStoreListingOpened()
                 openURL(ReviewConfig.writeReviewURL)
               }
-            }
-          }
-          SettingsSection(title: String(localized: .sectionInfo)) {
-            SettingsCard {
               SettingsValueRow(label: String(localized: .version), value: AppVersion.display)
               SettingsLinkRow(label: String(localized: .licenses)) {
                 overlay?.present { dismiss in LicenseDialog(dismiss: dismiss) }
@@ -92,56 +58,44 @@
       }
     }
 
-    /// 発音の声と速さ。速さは音声を鳴らすときだけ効くので、Google 翻訳を選んでいる間は出さない。
-    @ViewBuilder
-    private var pronunciation: some View {
-      let playsAudio = settings.pronunciationVoice.audioFolder != nil
-      SettingsSection(title: String(localized: .sectionPronunciation)) {
-        VStack(alignment: .leading, spacing: 0) {
-          SettingsCard {
-            ForEach(PronunciationVoice.allCases, id: \.self) { voice in
-              SettingsRadioRow(
-                label: String(localized: voice.label), selected: settings.pronunciationVoice == voice
-              ) { settings.setPronunciationVoice(voice) }
-            }
+    private var learning: some View {
+      SettingsSection(title: String(localized: .sectionLearning)) {
+        SettingsCard {
+          SettingsMenuRow(
+            label: String(localized: .sectionTranslation),
+            options: AppLocale.deviceTranslationLanguageChoices(current: settings.translationLanguage),
+            selected: settings.translationLanguage, title: { $0.label }
+          ) { settings.setTranslationLanguage($0) }
+          SettingsMenuRow(
+            label: String(localized: .sectionPronunciation), options: PronunciationVoice.allCases,
+            selected: settings.pronunciationVoice, title: { $0.label }
+          ) { settings.setPronunciationVoice($0) }
+          // 速さは音声を鳴らすときだけ効くので、Google 翻訳を選んでいる間は出さない。
+          if settings.pronunciationVoice.audioFolder != nil {
+            SettingsMenuRow(
+              label: String(localized: .pronunciationSpeed), options: PronunciationSpeed.allCases,
+              selected: settings.pronunciationSpeed, title: { $0.label }
+            ) { settings.setPronunciationSpeed($0) }
           }
-          if playsAudio {
-            Spacer().frame(height: px(6))
-            AppText(.pronunciationCaption, style: AppTextStyle(size: 11, height: 1.6))
-              .foregroundStyle(colors.textQuaternary)
-              .padding(.horizontal, px(AppDimensions.mobileCardRadius))
+          SettingsToggleRow(label: String(localized: .showIpa), value: settings.showIpa) {
+            settings.setShowIpa($0)
           }
-        }
-      }
-      if playsAudio {
-        SettingsSection(title: String(localized: .pronunciationSpeed)) {
-          SettingsCard {
-            ForEach(PronunciationSpeed.allCases, id: \.self) { speed in
-              SettingsRadioRow(
-                label: String(localized: speed.label), selected: settings.pronunciationSpeed == speed
-              ) { settings.setPronunciationSpeed(speed) }
-            }
-          }
+          ReminderRow(client: notificationClient, scheduler: reminderScheduler, settings: settings)
         }
       }
     }
 
-    private var translationLanguages: some View {
-      VStack(alignment: .leading, spacing: 0) {
+    private var display: some View {
+      SettingsSection(title: String(localized: .sectionDisplay)) {
         SettingsCard {
-          ForEach(
-            AppLocale.deviceTranslationLanguageChoices(current: settings.translationLanguage), id: \.self
-          ) { language in
-            SettingsRadioRow(
-              label: String(localized: language.label), selected: settings.translationLanguage == language
-            ) { settings.setTranslationLanguage(language) }
-          }
+          SettingsMenuRow(
+            label: String(localized: .appearanceMode), options: AppAppearance.allCases, selected: settings.appearance,
+            title: { $0.label }
+          ) { settings.setAppearance($0) }
+          ThemeColorPicker(settings: settings)
+          // 表示サイズは macOS 専用。iOS では OS の文字サイズ設定に委ねるため出さない。
+          UiScaleSlider(value: settings.uiScale) { settings.setUiScale($0) }
         }
-        Spacer().frame(height: px(6))
-        // 位置はセクションの見出しと同じく、カードの角丸が終わる位置。
-        AppText(.translationLanguageCaption, style: AppTextStyle(size: 11, height: 1.6))
-          .foregroundStyle(colors.textQuaternary)
-          .padding(.horizontal, px(AppDimensions.mobileCardRadius))
       }
     }
   }

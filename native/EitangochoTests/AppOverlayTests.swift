@@ -19,6 +19,19 @@ struct AppOverlayTests {
     #expect(endEditingCount == 3)
   }
 
+  @Test func シートの未保存の判定は次のシートへ持ち越さない() {
+    let overlay = AppOverlay()
+    overlay.endEditing = {}
+    overlay.presentSheet { _ in EmptyView() }
+    overlay.sheetHasUnsavedChanges = { true }
+    overlay.presentSheet { _ in EmptyView() }
+    #expect(overlay.sheetHasUnsavedChanges == nil)
+
+    overlay.sheetHasUnsavedChanges = { true }
+    overlay.dismissSheet()
+    #expect(overlay.sheetHasUnsavedChanges == nil)
+  }
+
   @Test func すべて閉じても答えを待っているダイアログは残す() {
     let overlay = AppOverlay()
     overlay.endEditing = {}

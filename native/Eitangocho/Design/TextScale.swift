@@ -7,10 +7,14 @@ import SwiftUI
 /// `AppText` と `AppTextStyle.font` が文字の大きさに掛ける。同梱フォントは `Font(CTFont)` で
 /// 組んでいるので、SwiftUI が自分で Dynamic Type の拡大を重ねることはない。
 nonisolated enum TextScale {
-  /// 本文の大きさ(pt)を既定の L(17pt)で割った値。Flutter の engine の表と同じ。
+  /// 反映する文字サイズの上限。通常の設定で選べる最大(約 1.35 倍)で止める。
+  /// アクセシビリティの特大サイズ(約 1.6〜3.1 倍)では、2 列のカードなどで単語が途中で折れて崩れるため。
+  static let maximum: DynamicTypeSize = .xxxLarge
+
+  /// 本文の大きさ(pt)を既定の L(17pt)で割った値。`maximum` までは Flutter の engine の表と同じ。
   static func factor(for size: DynamicTypeSize) -> CGFloat {
     let body: CGFloat =
-      switch size {
+      switch min(size, maximum) {
       case .xSmall: 14
       case .small: 15
       case .medium: 16
@@ -18,12 +22,8 @@ nonisolated enum TextScale {
       case .xLarge: 19
       case .xxLarge: 21
       case .xxxLarge: 23
-      case .accessibility1: 28
-      case .accessibility2: 33
-      case .accessibility3: 40
-      case .accessibility4: 47
-      case .accessibility5: 53
-      @unknown default: 17
+      // 上限より上(アクセシビリティの特大サイズ)は min で来ない。
+      default: 17
       }
     return body / 17
   }

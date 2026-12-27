@@ -3,7 +3,7 @@
 
   /// iOS 版の「テーマカラー」の画面(8 色の一覧。設定から押して進む)。選ぶとすぐアプリ全体の色が変わる。
   ///
-  /// 未購入のときはブルー以外に鍵を付け、押すと Pro 版で選べることを案内する(MobileProOfferDialog。
+  /// 未購入のときはブルー以外に鍵を付け、押すと Pro 版で選べることを案内する(MobileProOfferSheet。
   /// そこから設定のトップの Pro の欄と同じ購入ができる)。買えたら、そのまま選べる状態になる。
   struct ThemeColorViewMobile: View {
     let settings: SettingsStore
@@ -27,7 +27,7 @@
                 if locked {
                   analytics.logThemeColorLockedTapped()
                   if let purchase {
-                    MobileProOfferDialog.present(purchase: purchase, source: .themeColor, highlight: .themeColor, overlay: overlay)
+                    MobileProOfferSheet.present(purchase: purchase, source: .themeColor, highlight: .themeColor, overlay: overlay)
                   }
                 } else {
                   settings.setThemeColor(color)
@@ -78,7 +78,10 @@
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(color.label))
-      .accessibilityAddTraits(selected ? .isSelected : [])
+      // 鍵の印は見た目だけなので、Pro 版で選べる色であることを値として読ませる(クイズの入口のチップと同じ)。
+      .accessibilityValue(Text(verbatim: locked ? "Pro" : ""))
+      .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+      .accessibilityAction(.default, action)
     }
   }
 #endif

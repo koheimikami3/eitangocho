@@ -1,7 +1,7 @@
 #if os(macOS)
   import SwiftUI
 
-  /// macOS 版の設定のテーマカラー(8 色の丸を 1 行に並べる。2.18.0)。選ぶとすぐアプリ全体の色が変わる。
+  /// macOS 版の設定のテーマカラーの行(ラベル + 右側に 8 色の丸。2.18.0)。選ぶとすぐアプリ全体の色が変わる。
   ///
   /// iOS の ThemeColorViewMobile と同じく、未購入のときはブルー以外に鍵を付け、押すと Pro 版の案内
   /// (ProOfferDialog)を出す。macOS は横幅に余裕があるので、次の階層の画面には分けない。
@@ -16,7 +16,10 @@
 
     var body: some View {
       let unlocked = purchase?.proUnlocked ?? false
-      HStack(spacing: 0) {
+      HStack(spacing: px(2)) {
+        AppText(.themeColor, style: SettingsRowStyle.label)
+          .foregroundStyle(colors.textPrimary)
+          .frame(maxWidth: .infinity, alignment: .leading)
         ForEach(ThemeColor.allCases, id: \.self) { color in
           let locked = !unlocked && color != ThemeColor.free
           // 選択中の印は今の画面の色(colors.theme)で出す。未購入なら保存した色ではなくブルーに付く。
@@ -30,7 +33,7 @@
           }
         }
       }
-      .padding(EdgeInsets(top: px(14), leading: px(8), bottom: px(14), trailing: px(8)))
+      .padding(EdgeInsets(top: px(9), leading: px(14), bottom: px(9), trailing: px(8)))
     }
   }
 
@@ -52,7 +55,7 @@
         Circle().fill(AppColors(isDark: colors.isDark, theme: color).accent)
         if selected {
           Image(systemName: "checkmark")
-            .font(.system(size: px(13), weight: .bold))
+            .font(.system(size: px(11), weight: .bold))
             .foregroundStyle(.white)
         } else if locked {
           Image(systemName: "lock.fill")
@@ -62,11 +65,11 @@
             .background(Circle().fill(Color.black.opacity(0.28)))
         }
       }
-      .frame(width: px(34), height: px(34))
+      .frame(width: px(26), height: px(26))
       // 押せることが分かるよう、ホバー中は少し大きくする。
       .scaleEffect(isHovered ? 1.08 : 1)
       .animation(.easeOut(duration: 0.12), value: isHovered)
-      .frame(maxWidth: .infinity)
+      .frame(width: px(38), height: px(30))
       .hoverTap($isHovered, in: Circle(), action: action)
       .pointerStyle(.link)
       .help(Text(color.label))

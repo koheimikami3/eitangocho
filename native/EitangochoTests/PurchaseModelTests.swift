@@ -119,6 +119,32 @@ final class PurchaseModelTests {
     #expect(client.purchaseCount == 0)
   }
 
+  @Test func 起動時に価格を取れなくても取り直せば購入できる() async {
+    client.priceText = nil
+    let model = await initialized()
+    #expect(model.priceText == nil)
+
+    await model.reloadPriceIfNeeded()
+    #expect(model.priceText == nil)
+    #expect(!model.loadingPrice)
+
+    client.priceText = "¥600"
+    await model.reloadPriceIfNeeded()
+    #expect(model.priceText == "¥600")
+
+    await model.buy(source: .settings)
+    #expect(client.purchaseCount == 1)
+  }
+
+  @Test func 価格を取れていれば取り直さない() async {
+    let model = await initialized()
+    client.priceText = "¥900"
+
+    await model.reloadPriceIfNeeded()
+
+    #expect(model.priceText == "¥600")
+  }
+
   @Test func 購入済みなら二重に購入しない() async {
     client.initialProUnlocked = true
     let model = await initialized()
@@ -245,5 +271,12 @@ final class PurchaseModelTests {
         ["stage": "tapped", "source": "settings"], ["stage": "success", "source": "settings"],
         ["stage": "tapped", "source": "theme_color"], ["stage": "cancelled", "source": "theme_color"],
       ])
+  }
+
+  @Test func 案内を開いたことを開いた場所と一緒に送る() async {
+    let model = await initialized()
+    model.offerShown(source: .settings)
+    model.offerShown(source: .launchPrompt)
+    #expect(analytics.eventsNamed("pro_offer_shown") == [["source": "settings"], ["source": "launch_prompt"]])
   }
 }

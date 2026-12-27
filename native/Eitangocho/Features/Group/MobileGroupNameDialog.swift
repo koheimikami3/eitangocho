@@ -62,7 +62,7 @@
         present(store: store, screen: screen, onCreated: onCreated)
       } else {
         store.groupCreateLocked(screen: screen)
-        MobileProOfferDialog.present(purchase: purchase, source: .group, highlight: .group, overlay: overlay)
+        MobileProOfferSheet.present(purchase: purchase, source: .group, highlight: .group, overlay: overlay)
       }
     }
 

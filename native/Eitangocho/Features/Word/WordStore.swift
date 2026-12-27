@@ -19,12 +19,16 @@ final class WordStore {
   /// 初回の読み込みが終わったか。終わる前に空の状態(「単語がまだありません」)を
   /// 一瞬出さないよう、画面はこれが false の間は読み込み中の表示を出す。
   private(set) var isLoaded = false
+  /// 一覧を読めずに終わったか(起動の画面を閉じる判定に使う)。
+  private(set) var loadFailed = false
 
   @ObservationIgnored let dao: WordDao
   @ObservationIgnored private let groupDao: WordGroupDao
   @ObservationIgnored private let analytics: AnalyticsLogger
   @ObservationIgnored private var observation: Task<Void, Never>?
   @ObservationIgnored private var groupObservation: Task<Void, Never>?
+
+  @ObservationIgnored private var hasLoggedCardFlip = false
 
   private static let logger = Logger(subsystem: "com.kohei.mikami.eitangocho", category: "words")
 
@@ -46,6 +50,7 @@ final class WordStore {
         }
       } catch {
         Self.logger.error("単語の一覧を読めない: \(String(describing: error), privacy: .public)")
+        self?.loadFailed = true
       }
     }
     let groupValues = groupDao.observeAll()
@@ -116,9 +121,18 @@ final class WordStore {
   ///
   /// 学習中・全単語の画面が同じことをするため 1 つにまとめる(計測の送り忘れを防ぐ)。
   /// クイズの「忘れていた」による学習中への戻しはユーザーの操作ではないので、ここを通さない。
-  func setLearned(_ word: Word, _ isLearned: Bool) async {
-    analytics.logWordLearnedToggled(word, isLearned: isLearned)
-    await perform { try await dao.setLearned(id: word.id, isLearned) }
+  /// `isUndo` は学習中のカードの「元に戻す」から呼んだか(計測用)。
+  @discardableResult
+  func setLearned(_ word: Word, _ isLearned: Bool, isUndo: Bool = false) async -> Bool {
+    analytics.logWordLearnedToggled(word, isLearned: isLearned, isUndo: isUndo)
+    return await perform { try await dao.setLearned(id: word.id, isLearned) }
+  }
+
+  /// 学習中のカードを裏返したとき(計測用)。何度も裏返すものなので、起動ごとに最初の 1 回だけ送る。
+  func cardFlipped() {
+    guard !hasLoggedCardFlip else { return }
+    hasLoggedCardFlip = true
+    analytics.logCardFlipped()
   }
 
   /// カード・一覧の 🔖 の操作。学習中・全単語の画面が同じことをするため 1 つにまとめる(`setLearned` と同じ)。

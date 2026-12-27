@@ -40,9 +40,9 @@ struct ImportDialogFrame<Content: View>: View {
   @Environment(\.uiScale) private var px
 
   var body: some View {
-    AppDialogSurface(cornerRadius: 13) {
+    AppDialogSurface(cornerRadius: 14) {
       VStack(alignment: .leading, spacing: 0) {
-        AppText(title, style: AppTextStyle(size: 15, weight: .w700))
+        AppText(title, style: AppTextStyle(size: 19, weight: .w700))
           .foregroundStyle(colors.textPrimary)
         Spacer().frame(height: px(12))
         content()

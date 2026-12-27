@@ -52,16 +52,17 @@ flutter analyze                                         # 静的解析
 1. Icon Composer で New(Canvas 1024 × 1024)。対応プラットフォームは iOS と macOS の両方
 2. 前景レイヤーを**下から**追加する。背景は読み込まない
 3. レイヤーの Fill は白 `#FFFFFF` / 100%
-4. **`Group` を選んで** Liquid Glass を設定: Specular ON / Blur OFF /
-   Translucency ON 40% / Shadow Neutral 50%。レイヤー選択時に出る `Effects` は別物
-5. **`Icon`(キャンバス)を選んで**背景を Solid で指定。インスペクタ右上のスコープを
+4. **カードごとに `Group` を分け**、それぞれを選んで Liquid Glass を設定: Specular ON /
+   Blur OFF / Shadow Neutral 50%。Translucency は手前 ON 25%、奥 ON 30%(理由は design.md)。
+   レイヤー選択時に出る `Effects` は別物
+5. **`Icon`(キャンバス)を選んで**背景を Solid(色は design.md の 2 色)で指定。インスペクタ右上のスコープを
    切り替えて Default と Dark の 2 つを入れる
    - 16 進入力は macOS のカラーパネル → 左から 2 番目のタブ → RGB スライダ →
      「16進カラー #」。カラーホイールのタブには入力欄が無い
 6. **File → Save As** で `shared/AppIcon.icon` に保存する。`.icon` は書類形式そのもの
    なので **Export ではない**
-7. `shared/AppIcon-dev.icon` の `Assets/` を新しい素材で置き換え、`icon.json` の
-   `image-name` / `name` を合わせる。色指定は反転のまま変えない
+7. `shared/AppIcon-dev.icon` に `Assets/` と `icon.json` を写し、`icon.json` の色指定だけを
+   反転する(背景は Default / Dark とも白、レイヤーは design.md の青)
 
 `icon.json` の `layers` は**先頭が一番上のレイヤー**。追加した順とは逆になるので、
 手で並べ替えるときに取り違えやすい。

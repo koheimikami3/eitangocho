@@ -2,7 +2,8 @@ import EitangochoData
 import Foundation
 import OSLog
 
-/// 登録単語数が一定を超えた人に、単語登録の保存直後に Pro の案内を 1 回だけ出すかを決める(iOS だけ)。
+/// Pro の案内を自動で出すかを決める(iOS だけ)。登録単語数が一定を超えた人には単語登録の保存直後に、
+/// 更新した人には起動直後に、それぞれ 1 回だけ出す。
 ///
 /// 条件は `ProPromptConfig` にまとめてある。参照モデルはレビュー依頼の `ReviewPrompter`
 /// (保存直後に呼ぶ・待ってから出す・失敗でアプリを止めない)。
@@ -12,6 +13,9 @@ import OSLog
 final class ProPrompter {
   /// UserDefaults のキー。最後に出した案内の番号(`ProPromptConfig.campaign`)を Int で持つ。
   static let shownCampaignKey = "proPromptShownCampaign"
+
+  /// UserDefaults のキー。最後に起動直後に出した案内の番号(`ProPromptConfig.launchCampaign`)を Int で持つ。
+  static let shownLaunchCampaignKey = "proPromptShownLaunchCampaign"
 
   private let dao: WordDao
   private let analytics: AnalyticsLogger
@@ -50,8 +54,32 @@ final class ProPrompter {
       return
     }
     defaults.set(ProPromptConfig.campaign, forKey: Self.shownCampaignKey)
-    analytics.logProPromptShown()
+    skipLaunchOffer()
+    analytics.logProPromptShown(.registration)
     log("Pro の案内を出しました(番号 \(ProPromptConfig.campaign))")
+  }
+
+  /// 新規インストールの最初の起動で呼ぶ。起動直後の案内を、この人には後の起動でも出さない
+  /// (まだ使っていないうちに買うかを聞いても選べないため。使い込んだら登録単語数の案内が出る)。
+  func skipLaunchOffer() {
+    defaults.set(ProPromptConfig.launchCampaign, forKey: Self.shownLaunchCampaignKey)
+  }
+
+  /// 起動直後の案内をまだ出しておらず、今出せるか。
+  var shouldOfferOnLaunch: Bool {
+    guard defaults.integer(forKey: Self.shownLaunchCampaignKey) < ProPromptConfig.launchCampaign else { return false }
+    // 圏外で価格が取れない起動では記録せずに見送るので、次の起動で出る。
+    return canOffer()
+  }
+
+  /// 起動直後の案内を出した直後に呼ぶ。
+  func onLaunchOfferShown() async {
+    defaults.set(ProPromptConfig.launchCampaign, forKey: Self.shownLaunchCampaignKey)
+    analytics.logProPromptShown(.launch)
+    // すでに登録単語数の条件を満たしている人には、次の登録の直後に同じ案内を続けて出さない。
+    if let count = try? await dao.countWords(), count >= ProPromptConfig.minWordCount {
+      defaults.set(ProPromptConfig.campaign, forKey: Self.shownCampaignKey)
+    }
   }
 
   /// 案内を出す条件をすべて満たすか。落ちた条件はログに残す。

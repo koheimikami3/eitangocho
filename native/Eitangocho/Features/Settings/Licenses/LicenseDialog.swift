@@ -15,7 +15,7 @@
     @State private var items: Result<[LicenseItem], Error> = Result { try LicenseCatalog.load() }
 
     var body: some View {
-      AppDialogSurface(cornerRadius: 13, verticalInset: 40) {
+      AppDialogSurface(cornerRadius: 14, verticalInset: 40) {
         VStack(spacing: 0) {
           header
           // 中身が短ければその高さに縮め、ウィンドウに収まらなければスクロールする(Flutter の shrinkWrap)。
@@ -30,7 +30,7 @@
 
     private var header: some View {
       HStack(spacing: px(8)) {
-        AppText(selected?.name ?? String(localized: .licenses), style: AppTextStyle(size: 14, weight: .w700))
+        AppText(selected?.name ?? String(localized: .licenses), style: AppTextStyle(size: 17, weight: .w700))
           .foregroundStyle(colors.textPrimary)
           .lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -49,7 +49,7 @@
 
     private func button(_ label: String, action: @escaping () -> Void) -> some View {
       AppOutlinedButton(
-        label: label, verticalPadding: 6, fontSize: 13, fontWeight: .w400, borderRadius: 7, action: action)
+        label: label, verticalPadding: 6, fontSize: 13, borderRadius: 9, action: action)
     }
 
     @ViewBuilder
@@ -66,7 +66,7 @@
           }
         case .failure:
           AppText(.licenseLoadFailed, style: AppTextStyle(size: 13))
-            .foregroundStyle(colors.textTertiary)
+            .foregroundStyle(colors.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(px(18))
         }
@@ -88,19 +88,20 @@
           AppText(item.name, style: AppTextStyle(size: 14))
             .foregroundStyle(colors.textPrimary)
           AppText(item.summary ?? String(localized: .licenseCount(item.texts.count)), style: AppTextStyle(size: 12))
-            .foregroundStyle(colors.textTertiary)
+            .foregroundStyle(colors.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        AppText("›", style: AppTextStyle(size: 14, height: 1))
-          .foregroundStyle(colors.textDisabled)
+        SettingsChevron()
       }
       .padding(EdgeInsets(top: px(12), leading: px(18), bottom: px(12 + 1), trailing: px(18)))
-      .background(isHovered ? colors.inputBackground : .clear)
+      .background(isHovered ? colors.rowHoverBackground : .clear)
       .overlay(alignment: .bottom) {
         Rectangle().fill(colors.border).frame(height: px(1))
       }
       .hoverTap($isHovered, in: Rectangle(), action: action)
       .pointerStyle(.link)
+      .accessibilityElement(children: .combine)
+      .accessibilityAddTraits(.isButton)
     }
   }
 

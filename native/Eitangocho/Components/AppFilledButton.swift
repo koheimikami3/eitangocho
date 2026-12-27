@@ -13,7 +13,7 @@ struct AppFilledButton: View {
   // 既定はダイアログ・登録フォーム系(標準のボタン)の値。
   var verticalPadding: CGFloat = 9
   var fontSize: CGFloat = 14
-  var borderRadius: CGFloat = 8
+  var borderRadius: CGFloat = 10
   /// 横いっぱいに広げるか(Flutter の Expanded の中に置いたとき)。
   var expands = false
   /// 縦いっぱいに広げるか(入力欄の横に並べて高さを揃えるとき)。
@@ -40,6 +40,7 @@ struct AppFilledButton: View {
     .background { fill(shape) }
     .appShadows(color == nil ? colors.buttonShadow : [], in: shape, scale: px.factor)
     .hoverTap($isHovered, in: shape, action: action)
+    .accessibilityAddTraits(.isButton)
   }
 
   @ViewBuilder

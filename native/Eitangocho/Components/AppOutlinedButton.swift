@@ -11,7 +11,7 @@ struct AppOutlinedButton: View {
   var verticalPadding: CGFloat = 9
   var fontSize: CGFloat = 14
   var fontWeight: AppTextStyle.Weight = .w600
-  var borderRadius: CGFloat = 8
+  var borderRadius: CGFloat = 10
   /// 横いっぱいに広げるか(Flutter の Expanded の中に置いたとき)。
   var expands = false
   let action: () -> Void
@@ -29,8 +29,9 @@ struct AppOutlinedButton: View {
       // 枠線の幅も内側の余白に足す(Flutter の Container は枠線の幅を余白に含める)。
       .padding(.horizontal, px(18 + 1))
       .padding(.vertical, px(verticalPadding + 1))
-      .background(shape.fill(isHovered ? hoverBackground ?? colors.rowHoverBackground : colors.surface))
+      .background(shape.fill(isHovered ? hoverBackground ?? colors.rowHoverBackground : colors.dialogSurface))
       .overlay(shape.strokeBorder(colors.borderStrong, lineWidth: px(1)))
       .hoverTap($isHovered, in: shape, action: action)
+      .accessibilityAddTraits(.isButton)
   }
 }

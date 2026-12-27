@@ -68,10 +68,11 @@ struct AppTextStyleTests {
   }
 
   @Test(arguments: [
-    (DynamicTypeSize.xSmall, 14.0), (.large, 17), (.xLarge, 19), (.xxxLarge, 23), (.accessibility1, 28),
-    (.accessibility5, 53),
+    (DynamicTypeSize.xSmall, 14.0), (.large, 17), (.xLarge, 19), (.xxxLarge, 23),
+    // アクセシビリティの特大サイズは上限(xxxLarge)で止める。
+    (.accessibility1, 23), (.accessibility5, 23),
   ])
-  func 文字サイズの倍率はFlutterのengineと同じ表で決まる(size: DynamicTypeSize, body: CGFloat) {
+  func 文字サイズの倍率は表で決まり通常の最大で止まる(size: DynamicTypeSize, body: CGFloat) {
     #expect(abs(TextScale.factor(for: size) - body / 17) < 0.0001)
   }
 
@@ -107,6 +108,14 @@ struct AppTextStyleTests {
     let fallback = try #require(runFont("学", japanese))
     let variation = CTFontCopyVariation(fallback) as? [Int: Double]
     #expect(variation?[0x7767_6874] == 600)
+  }
+
+  @Test func 画面の漢字の字形は漢字を使う表示言語ならその言語でそれ以外は訳の言語になる() {
+    #expect(AppFonts.screenGlyphLanguage(.en, translation: .zhHant) == .zhHant)
+    #expect(AppFonts.screenGlyphLanguage(.es, translation: .ko) == .ko)
+    #expect(AppFonts.screenGlyphLanguage(.fr, translation: .ja) == .ja)
+    #expect(AppFonts.screenGlyphLanguage(.en, translation: .enDefinition) == .en)
+    #expect(AppFonts.screenGlyphLanguage(.ja, translation: .zhHant) == .ja)
   }
 
   /// Flutter で同じ書式の "Hello World" を測った幅。CoreText は opsz を文字の大きさで

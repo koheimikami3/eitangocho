@@ -14,7 +14,7 @@
           .foregroundStyle(palette.text)
           .frame(maxWidth: .infinity, alignment: .leading)
         AppText(value, style: AppTextStyle(size: 13))
-          .foregroundStyle(palette.textAlpha(40))
+          .foregroundStyle(palette.textAlpha(60))
       }
       .padding(.horizontal, 14)
       .padding(.vertical, 13)
