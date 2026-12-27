@@ -102,6 +102,7 @@ struct EditWordDialog: View {
       }
       Spacer().frame(height: px(16))
       LabeledTextField(label: String(localized: language.meaningFieldLabel), text: $meaning, lineLimit: 1...Int.max)
+        .translationGlyphs(code: word.translationLanguage)
       Spacer().frame(height: px(16))
       AppText(.fieldPartsOfSpeech, style: AppTextStyle(size: 12, weight: .w600))
         .foregroundStyle(colors.textSecondary)
@@ -116,6 +117,7 @@ struct EditWordDialog: View {
         LabeledTextField(
           label: String(localized: .fieldExampleTranslation(String(localized: language.shortLabel))),
           text: $exampleTranslation, lineLimit: 2...Int.max)
+          .translationGlyphs(code: word.translationLanguage)
       }
       Spacer().frame(height: px(16))
       LabeledTextField(label: String(localized: .fieldNote), text: $note, lineLimit: 2...Int.max)

@@ -23,7 +23,9 @@
 
     var body: some View {
       VStack(alignment: .leading, spacing: 5) {
+        // 見出しは画面の文言なので、訳の字形(translationGlyphs)にしない。
         MobileFieldLabel(label: label, autoFilled: autoFilled)
+          .environment(\.glyphLanguage, AppLocale.current)
         // 枠線は引かず、内側の影で沈めた面に置く(立体案)。
         MobileTextField(
           text: $text, hint: hint ?? String(localized: .manualInputHint), lineLimit: lineLimit,
@@ -44,6 +46,7 @@
 
     @Environment(\.palette) private var palette
     @Environment(\.textScale) private var textScale
+    @Environment(\.glyphLanguage) private var glyphLanguage
     @FocusState private var ownFocus: Bool
 
     /// iOS で入力欄をタップしたときに拡大されないよう 16px 以上にする。
@@ -53,7 +56,8 @@
 
     var body: some View {
       let layout = Self.textStyle.lineLayout(for: text.isEmpty ? hint : text, scale: .none, textScale: textScale)
-      let prompt = Text(verbatim: hint).foregroundStyle(palette.textAlpha(30))
+      let prompt = Text(verbatim: hint).font(Self.textStyle.font(.none, textScale: textScale))
+        .foregroundStyle(palette.textAlpha(30))
       MobileWell(color: palette.wellBackground, shadows: palette.wellShadow, cornerRadius: 9) {
         Group {
           if let lineLimit {
@@ -79,7 +83,7 @@
             TextField("", text: $text, prompt: prompt)
           }
         }
-        .font(Self.textStyle.font(.none, textScale: textScale))
+        .font(Self.textStyle.font(.none, textScale: textScale, language: glyphLanguage))
         .tracking(Self.textStyle.letterSpacing)
         .foregroundStyle(palette.text)
         .tint(palette.accent)

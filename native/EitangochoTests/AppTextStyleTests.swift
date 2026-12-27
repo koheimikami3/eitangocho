@@ -109,6 +109,14 @@ struct AppTextStyleTests {
     #expect(variation?[0x7767_6874] == 600)
   }
 
+  @Test func 画面の漢字の字形は漢字を使う表示言語ならその言語でそれ以外は訳の言語になる() {
+    #expect(AppFonts.screenGlyphLanguage(.en, translation: .zhHant) == .zhHant)
+    #expect(AppFonts.screenGlyphLanguage(.es, translation: .ko) == .ko)
+    #expect(AppFonts.screenGlyphLanguage(.fr, translation: .ja) == .ja)
+    #expect(AppFonts.screenGlyphLanguage(.en, translation: .enDefinition) == .en)
+    #expect(AppFonts.screenGlyphLanguage(.ja, translation: .zhHant) == .ja)
+  }
+
   /// Flutter で同じ書式の "Hello World" を測った幅。CoreText は opsz を文字の大きさで
   /// 自動で動かすので、止めていないと幅が変わる(既定の 14 で Flutter と一致する)。
   @Test(arguments: [(400, 109.443), (600, 111.957), (700, 113.214)])

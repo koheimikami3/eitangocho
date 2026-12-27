@@ -20,14 +20,17 @@ struct LabeledTextField<Trailing: View, FieldTrailing: View>: View {
 
   @Environment(\.colors) private var colors
   @Environment(\.uiScale) private var px
+  @Environment(\.glyphLanguage) private var glyphLanguage
 
   private static var textStyle: AppTextStyle { .input(size: 14) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: px(6)) {
+        // 見出しは画面の文言なので、訳の字形(translationGlyphs)にしない。
         AppText(label, style: AppTextStyle(size: 12, weight: .w600))
           .foregroundStyle(colors.textSecondary)
+          .environment(\.glyphLanguage, AppLocale.current)
         trailing()
       }
       Spacer().frame(height: px(5))
@@ -44,7 +47,7 @@ struct LabeledTextField<Trailing: View, FieldTrailing: View>: View {
     let shape = RoundedRectangle(cornerRadius: px(7))
     let layout = Self.textStyle.lineLayout(for: text.isEmpty ? hintText : text, scale: px)
     let lines = lineLimit?.lowerBound ?? 1
-    let prompt = Text(verbatim: hintText).foregroundStyle(colors.textDisabled)
+    let prompt = Text(verbatim: hintText).font(Self.textStyle.font(px)).foregroundStyle(colors.textDisabled)
     // 1 行の欄に axis 付きの初期化を使うと、欄が枠いっぱいに広がって文字が上に寄るので分ける。
     return Group {
       if let lineLimit {
@@ -56,7 +59,7 @@ struct LabeledTextField<Trailing: View, FieldTrailing: View>: View {
       }
     }
     .textFieldStyle(.plain)
-    .font(Self.textStyle.font(px))
+    .font(Self.textStyle.font(px, language: glyphLanguage))
     .tracking(px(Self.textStyle.letterSpacing))
     .foregroundStyle(colors.materialOnSurface)
     .focusEffectDisabled()

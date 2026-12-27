@@ -51,8 +51,9 @@ struct AppTextStyle: Hashable, Sendable {
 
   /// 倍率を掛けた SwiftUI のフォント(入力欄など AppText を使えない所で使う)。
   /// `textScale` は iOS の文字サイズの倍率(`\.textScale`)。文字の大きさにだけ掛ける。
-  func font(_ scale: UIScale, textScale: CGFloat = 1) -> Font {
-    Font(AppFonts.ctFont(family, size: scale(size) * textScale, weight: weight.rawValue))
+  /// `language` は漢字の字形の言語(`\.glyphLanguage`)。
+  func font(_ scale: UIScale, textScale: CGFloat = 1, language: AppLocale.Language = AppLocale.current) -> Font {
+    Font(AppFonts.ctFont(family, size: scale(size) * textScale, weight: weight.rawValue, language: language))
   }
 
   /// `text` をこの書式で 1 行に組んだときの、Flutter と同じ行の寸法。
@@ -123,6 +124,7 @@ struct AppText: View {
   private let style: AppTextStyle
   @Environment(\.uiScale) private var px
   @Environment(\.textScale) private var textScale
+  @Environment(\.glyphLanguage) private var glyphLanguage
 
   init(_ content: String, style: AppTextStyle) {
     self.content = content
@@ -136,7 +138,7 @@ struct AppText: View {
   var body: some View {
     let layout = style.lineLayout(for: content, scale: px, textScale: textScale)
     Text(verbatim: content)
-      .font(style.font(px, textScale: textScale))
+      .font(style.font(px, textScale: textScale, language: glyphLanguage))
       .tracking(px(style.letterSpacing))
       // SwiftUI の lineSpacing は負の値を無視する。Flutter の height がフォントの既定より
       // 小さい複数行の文字だけは、行が Flutter より少し広くなる(1 行なら上下の余白で合う)。

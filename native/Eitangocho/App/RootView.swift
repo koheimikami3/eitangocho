@@ -33,6 +33,9 @@ struct RootView: View {
       // レビュー依頼の口は画面からしか取れないので、ここで ReviewPrompter のクライアントに渡す。
       .onAppear { model.reviewClient.action = requestReview }
       .environment(\.colors, AppColors(isDark: isDark, theme: themeColor))
+      .environment(
+        \.glyphLanguage,
+        AppFonts.screenGlyphLanguage(AppLocale.current, translation: model.settings.translationLanguage))
       .environment(\.openPronunciation, openPronunciation)
       .environment(\.pronunciation, model.pronunciation)
       #if os(iOS)

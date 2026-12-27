@@ -80,6 +80,7 @@
           MobileWordSetPickRow(word: word.word, meaning: word.meaning, checked: checked.contains(word.word)) {
             if checked.contains(word.word) { checked.remove(word.word) } else { checked.insert(word.word) }
           }
+          .translationGlyphs(code: word.translationLanguage)
         }
       }
       .padding(contentPadding)

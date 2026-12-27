@@ -42,11 +42,13 @@ struct WordTableRow: View {
       PosBadge(partsOfSpeech: word.partsOfSpeech)
         .frame(width: px(WordTableColumns.partOfSpeech), alignment: .leading)
       AppText(word.meaning, style: AppTextStyle(size: 13))
+        .translationGlyphs(code: word.translationLanguage)
         .foregroundStyle(colors.textAlpha(75))
         .frame(width: px(columns.meaning), alignment: .leading)
       Group {
         if hasExample {
           AppText("\(word.exampleEn)\n\(word.exampleTranslation)", style: AppTextStyle(size: 12, height: 1.5))
+            .translationGlyphs(code: word.translationLanguage)
             .foregroundStyle(colors.textSecondary)
         } else {
           AppText(.noExample, style: AppTextStyle(size: 12))
