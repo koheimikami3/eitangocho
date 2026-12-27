@@ -23,13 +23,16 @@
           .frame(maxWidth: .infinity, alignment: .leading)
         if !count.isEmpty {
           AppText(count, style: AppTextStyle(size: 11))
-            .foregroundStyle(colors.textAlpha(38))
+            .foregroundStyle(colors.textAlpha(55))
         }
       }
       .padding(.horizontal, px(10))
       .padding(.vertical, px(6))
       .background(shape.fill(selected ? colors.sidebarSelected : isHovered ? colors.textAlpha(6) : .clear))
       .hoverTap($isHovered, in: shape, action: action)
+      .accessibilityElement(children: .combine)
+      .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+      .accessibilityAction(.default, action)
       .padding(.horizontal, px(10))
       .padding(.vertical, px(1))
     }

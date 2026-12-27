@@ -19,7 +19,7 @@
       let shape = RoundedRectangle(cornerRadius: px(7))
       HStack(spacing: 0) {
         // 先頭に検索アイコンを置く。
-        MaterialIconView(.search, size: 17, color: colors.textTertiary)
+        MaterialIconView(.search, size: 17, color: colors.textSecondary)
           .padding(.leading, px(8))
         TextField(
           "", text: Binding(get: { shell.searchQuery }, set: { shell.updateSearchQuery($0) }),

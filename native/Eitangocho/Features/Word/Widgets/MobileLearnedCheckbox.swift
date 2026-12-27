@@ -1,7 +1,8 @@
 #if os(iOS)
   import SwiftUI
 
-  /// iOS 版の学習済みチェック(22x22・角丸 6。Flutter 版の MobileLearnedCheckbox)。
+  /// iOS 版の学習済みチェック(直径 22 の丸)。
+  /// 四角いと入力フォームのように硬く見えるため、iOS のリマインダーと同じ丸にする。
   ///
   /// macOS 版の LearnedCheckbox より一回り大きい。押せる範囲を稼ぐため、周りのラベルごと囲んで使う
   /// (このビュー自身はチェックの部分だけ)。
@@ -11,7 +12,7 @@
     @Environment(\.palette) private var palette
 
     var body: some View {
-      let shape = RoundedRectangle(cornerRadius: 6)
+      let shape = Circle()
       ZStack {
         shape.fill(value ? palette.accent : .clear)
         shape.strokeBorder(value ? palette.accent : palette.checkOffBorder, lineWidth: 1.5)

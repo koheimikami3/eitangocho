@@ -338,7 +338,7 @@ struct QuizModelTests {
   }
 
   @Test func Proでなければ保存したPro向けの出題元と問題数を無料のものに戻して見せる() async throws {
-    let (model, _, settings) = try await setupEntrance(learning: 2, learned: 1)
+    let (model, _, settings) = try await setupEntrance(learning: 2, learned: 1, bookmarked: 1)
     settings.setQuizSource(.bookmarks)
     settings.setQuizQuestionCount(.fifty)
     #expect(model.entranceSource(proUnlocked: false) == .learned)
@@ -352,8 +352,26 @@ struct QuizModelTests {
     #expect(settings.quizSource == .bookmarks)
   }
 
+  @Test func 保存した出題元が0語なら始められる出題元を選んで見せる() async throws {
+    let (model, box, settings) = try await setupEntrance(learning: 2, learned: 0)
+    for empty in [QuizSource.learned, .bookmarks] {
+      settings.setQuizSource(empty)
+      #expect(model.entranceSource(proUnlocked: true) == .learning)
+      #expect(settings.quizSource == empty)
+    }
+    // 学習中も 0 語なら学習済み。
+    box.words = box.words.map {
+      var word = $0
+      word.isLearned = true
+      return word
+    }
+    settings.setQuizSource(.learning)
+    #expect(model.entranceSource(proUnlocked: true) == .learned)
+  }
+
   @Test func 保存したグループが消えていればブックマークに戻して見せる() async throws {
-    let (_, box, settings) = try await setupEntrance(learning: 2, learned: 1)
+    let (_, box, settings) = try await setupEntrance(learning: 2, learned: 1, bookmarked: 1)
+    box.words[1].groupIds = ["g1"]
     settings.setQuizSource(.group("g1"))
     let group = WordGroup(id: "g1", name: "旅行", createdAt: .now, updatedAt: .now)
     let makeModel = { (groups: [WordGroup]) in

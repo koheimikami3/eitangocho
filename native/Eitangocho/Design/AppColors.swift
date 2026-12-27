@@ -23,10 +23,8 @@ nonisolated struct AppColors: Equatable, Sendable {
   /// 主要アクション。ブルーはライト / ダーク共通(アイコンと同色)。グラファイトだけダークで明るくする。
   var accent: Color { opaque(accentRGB) }
 
-  /// ホバー中のアクセント。ブルーの元の値(#429FF0 → #2B8EE0)と同じく、彩度を上げて明度を下げる。
-  var accentHover: Color {
-    theme == .blue ? Color(argb: 0xFF2B_8EE0) : Self.hover(accentRGB)
-  }
+  /// ホバー中のアクセント。彩度を上げて明度を下げる。
+  var accentHover: Color { Self.hover(accentRGB) }
 
   /// 主ボタンのグラデーション(上 → 下)。iOS の AppPalette.buttonGradient と同じ値。
   var buttonGradient: [Color] {
@@ -88,8 +86,13 @@ nonisolated struct AppColors: Equatable, Sendable {
     ]
   }
 
-  /// ダイアログの後ろに敷く幕(Flutter の showDialog の既定 Colors.black54)。
-  var barrier: Color { Color(argb: 0x8A00_0000) }
+  /// ダイアログの後ろに敷く幕(iOS の AppPalette.dialogBarrier と同じ値)。
+  var barrier: Color { isDark ? Color(argb: 0xA300_0000) : Color(argb: 0x6614_1923) }
+
+  /// ダイアログの面と、外周の細い線(iOS の AppPalette と同じ値)。
+  /// ダークはカード(surface)と同じ色だと後ろのカードに溶けて見えるので、面を一段明るくし、線も引く。
+  var dialogSurface: Color { isDark ? Color(argb: 0xFF2D_2D31) : .white }
+  var overlayOutline: Color { isDark ? Color(argb: 0x24FF_FFFF) : .clear }
 
   // 発音ボタン(アクセント色を淡く敷いた上に濃い青の文字・アイコンを載せる)。
   // ダークは地が暗いぶん濃く敷き、線は文字色と同じ色相で引く(iOS のダークと同じ)。
@@ -108,8 +111,8 @@ nonisolated struct AppColors: Equatable, Sendable {
 
   /// accentSoft の上に載せる文字・アイコン色。
   ///
-  /// ライトは accent(#429FF0)では淡い地に対して 2.56:1 しか出ないため濃い青にする
-  /// (通常 5.08:1 / hover 4.61:1)。ダークとブルー以外の色は iOS と同じ値。
+  /// ライトは accent(#4A98E3)では淡い地に対して 3:1 も出ないため濃い青にする
+  /// (通常 5.07:1 / hover 4.58:1)。ダークとブルー以外の色は iOS と同じ値。
   var accentOnSoft: Color {
     if isDark { return opaque(tones.onSoftDark) }
     return theme == .blue ? Color(argb: 0xFF17_6AB4) : opaque(tones.onSoftLight)
@@ -128,11 +131,9 @@ nonisolated struct AppColors: Equatable, Sendable {
   var dangerHover: Color { isDark ? Color(argb: 0xFFFF_8F8F) : Color(argb: 0xFFA8_2828) }
   var dangerHoverBackground: Color { isDark ? Color(argb: 0x1FFF_6B6B) : Color(argb: 0xFFFD_F2F2) }
 
-  /// 淡い赤の地(クイズ結果の「忘れていた単語」の見出し。iOS の AppPalette.dangerSoft と同じ値)。
-  var dangerSoft: Color { isDark ? Color(argb: 0x1FFF_6B6B) : Color(argb: 0x12C0_3030) }
-
-  /// 赤の淡いボタン(クイズの「忘れていた」)の地。dangerSoft より一段濃く敷く(iOS の AppPalette と同じ値)。
-  var dangerSoftButton: Color { isDark ? Color(argb: 0x33FF_6B6B) : Color(argb: 0x21C0_3030) }
+  /// クイズの結果の「忘れていた」の数字と成績の帯。赤は責めて見えるので暖色にする(iOS の AppPalette と同じ値)。
+  var forgot: Color { isDark ? Color(argb: 0xFFF2_A788) : Color(argb: 0xFFA8_481F) }
+  var forgotBar: Color { isDark ? Color(argb: 0xFFD9_8A68) : Color(argb: 0xFFE9_946F) }
 
   /// 完了の知らせ(登録しました 等)
   var success: Color { isDark ? Color(argb: 0xFF6F_D39A) : Color(argb: 0xFF1C_7A3F) }
@@ -141,14 +142,7 @@ nonisolated struct AppColors: Equatable, Sendable {
 
   var textPrimary: Color { isDark ? Color(argb: 0xFFF5_F5F7) : Color(argb: 0xFF1D_1D1F) }
   var textSecondary: Color { textAlpha(60) }
-  var textTertiary: Color { textAlpha(45) }
   var textDisabled: Color { textAlpha(30) }
-
-  /// 見出し・補助値
-  var textMuted: Color { textAlpha(50) }
-
-  /// 補足文
-  var textQuaternary: Color { textAlpha(40) }
 
   /// Flutter 版で色を指定していない文字・入力欄の文字の色(Material 3 の onSurface。
   /// アクセント色から作られる配色の値をそのまま写した)。
@@ -193,7 +187,6 @@ nonisolated struct AppColors: Equatable, Sendable {
   /// 設定の行などのホバーの地。
   var inputBackground: Color { isDark ? Color(argb: 0xFF2E_2E32) : Color(argb: 0xFFF7_F7F8) }
   var tableHeaderBackground: Color { isDark ? Color(argb: 0xFF1F_1F22) : Color(argb: 0xFFFA_FAFB) }
-  var learnedRowBackground: Color { isDark ? Color(argb: 0xFF1F_1F22) : Color(argb: 0xFFFA_FAFB) }
 
   /// ホバーの地は無彩色のグレーで統一する(設定の行などのホバー inputBackground と同じ値)。
   var rowHoverBackground: Color { inputBackground }
@@ -205,17 +198,17 @@ nonisolated struct AppColors: Equatable, Sendable {
   /// 影で浮かせた面の中の区切り線(クイズ結果の一覧。iOS の AppPalette.rowLine と同じ値)。
   var rowLine: Color { borderAlpha(7) }
   var borderStrong: Color { borderAlpha(14) }
-  var inputBorder: Color { borderAlpha(15) }
+  /// 入力欄の枠。ライトは白い面の上の白い欄なので、欄と分かる濃さにする(iOS の wellShadow と同じ)。
+  var inputBorder: Color { borderAlpha(isDark ? 15 : 28) }
 
-  /// 未チェックのチェックボックス・ラジオの枠線。
-  /// ダークは白 25% では地に溶けるため、iOS の checkOffBorder と同じ 45% にする。
-  var controlBorder: Color { isDark ? borderAlpha(45) : borderAlpha(25) }
+  /// 入力欄の例の文字(本文色の 55% を欄の地に重ねた色)。macOS の TextField は半透明の例の文字を重ねて描くことがあり、
+  /// 入力した文字と見分けにくいほど濃くなるので、不透明にする。
+  var inputHint: Color { isDark ? Color(argb: 0xFF96_9698) : Color(argb: 0xFF73_7373) }
 
-  // MARK: - バッジ・バナー
+  /// 未チェックのチェックボックス・ラジオの枠線(iOS の checkOffBorder と同じ値)。
+  var controlBorder: Color { isDark ? borderAlpha(45) : Color(argb: 0xFF12_1620).opacity(0.38) }
 
-  /// 自動入力バッジ
-  var autoFillBadgeBackground: Color { isDark ? Color(argb: 0x3830_A060) : Color(argb: 0xFFE2_F3E8) }
-  var autoFillBadgeForeground: Color { isDark ? Color(argb: 0xFF6F_D39A) : Color(argb: 0xFF1C_7A3F) }
+  // MARK: - バナー
 
   /// 辞書未収録バナー
   var warningBannerBackground: Color { isDark ? Color(argb: 0x2EB4_9628) : Color(argb: 0xFFFD_F6E3) }
@@ -240,7 +233,7 @@ nonisolated struct AppColors: Equatable, Sendable {
   /// 0xRRGGBB に不透明度(0x00〜0xFF)を付けた色。
   private func withAlpha(_ alpha: UInt32, _ rgb: UInt32) -> Color { Color(argb: alpha << 24 | rgb) }
 
-  /// ホバー中の色。ブルーの元の値(#429FF0 → #2B8EE0)の変え方に合わせ、彩度の残り(1 − 彩度)を 7 割に、
+  /// ホバー中の色。彩度の残り(1 − 彩度)を 7 割に、
   /// 明度を 93.4% にする(色相は変えない)。
   private static func hover(_ rgb: UInt32) -> Color {
     let r = Double(rgb >> 16 & 0xFF) / 255

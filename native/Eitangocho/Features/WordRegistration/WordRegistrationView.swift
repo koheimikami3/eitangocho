@@ -37,12 +37,9 @@ struct WordRegistrationView: View {
     ScrollView {
       Group {
         switch model.step {
-        case .input:
+        case .input, .loading:
           RegistrationInputStep(
-            model: model, intro: String(localized: language.registrationIntro),
-            errorMessage: errorText(language), focus: $wordFocused)
-        case .loading:
-          RegistrationLoadingStep()
+            model: model, language: language, errorMessage: errorText(language), focus: $wordFocused)
         case .form:
           form(language)
         }
@@ -58,16 +55,11 @@ struct WordRegistrationView: View {
   }
 
   private func errorText(_ language: TranslationLanguage) -> String? {
-    model.error.map { RegistrationMessages.error($0, language: language) }
+    model.inputError.map { RegistrationMessages.error($0, language: language) }
   }
 
   private func noticeText(_ notice: WordRegistrationModel.Notice, _ language: TranslationLanguage) -> String {
     RegistrationMessages.notice(notice, language: language)
-  }
-
-  @ViewBuilder
-  private func badge(_ field: WordRegistrationModel.Field) -> some View {
-    if model.showsBadge(field) { AutoFillBadge() }
   }
 
   private func form(_ language: TranslationLanguage) -> some View {
@@ -96,31 +88,29 @@ struct WordRegistrationView: View {
       }
       HStack(alignment: .top, spacing: px(14)) {
         LabeledTextField(label: String(localized: .fieldWord), text: $model.word)
-        LabeledTextField(label: String(localized: .fieldIpa), text: $model.ipa) { badge(.ipa) }
+        LabeledTextField(label: String(localized: .fieldIpa), text: $model.ipa)
       }
       Spacer().frame(height: px(16))
       LabeledTextField(
         label: String(localized: language.meaningFieldLabel), text: $model.meaning, lineLimit: 1...Int.max
-      ) { badge(.meaning) }
+      )
+      .translationGlyphs(language)
       Spacer().frame(height: px(16))
-      HStack(spacing: px(6)) {
-        AppText(.fieldPartsOfSpeech, style: AppTextStyle(size: 12, weight: .w600))
-          .foregroundStyle(colors.textSecondary)
-        badge(.partsOfSpeech)
-      }
+      FieldLabel(label: String(localized: .fieldPartsOfSpeech))
       Spacer().frame(height: px(5))
       PosChipSelector(selected: model.selectedPartsOfSpeech) { model.togglePartOfSpeech($0) }
       Spacer().frame(height: px(16))
       LabeledTextField(
         label: String(localized: .fieldExampleEn), text: $model.exampleEn, lineLimit: 2...Int.max
-      ) { badge(.exampleEn) }
+      )
       // 例文の訳を持たない言語(英語の語義)では欄ごと出さない
       if language.translatesExamples {
         Spacer().frame(height: px(16))
         LabeledTextField(
           label: String(localized: .fieldExampleTranslation(languageLabel)), text: $model.exampleTranslation,
           lineLimit: 2...Int.max
-        ) { badge(.exampleTranslation) }
+        )
+        .translationGlyphs(language)
       }
       Spacer().frame(height: px(16))
       LabeledTextField(label: String(localized: .fieldNote), text: $model.note, lineLimit: 2...Int.max)
@@ -128,8 +118,7 @@ struct WordRegistrationView: View {
         // グループを 1 つも作っていない人には出さない(無料の大多数の登録の画面を長くしないため。iOS と同じ)。
         if !words.groups.isEmpty {
           Spacer().frame(height: px(16))
-          AppText(.groupsTitle, style: AppTextStyle(size: 12, weight: .w600))
-            .foregroundStyle(colors.textSecondary)
+          FieldLabel(label: String(localized: .groupsTitle))
           Spacer().frame(height: px(5))
           GroupChipSelector(groups: words.groups, selected: Set(model.groupIds)) { model.toggleGroup($0.id) } onAdd: {
             GroupNameDialog.presentCreate(store: words, screen: .registration, purchase: purchase, overlay: overlay) { created in

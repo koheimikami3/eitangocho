@@ -68,10 +68,11 @@ struct AppTextStyleTests {
   }
 
   @Test(arguments: [
-    (DynamicTypeSize.xSmall, 14.0), (.large, 17), (.xLarge, 19), (.xxxLarge, 23), (.accessibility1, 28),
-    (.accessibility5, 53),
+    (DynamicTypeSize.xSmall, 14.0), (.large, 17), (.xLarge, 19), (.xxxLarge, 23),
+    // アクセシビリティの特大サイズは上限(xxxLarge)で止める。
+    (.accessibility1, 23), (.accessibility5, 23),
   ])
-  func 文字サイズの倍率はFlutterのengineと同じ表で決まる(size: DynamicTypeSize, body: CGFloat) {
+  func 文字サイズの倍率は表で決まり通常の最大で止まる(size: DynamicTypeSize, body: CGFloat) {
     #expect(abs(TextScale.factor(for: size) - body / 17) < 0.0001)
   }
 

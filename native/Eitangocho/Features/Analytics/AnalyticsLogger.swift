@@ -217,11 +217,11 @@ struct AnalyticsLogger {
     log("quiz_option_locked_tapped", ["option": snakeCase(option.rawValue)])
   }
 
-  /// 登録単語数が一定を超えた人に Pro の案内を出した(iOS だけ。ProPrompter)。pro_purchase の source=pro_prompt と
+  /// Pro の案内を自動で出した(iOS だけ。ProPrompter)。契機ごとに pro_purchase の source=pro_prompt・launch_prompt と
   /// 並べて、出した人のうち購入まで進む人の割合を見る(案内を続けるか・出し直すかの判断用)。
   /// 出し直したときもイベント名は変えず、日付で分ける。
-  func logProPromptShown() {
-    log("pro_prompt_shown")
+  func logProPromptShown(_ trigger: ProPromptTrigger) {
+    log("pro_prompt_shown", ["trigger": snakeCase(trigger.rawValue)])
   }
 
   /// クイズ結果の広告の下にある Pro への導線を押した(iOS だけ。Phase 6 で呼ぶ)。導線を残すか外すかの

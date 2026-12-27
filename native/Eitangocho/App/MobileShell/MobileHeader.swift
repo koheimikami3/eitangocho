@@ -64,16 +64,13 @@
         MobileSearchField(shell: shell, namespace: glassNamespace, resultCount: searchResultCount(view))
       } else {
         HStack(spacing: 8) {
-          // 件数はタイトルとベースラインで揃える(上下中央だと小さい件数がタイトルの中ほどに浮く)。
-          HStack(alignment: .firstTextBaseline, spacing: 8) {
-            AppText(title(view), style: AppTextStyle(size: Self.titleFontSize, weight: .w700))
-              .foregroundStyle(palette.text)
-              .lineLimit(1)
-            if showSearchAndAdd {
-              AppText(count(view), style: AppTextStyle(size: Self.countFontSize))
-                .foregroundStyle(palette.textAlpha(40))
-                .offset(y: countOffset)
-            }
+          // 長い言語や大きな文字で入りきらないときは、タイトルを少しずつ縮め、それでも足りなければ件数を外す
+          // (どの画面かが分からなくなるより、件数が見えない方がよいため)。
+          ViewThatFits(in: .horizontal) {
+            titleAndCount(view, scale: 1, showCount: showSearchAndAdd)
+            titleAndCount(view, scale: 0.85, showCount: showSearchAndAdd)
+            titleAndCount(view, scale: 0.7, showCount: showSearchAndAdd)
+            titleAndCount(view, scale: 1, showCount: false)
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           // 並び替えは全単語だけ(学習中は登録順のカード表示のまま)。
@@ -83,6 +80,24 @@
           MobileHeaderButtons(
             namespace: glassNamespace, showsSearch: showSearchAndAdd,
             onSearch: { withAnimation(MobileSearchField.toggleAnimation) { shell.openSearch() } }, onSettings: onSettings)
+        }
+      }
+    }
+
+    /// 件数はタイトルとベースラインで揃える(上下中央だと小さい件数がタイトルの中ほどに浮く)。
+    private func titleAndCount(_ view: MainView, scale: CGFloat, showCount: Bool) -> some View {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        AppText(title(view), style: AppTextStyle(size: Self.titleFontSize * scale, weight: .w700))
+          .foregroundStyle(palette.text)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+        // 読み込みが終わるまでは件数を出さない(起動直後に「0語」と見えるため)。
+        if showCount, words.isLoaded {
+          AppText(count(view), style: AppTextStyle(size: Self.countFontSize))
+            // 発音記号と同じく、白地で 4.5:1 を満たす 55% にする。
+            .foregroundStyle(palette.textAlpha(55))
+            .lineLimit(1)
+            .offset(y: countOffset)
         }
       }
     }

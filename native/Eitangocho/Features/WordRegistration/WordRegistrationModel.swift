@@ -71,6 +71,8 @@ final class WordRegistrationModel {
 
   // 入力欄の値。英単語はステップ 1 とフォームで共有する。
   var word = ""
+  /// フォームを開いた時点の英単語(書き換えたかの判定に使う)。
+  private var formWord = ""
   var ipa = "" { didSet { clearBadgeIfEmpty(.ipa, ipa) } }
   var meaning = "" { didSet { clearBadgeIfEmpty(.meaning, meaning) } }
   var exampleEn = "" { didSet { clearBadgeIfEmpty(.exampleEn, exampleEn) } }
@@ -93,8 +95,8 @@ final class WordRegistrationModel {
   /// iOS は「登録」ではシートを閉じるので戻さない(戻すと、閉じていくシートに入力の画面と広告が出る)。
   /// iOS で続けて登録するときは `save(continues:)` で戻す。
   @ObservationIgnored private let resetsAfterSave: Bool
-  /// 自動入力のインジケータを見せる最短の時間。同梱の辞書に載る語は通信せずすぐ返るため、
-  /// そのままではインジケータが一瞬だけ出て画面が飛んだように見える。
+  /// 自動入力の読み込み中の表示を見せる最短の時間。同梱の辞書に載る語は通信せずすぐ返るため、
+  /// そのままでは表示が一瞬だけ出て画面が飛んだように見える。
   @ObservationIgnored private let minimumLoading: Duration
 
   init(
@@ -122,16 +124,28 @@ final class WordRegistrationModel {
     return nil
   }
 
+  /// ステップ 1 に出すエラー。「英単語を入力してください」は、打ち始めたら消す(入力済みの欄の下に残ると事実と合わない)。
+  var inputError: RegistrationError? {
+    error == .emptyWord && !normalizeHeadword(word).isEmpty ? nil : error
+  }
+
   /// 活用形を原形に置き換えたことの注意(置き換えていなければ nil)。
   var baseFormNotice: String? {
     guard let replacedInput, let base = fetched?.word else { return nil }
     return RegistrationMessages.baseForm(input: replacedInput, baseForm: base)
   }
 
-  /// 品詞のバッジは「選択が 0 件になったら消す」。
-  func showsBadge(_ field: Field) -> Bool {
-    guard autoFilledFields.contains(field) else { return false }
-    return field != .partsOfSpeech || !selectedPartsOfSpeech.isEmpty
+  /// フォームの欄を、開いた時点(自動入力の結果か空)から書き換えたか。「戻る」で消える分。
+  var hasEditedFields: Bool {
+    guard step == .form else { return false }
+    return word != formWord || ipa != fetched?.ipa ?? "" || meaning != fetched?.meaning ?? ""
+      || exampleEn != fetched?.exampleEn ?? "" || exampleTranslation != fetched?.exampleTranslation ?? ""
+      || !note.isEmpty || selectedPartsOfSpeech != Set(fetched?.partsOfSpeech ?? [])
+  }
+
+  /// 閉じると消える入力があるか。自動入力したままなら、1 語打ち直せば元に戻るので数えない。
+  var hasUnsavedChanges: Bool {
+    step == .form && (hasEditedFields || bookmarked || !groupIds.isEmpty)
   }
 
   /// ステップ 1 の「自動入力」。取得成功・未収録ならフォームへ、失敗ならステップ 1 に戻す。
@@ -336,10 +350,12 @@ final class WordRegistrationModel {
     fetched = info
     step = .form
     guard let info else {
+      formWord = word
       clearFormFields()
       return
     }
     word = info.word
+    formWord = info.word
     ipa = info.ipa
     meaning = info.meaning
     exampleEn = info.exampleEn

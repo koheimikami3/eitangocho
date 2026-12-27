@@ -57,6 +57,36 @@ struct WordRegistrationModelTests {
     model.exampleEn = exampleEn
   }
 
+  // MARK: - 未保存の入力
+
+  @Test func 自動入力したままなら未保存とみなさず書き換えたら未保存とみなす() async {
+    let model = makeModel { _ in Self.fetchedInfo }
+    model.word = "serendipity"
+    #expect(!model.hasUnsavedChanges)
+    await model.autoFill()
+    #expect(model.step == .form)
+    #expect(!model.hasUnsavedChanges)
+
+    model.meaning = "幸運な偶然"
+    #expect(model.hasEditedFields)
+    #expect(model.hasUnsavedChanges)
+    model.meaning = Self.fetchedInfo.meaning
+    #expect(!model.hasUnsavedChanges)
+
+    model.togglePartOfSpeech(.verb)
+    #expect(model.hasEditedFields)
+  }
+
+  @Test func グループやブックマークは閉じるときだけ未保存とみなす() {
+    let model = makeModel()
+    model.word = "apple"
+    model.skipToManual()
+    #expect(!model.hasUnsavedChanges)
+    model.bookmarked = true
+    #expect(!model.hasEditedFields)
+    #expect(model.hasUnsavedChanges)
+  }
+
   // MARK: - 保存
 
   @Test func 英単語が空だとエラーになり保存されない() async throws {
@@ -217,7 +247,7 @@ struct WordRegistrationModelTests {
     #expect(model.fetched == Self.fetchedInfo)
     #expect(model.selectedPartsOfSpeech == [.noun])
     #expect(model.meaning == "思わぬ発見")
-    #expect(model.showsBadge(.meaning))
+    #expect(model.autoFilledFields.contains(.meaning))
     #expect(!model.translationFailed)
   }
 
@@ -327,7 +357,7 @@ struct WordRegistrationModelTests {
     #expect(model.fetched == nil)
     #expect(model.selectedPartsOfSpeech.isEmpty)
     #expect(model.meaning.isEmpty)
-    #expect(!model.showsBadge(.meaning))
+    #expect(!model.autoFilledFields.contains(.meaning))
   }
 
   @Test func skipToManualは取得結果なしでformへ進む() {
@@ -339,18 +369,15 @@ struct WordRegistrationModelTests {
     #expect(model.notice == nil)
   }
 
-  @Test func 欄を空にすると自動入力のバッジが消える() async {
+  @Test func 欄を空にすると自動で埋めた欄に数えない() async {
     let model = makeModel { _ in Self.fetchedInfo }
     model.word = "serendipity"
     await model.autoFill()
     model.ipa = ""
-    #expect(!model.showsBadge(.ipa))
-    // 打ち直してもバッジは戻らない(自動入力の値ではなくなったため)。
+    #expect(!model.autoFilledFields.contains(.ipa))
+    // 打ち直しても戻らない(自動入力の値ではなくなったため)。
     model.ipa = "/x/"
-    #expect(!model.showsBadge(.ipa))
-    // 品詞は選択が 0 件になったら消す。
-    model.togglePartOfSpeech(.noun)
-    #expect(!model.showsBadge(.partsOfSpeech))
+    #expect(!model.autoFilledFields.contains(.ipa))
   }
 
   // MARK: - 重複登録

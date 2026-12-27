@@ -5,7 +5,7 @@
   /// iOS 版のグループの選択チップ(編集・登録シートの「グループ」の欄。複数選択可)と、末尾の「＋ 新しいグループ」。
   ///
   /// 品詞のチップ(MobilePosChipSelector)と同じ形・寸法にし、数が決まっていないので左から折り返して並べる。
-  /// 選んでいるものはアクセントの淡い地 + 縁(品詞のバッジ色と区別する)。
+  /// 地と文字の色も同じ(選択中は淡いアクセント色で塗り、未選択は細い枠だけ)。「＋」は文字をアクセント色にして見分ける。
   /// 文字の太さは選択で変えない(太さを変えるとチップの幅が変わり、折り返しまで動くため)。
   struct MobileGroupChipSelector: View {
     let groups: [WordGroup]
@@ -21,17 +21,16 @@
           let isSelected = selected.contains(group.id)
           MobilePressable(action: { onToggle(group) }) {
             chip(group.name)
-              .foregroundStyle(isSelected ? palette.accentOnSoft : palette.textAlpha(55))
-              .background(Capsule().fill(isSelected ? palette.accentSoft : palette.surface))
-              .overlay(Capsule().strokeBorder(isSelected ? palette.accentLine : palette.borderAlpha(28), lineWidth: 1))
+              .foregroundStyle(isSelected ? palette.accentOnSoft : palette.textAlpha(70))
+              .background(MobileChoiceChipBackground(isSelected: isSelected))
               .animation(.linear(duration: 0.12), value: isSelected)
           }
           .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         MobilePressable(action: onAdd) {
           chip("＋ " + String(localized: .newGroup))
-            .foregroundStyle(palette.accent)
-            .overlay(Capsule().strokeBorder(palette.accentLine, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+            .foregroundStyle(palette.accentOnSoft)
+            .background(MobileChoiceChipBackground(isSelected: false))
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

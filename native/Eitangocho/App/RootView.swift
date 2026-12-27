@@ -10,6 +10,8 @@ struct RootView: View {
   /// OS の今の配色。外観が「端末の設定と同じ」のときに使う(ライト / ダークを指定している間は見ない)。
   @Environment(\.colorScheme) private var systemColorScheme
   #if os(iOS)
+    /// 起動の画面が消えたか。全画面の広告で根の画面が出直しても、もう一度は出さない。
+    @State private var splashFinished = false
     /// OS の文字サイズ。Flutter 版と同じ倍率に直して配る(TextScale)。
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// シートの下端のバナーの先読み。シートは重ね層(AppOverlayHost)に出るので、タブの殻ではなくここで持つ。
@@ -25,7 +27,21 @@ struct RootView: View {
 
   var body: some View {
     content
+      #if os(iOS)
+        // シート・ダイアログを出している間は、後ろの画面を読み上げの対象から外す(標準の sheet・alert と同じ)。
+        .accessibilityHidden(model.overlay.sheet != nil || !model.overlay.dialogs.isEmpty)
+      #endif
       .overlay { AppOverlayHost(overlay: model.overlay) }
+      #if os(iOS)
+        .overlay {
+          if !splashFinished {
+            MobileSplashView(isReady: isReadyToShow) {
+              splashFinished = true
+              model.splashFinished.fire()
+            }
+          }
+        }
+      #endif
       .environment(\.appOverlay, model.overlay)
       .environment(\.analytics, model.analytics)
       .environment(\.purchase, model.purchase)
@@ -56,13 +72,23 @@ struct RootView: View {
       .preferredColorScheme(model.settings.appearance.colorScheme)
   }
 
+  #if os(iOS)
+    /// 起動の画面の下に、見せられる画面ができたか。
+    private var isReadyToShow: Bool {
+      switch model.phase {
+      case .loading: false
+      case .failed: true
+      // 一覧を読めなかったときも(原因はログに残す)、起動の画面のまま止まらないようにする。
+      case .ready(let session): session.words.isLoaded || session.words.loadFailed
+      }
+    }
+  #endif
+
   private var isDark: Bool { model.settings.appearance.isDark(system: systemColorScheme) }
 
   /// 画面に使うテーマカラー(決め方は ThemeColor.displayed)。
   private var themeColor: ThemeColor {
-    let purchase = model.purchase
-    return ThemeColor.displayed(
-      selected: model.settings.themeColor, proUnlocked: purchase.isProUnlockedKnown ? purchase.proUnlocked : nil)
+    ThemeColor.displayed(selected: model.settings.themeColor, proUnlocked: model.purchase.likelyProUnlocked)
   }
 
   /// 発音を聞かせる(設定の声で鳴らすか、Google 翻訳を開く)。
@@ -95,8 +121,11 @@ struct RootView: View {
   private var content: some View {
     switch model.phase {
     case .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      #if os(iOS)
+        MobileLoadingIndicator()
+      #else
+        MacStartupMark()
+      #endif
     case .failed(let failure):
       StartupFailureView(failure: failure, model: model)
     case .ready(let session):
@@ -195,6 +224,25 @@ struct RootView: View {
         await ReminderPromptDialog.show(overlay: overlay)
         return true
       }
+    }
+  }
+#endif
+
+#if os(macOS)
+  /// 起動の読み込みが長引いたときだけ出す印。ふだんは一瞬で終わるので、すぐには出さない(ちらついて見えるため)。
+  /// macOS のアプリは起動画面を出さないのがふつうなので、iOS のように見せるための待ちは入れない。
+  private struct MacStartupMark: View {
+    @Environment(\.colors) private var colors
+    @State private var isVisible = false
+
+    var body: some View {
+      WordCardsMark(size: 150, color: colors.accent)
+        .opacity(isVisible ? 1 : 0)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .task {
+          try? await Task.sleep(for: .milliseconds(400))
+          withAnimation(.easeOut(duration: 0.2)) { isVisible = true }
+        }
     }
   }
 #endif

@@ -170,6 +170,90 @@
         }
       }
     },
+    "addWordYourselfDetail" : {
+      "comment" : "0 語の画面の「自分で登録」に添える説明(iOS)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translations and examples are filled in automatically"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La traducción y los ejemplos se completan automáticamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La traduction et les exemples sont remplis automatiquement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訳や例文は自動で入力されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뜻과 예문은 자동으로 입력돼요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻譯和例句會自動填入"
+          }
+        }
+      }
+    },
+    "adLabel" : {
+      "comment" : "広告の案内の絵(MobileAdArt)の中で、広告に付ける札",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuncio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "광고"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "廣告"
+          }
+        }
+      }
+    },
     "appearanceDark" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -416,48 +500,6 @@
         }
       }
     },
-    "autoFillBadge" : {
-      "comment" : "自動取得できた項目のラベル横のバッジ。ボタンの autoFill と同じ語で済む言語でも、バッジに収まる短さを優先して別に持つ",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auto-fill"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autocompletado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatique"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動入力"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자동 입력"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動填入"
-          }
-        }
-      }
-    },
     "back" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -660,6 +702,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "學習中卡片的排列方式"
+          }
+        }
+      }
+    },
+    "cardPreviewMeaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traducción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduction"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訳"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뜻"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻譯"
+          }
+        }
+      }
+    },
+    "cardPreviewPronunciation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronunciation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronunciación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prononciation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発音"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "발음"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發音"
           }
         }
       }
@@ -1308,6 +1432,173 @@
         }
       }
     },
+    "discardConfirmCancel" : {
+      "comment" : "破棄の確認の取りやめボタン",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Editing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir editando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集を続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속 편집"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續編輯"
+          }
+        }
+      }
+    },
+    "discardConfirmOk" : {
+      "comment" : "破棄の確認の実行ボタン",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破棄"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捨棄"
+          }
+        }
+      }
+    },
+    "discardConfirmTitle" : {
+      "comment" : "保存していない入力があるときに、登録・編集シートを閉じる前の確認",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar los cambios?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner les modifications ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力した内容を破棄しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력한 내용을 삭제할까요?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要捨棄輸入的內容嗎？"
+          }
+        }
+      }
+    },
+    "edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯"
+          }
+        }
+      }
+    },
     "editEllipsis" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1474,6 +1765,90 @@
         }
       }
     },
+    "emptyLearningTitle" : {
+      "comment" : "0 語の画面の見出し(登録はあるが学習中が 0 語。iOS)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No words in progress"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay palabras en estudio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun mot en cours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習中の単語はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "학습 중인 단어가 없어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前沒有學習中的單字"
+          }
+        }
+      }
+    },
+    "emptyNoWordsTitle" : {
+      "comment" : "0 語の画面の見出し(登録が 0 語。iOS)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No words yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay palabras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun mot pour l’instant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語がまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 단어가 없어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有單字"
+          }
+        }
+      }
+    },
     "errorDuplicate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1511,6 +1886,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」已經新增過了。"
+          }
+        }
+      }
+    },
+    "errorEmptyMeaning" : {
+      "comment" : "訳が空のまま保存しようとしたとき。%@ は訳の言語の短い名前(日本語など)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please enter the translation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe la traducción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veuillez saisir la traduction."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@訳を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 뜻을 입력해 주세요."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入%@翻譯。"
           }
         }
       }
@@ -2258,6 +2675,48 @@
         }
       }
     },
+    "groupActions" : {
+      "comment" : "iOS のグループの行の「…」の読み上げ。%@ はグループ名",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options for “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options de « %@ »"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の操作"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 그룹 옵션"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」的選項"
+          }
+        }
+      }
+    },
     "groupNameDuplicate" : {
       "comment" : "同じ名前のグループがある",
       "extractionState" : "manual",
@@ -2385,7 +2844,7 @@
       }
     },
     "groupsEmpty" : {
-      "comment" : "グループの編集画面で、グループが 1 つも無い",
+      "comment" : "グループの編集画面で、グループが 1 つも無い(macOS)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3083,43 +3542,85 @@
         }
       }
     },
+    "learnedNotice" : {
+      "comment" : "学習中のカードの「覚えた」の直後に出す知らせ。横に「元に戻す」が並ぶので短くする",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” learned"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» aprendida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » appris"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を覚えました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 암기 완료"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已學會"
+          }
+        }
+      }
+    },
     "learningEmpty" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No words in progress.\nAdd some words to get started."
+            "value" : "No words in progress."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay palabras en estudio.\nAñade algunas palabras para empezar."
+            "value" : "No hay palabras en estudio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun mot en cours.\nAjoutez des mots pour commencer."
+            "value" : "Aucun mot en cours."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習中の単語はありません。\n単語を登録しましょう。"
+            "value" : "学習中の単語はありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "학습 중인 단어가 없어요.\n단어를 등록해 보세요."
+            "value" : "학습 중인 단어가 없어요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前沒有學習中的單字。\n來新增單字吧。"
+            "value" : "目前沒有學習中的單字。"
           }
         }
       }
@@ -3468,6 +3969,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "標記為已學會"
+          }
+        }
+      }
+    },
+    "markLearning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move back to Learning"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a Aprendiendo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre en cours d'apprentissage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習中に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "학습 중으로 되돌리기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移回學習中"
           }
         }
       }
@@ -4840,6 +5382,129 @@
         }
       }
     },
+    "proArtGroupFood" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuisine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "料理"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요리"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "料理"
+          }
+        }
+      }
+    },
+    "proArtGroupTravel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viajes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行"
+          }
+        }
+      }
+    },
+    "proArtGroupWork" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업무"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作"
+          }
+        }
+      }
+    },
     "proCoffeeNote" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5210,47 +5875,6 @@
         }
       }
     },
-    "proHighlightCountDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Answer up to %lld questions in one quiz."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Responde hasta %lld preguntas en un solo quiz."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Répondez à %lld questions maximum en un seul quiz."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1回に最大%lld問まで解けます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한 번에 최대 %lld문제까지 풀 수 있어요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次最多可作答 %lld 題。"
-          }
-        }
-      }
-    },
     "proHighlightGroup" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5288,47 +5912,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建立群組"
-          }
-        }
-      }
-    },
-    "proHighlightGroupDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sort words into groups however you like."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Organiza tus palabras en grupos como prefieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Classez vos mots en groupes comme vous le souhaitez."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "単語を好きなまとまりに分けられます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "단어를 원하는 대로 묶을 수 있어요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可依喜好將單字分組。"
           }
         }
       }
@@ -5534,47 +6117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更換主題色"
-          }
-        }
-      }
-    },
-    "proHighlightThemeColorDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the app’s color from %lld options."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige el color de la app entre %lld opciones."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez la couleur de l’app parmi %lld options."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アプリの色を%lld色から選べます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앱 색상을 %lld가지 중에서 고를 수 있어요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可從 %lld 種顏色中選擇 App 的主題色。"
           }
         }
       }
@@ -6030,6 +6572,129 @@
         }
       }
     },
+    "quizForgotWords" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgotten words"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras olvidadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots oubliés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘れていた単語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잊어버린 단어"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘記的單字"
+          }
+        }
+      }
+    },
+    "quizResultForgot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oubliés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘れていた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잊어버렸어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘記了"
+          }
+        }
+      }
+    },
+    "quizResultRemembered" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remembered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retenus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覚えている"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기억해요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記得"
+          }
+        }
+      }
+    },
     "sectionPronunciation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6152,6 +6817,90 @@
           }
         }
       }
+    },
+    "proSettingsSummary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ads, theme colors, groups and more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin anuncios, colores, grupos y más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans pub, couleurs, groupes et plus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告の非表示・テーマカラー・グループなど"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "광고 제거, 테마 색상, 그룹 등"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏廣告、主題色、群組等"
+          }
+        }
+      },
+      "comment" : "設定の Pro の欄の 2 行目(iOS)"
+    },
+    "proSettingsSummaryMac" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme colors, quiz sources, groups and more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores, fuentes del quiz, grupos y más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleurs, sources du quiz, groupes et plus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマカラー・クイズの出題元・グループなど"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테마 색상, 퀴즈 출제 범위, 그룹 등"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主題色、測驗出題範圍、群組等"
+          }
+        }
+      },
+      "comment" : "設定の Pro の欄の 2 行目(macOS。広告が無い)"
     },
     "proUpgradeTitle" : {
       "extractionState" : "manual",
@@ -7217,13 +7966,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las palabras"
+            "value" : "Todas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les mots"
+            "value" : "Tous"
           }
         },
         "ja" : {
@@ -7505,7 +8254,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En estudio"
+            "value" : "Aprendiendo"
           }
         },
         "fr" : {
@@ -7848,89 +8597,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增"
-          }
-        }
-      }
-    },
-    "registrationIntro" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter an English word to fill in its pronunciation, translation and examples."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe una palabra en inglés para completar su pronunciación, traducción y ejemplos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez un mot anglais pour remplir sa prononciation, sa traduction et des exemples."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "英単語を入れると、発音・訳・例文を自動で入力します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "영어 단어를 입력하면 발음, 뜻, 예문을 자동으로 채워요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "輸入英文單字，就會自動填入音標、翻譯和例句。"
-          }
-        }
-      }
-    },
-    "registrationIntroDefinition" : {
-      "comment" : "訳の言語が英語の語義のときの登録画面の説明(registrationIntro の代わり)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter an English word to fill in its pronunciation, definition and examples."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe una palabra en inglés para completar su pronunciación, definición y ejemplos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez un mot anglais pour remplir sa prononciation, sa définition et des exemples."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "英単語を入れると、発音・語義・例文を自動で入力します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "영어 단어를 입력하면 발음, 뜻풀이, 예문을 자동으로 채워요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "輸入英文單字，就會自動填入音標、釋義和例句。"
           }
         }
       }
@@ -8718,47 +9384,6 @@
         }
       }
     },
-    "sectionAppearance" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appearance"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apariencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apparence"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外観"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "화면"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外觀"
-          }
-        }
-      }
-    },
     "sectionAuthorApps" : {
       "comment" : "日本語の画面でだけ出す",
       "extractionState" : "manual",
@@ -8961,89 +9586,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "學習"
-          }
-        }
-      }
-    },
-    "sectionNotifications" : {
-      "comment" : "設定の「通知」の欄の見出し(iOS)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notificaciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "알림"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知"
-          }
-        }
-      }
-    },
-    "sectionSupport" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Support"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayuda"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assistance"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サポート"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지원"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支援"
           }
         }
       }
@@ -9254,88 +9796,6 @@
         }
       }
     },
-    "showMeaningWithLanguage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show translation"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar traducción"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher la traduction"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@訳を表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 뜻 보기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "顯示%@翻譯"
-          }
-        }
-      }
-    },
-    "sidebarSavedLocally" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved on this Mac"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado en este Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistré sur ce Mac"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカル DB に保存済み"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 Mac에 저장됨"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已儲存在這台 Mac"
-          }
-        }
-      }
-    },
     "sidebarTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9430,7 +9890,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aprendidas → En estudio"
+            "value" : "Aprendidas → Aprendiendo"
           }
         },
         "fr" : {
@@ -9471,7 +9931,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En estudio → Aprendidas"
+            "value" : "Aprendiendo → Aprendidas"
           }
         },
         "fr" : {
@@ -10950,37 +11410,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "English Vocab is supported by ads.\n\nIf you choose [Allow] on the next screen, you’ll see ads that better match your interests."
+            "value" : "English Vocab is supported by ads so you can use it for free.\n\nIf you choose [Allow] on the next screen, you’ll see ads that better match your interests."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vocab Inglés se mantiene gracias a los anuncios.\n\nSi eliges [Permitir] en la siguiente pantalla, verás anuncios más acordes con tus intereses."
+            "value" : "Vocab Inglés se mantiene gracias a los anuncios para que puedas usarla gratis.\n\nSi eliges [Permitir] en la siguiente pantalla, verás anuncios más acordes con tus intereses."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vocab Anglais est financé par la publicité.\n\nSi vous choisissez [Autoriser] sur l’écran suivant, vous verrez des publicités plus proches de vos centres d’intérêt."
+            "value" : "Vocab Anglais est financé par la publicité pour que vous puissiez l’utiliser gratuitement.\n\nSi vous choisissez [Autoriser] sur l’écran suivant, vous verrez des publicités plus proches de vos centres d’intérêt."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "シンプル英単語帳は、広告の収益で運営しています。\n\n次の画面で［許可］を選ぶと、興味・関心に合った広告が表示されるようになります。"
+            "value" : "シンプル英単語帳は、無料でお使いいただけるよう、広告の収益で運営しています。\n\n次の画面で［許可］を選ぶと、興味・関心に合った広告が表示されるようになります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영어 단어장은 광고 수익으로 운영돼요.\n\n다음 화면에서 [허용]을 선택하면 관심사에 더 잘 맞는 광고가 표시돼요."
+            "value" : "영어 단어장은 무료로 사용하실 수 있도록 광고 수익으로 운영돼요.\n\n다음 화면에서 [허용]을 선택하면 관심사에 더 잘 맞는 광고가 표시돼요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "英文單字本仰賴廣告收益營運。\n\n在下一個畫面選擇［允許］後，就會顯示更符合你興趣的廣告。"
+            "value" : "為了讓你免費使用，英文單字本仰賴廣告收益營運。\n\n在下一個畫面選擇［允許］後，就會顯示更符合你興趣的廣告。"
           }
         }
       }
@@ -11075,37 +11535,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New words are translated into this language. Words you've already added keep their translations."
+            "value" : "Words you've already added keep their translations."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las palabras nuevas se traducen a este idioma. Las palabras que ya añadiste conservan su traducción."
+            "value" : "Las palabras que ya añadiste conservan su traducción."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les nouveaux mots sont traduits dans cette langue. Les mots déjà ajoutés gardent leur traduction."
+            "value" : "Les mots déjà ajoutés gardent leur traduction."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しく登録する単語の訳を、この言語で取得します。\n登録済みの単語の訳は変わりません。"
+            "value" : "登録済みの単語の訳は変わりません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새로 등록하는 단어의 뜻을 이 언어로 가져와요.\n이미 등록한 단어의 뜻은 바뀌지 않아요."
+            "value" : "이미 등록한 단어의 뜻은 바뀌지 않아요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新增單字時會以這個語言取得翻譯。\n已新增的單字翻譯不會改變。"
+            "value" : "已新增的單字翻譯不會改變。"
           }
         }
       }
@@ -11655,6 +12115,48 @@
         }
       }
     },
+    "undo" : {
+      "comment" : "「覚えた」を取り消すボタン",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshacer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 취소"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復原"
+          }
+        }
+      }
+    },
     "version" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11692,48 +12194,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本"
-          }
-        }
-      }
-    },
-    "whatsNewClosing" : {
-      "comment" : "変更点のダイアログで、箇条書きのあとに置く結びの一文。アプリ名はホーム画面の名前にそろえる",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thank you for using English Vocab."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gracias por usar Vocab Inglés."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci d'utiliser Vocab Anglais."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからもシンプル英単語帳をよろしくお願いします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앞으로도 영어 단어장을 잘 부탁드려요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今後也請多多支持英文單字本。"
           }
         }
       }
@@ -11984,7 +12444,7 @@
       }
     },
     "wordSetCefrNote" : {
-      "comment" : "単語セットのシートの下に添える CEFR の説明(iOS)",
+      "comment" : "単語セットのシートの下に添える CEFR の説明(macOS)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -12062,6 +12522,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從單字集"
+          }
+        }
+      }
+    },
+    "wordSetFromDetail" : {
+      "comment" : "0 語の画面の「単語セットから」に添える説明(iOS)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a batch of words by level"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade varias palabras a la vez por nivel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez plusieurs mots à la fois, par niveau"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベル別の単語をまとめて追加できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레벨별 단어를 한꺼번에 추가할 수 있어요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可依程度一次新增多個單字"
           }
         }
       }

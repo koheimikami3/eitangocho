@@ -44,7 +44,9 @@
 
     private func bookmarkButton(isOn: Bool) -> some View {
       MobilePressable(action: { toggle(WordGroup.bookmarkID) }) { _ in
-        BookmarkIcon(filled: isOn, color: isOn ? Color.white : palette.text, height: Self.iconSize)
+        // 外形が同じでも、線だけの形は塗りより小さく見えるので、線のときを一回り大きくして揃って見えるようにする。
+        BookmarkIcon(
+          filled: isOn, color: isOn ? Color.white : palette.text, height: isOn ? Self.iconSize : Self.iconSize + 1.5)
           .frame(width: Self.diameter, height: Self.diameter)
           .modifier(MobileFilterChipFill(isOn: isOn))
       }

@@ -46,7 +46,7 @@
         }
         .frame(height: px(26))
         AppText(String(format: "%.1fx", clamped), style: AppTextStyle(size: 12))
-          .foregroundStyle(colors.textMuted)
+          .foregroundStyle(colors.textSecondary)
           .frame(width: px(34), alignment: .trailing)
       }
       .padding(px(SettingsRowStyle.padding))

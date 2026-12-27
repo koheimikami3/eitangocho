@@ -57,19 +57,15 @@
     }
 
     private var levels: some View {
-      VStack(alignment: .leading, spacing: 8) {
-        MobileSettingsSection(title: nil) {
-          ForEach(WordSetLevel.allCases, id: \.self) { level in
-            MobileWordSetRow(
-              label: String(localized: level.label), detail: String(localized: level.detail), examples: level.examples,
-              remaining: model.remaining[level]
-            ) {
-              open(level)
-            }
+      MobileSettingsSection(title: nil) {
+        ForEach(WordSetLevel.allCases, id: \.self) { level in
+          MobileWordSetRow(
+            label: String(localized: level.label), detail: String(localized: level.detail), examples: level.examples,
+            remaining: model.remaining[level]
+          ) {
+            open(level)
           }
         }
-        // レベル名の A1〜C2 が何の基準かを添える(CEFR を知らない人には記号にしか見えないため)
-        MobileSettingsCaption(text: String(localized: .wordSetCefrNote))
       }
       .padding(contentPadding)
     }

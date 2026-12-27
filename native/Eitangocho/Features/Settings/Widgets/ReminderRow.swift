@@ -2,12 +2,12 @@
   import AppKit
   import SwiftUI
 
-  /// macOS 版の設定の「通知」の欄(今は学習のリマインダーのトグル 1 つ。iOS の MobileReminderRows と同じ)。
+  /// macOS 版の設定の「学習のリマインダー」の行(iOS の MobileReminderRow と同じ)。
   ///
   /// トグルは「設定でオン かつ OS が許可」のときだけオンに見せる。実際に届くかどうかと合わせるため
   /// (OS で拒否されているのにオンに見えると、届かない理由が分からない)。OS の許可はシステム設定で変わりうるので、
   /// アプリが前面に戻るたびに読み直す(macOS の scenePhase はほかのアプリへ切り替えても active のままのため)。
-  struct ReminderRows: View {
+  struct ReminderRow: View {
     let client: any NotificationClient
     let scheduler: ReminderScheduler
     let settings: SettingsStore
@@ -18,15 +18,11 @@
     @State private var authorization: NotificationAuthorization?
 
     var body: some View {
-      SettingsSection(title: String(localized: .sectionNotifications)) {
-        SettingsCard {
-          SettingsToggleRow(
-            label: String(localized: .studyReminder),
-            value: settings.reminderEnabled && authorization == .authorized
-          ) { isOn in
-            Task { await toggle(isOn) }
-          }
-        }
+      SettingsToggleRow(
+        label: String(localized: .studyReminder),
+        value: settings.reminderEnabled && authorization == .authorized
+      ) { isOn in
+        Task { await toggle(isOn) }
       }
       .task { authorization = await client.authorization() }
       .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -66,14 +62,14 @@
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-      AppDialogSurface(cornerRadius: 13) {
-        VStack(spacing: 0) {
-          AppText(.notificationsDeniedTitle, style: AppTextStyle(size: 15, weight: .w700))
+      AppDialogSurface(cornerRadius: 14) {
+        VStack(alignment: .leading, spacing: 0) {
+          AppText(.notificationsDeniedTitle, style: AppTextStyle(size: 19, weight: .w700))
             .foregroundStyle(colors.textPrimary)
           Spacer().frame(height: px(8))
-          AppText(.notificationsDeniedBodyMac, style: AppTextStyle(size: 12))
+          AppText(.notificationsDeniedBodyMac, style: AppTextStyle(size: 13, height: 1.6))
             .foregroundStyle(colors.textSecondary)
-          Spacer().frame(height: px(12))
+          Spacer().frame(height: px(20))
           HStack(spacing: px(10)) {
             AppOutlinedButton(label: String(localized: .cancel), expands: true, action: dismiss)
             AppFilledButton(label: String(localized: .openSystemSettings), expands: true) {
@@ -83,7 +79,7 @@
             }
           }
         }
-        .multilineTextAlignment(.center)
+        .multilineTextAlignment(.leading)
         .frame(width: px(380))
         .padding(px(24))
       }

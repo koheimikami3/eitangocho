@@ -25,7 +25,9 @@
     @State private var partsOfSpeech: Set<PartOfSpeech>
     /// 入れている利用者のグループの ID(ブックマークは除く。ブックマークは右上の 🔖 で即時に書く)。
     @State private var groupIds: Set<String>
-    @State private var errorMessage: String?
+    @State private var saveError: WordRegistrationModel.RegistrationError?
+    @FocusState private var wordFocused: Bool
+    @FocusState private var meaningFocused: Bool
 
     init(word: Word, store: WordStore, language: TranslationLanguage, dismiss: @escaping () -> Void) {
       self.word = word
@@ -53,66 +55,91 @@
 
     var body: some View {
       let languageLabel = String(localized: language.shortLabel)
+      let message = { (field: WordFormError.Field) in formError?.field == field ? formError?.message(language) : nil }
       // ブックマークは「保存」を待たず、押した時点で書く(閉じたときに付いたか迷わないように)。
       // 付け外しは一覧の値で見る(このシートが受け取った word は開いた時点の写しなので)。
       let current = store.words.first { $0.id == word.id } ?? word
-      MobileSheet(
-        title: String(localized: .editWordTitle), leftLabel: String(localized: .cancel), onLeft: dismiss,
-        rightLabel: String(localized: .save), onRight: { Task { await save() } },
-        headerAccessory: AnyView(
-          MobileSheetBookmarkButton(isBookmarked: current.isBookmarked) { value in
-            Task { await store.setBookmarked(current, value, screen: .wordEdit) }
-          }),
-        reachesTop: true
-      ) {
-        VStack(alignment: .leading, spacing: 0) {
-          MobileFormRows {
-            // 登録シートと同じく単語と IPA を 1 行に並べ、長い句・IPA は欄の中で横に流す。
-            HStack(alignment: .top, spacing: 14) {
-              MobileLabeledField(label: String(localized: .fieldWord), text: $wordText, asciiKeyboard: true, correction: false)
-                .frame(maxWidth: .infinity)
-              // IPA は ASCII ではないので英字キーボードにしない。
-              MobileLabeledField(label: String(localized: .fieldIpa), text: $ipa)
-                .frame(maxWidth: .infinity)
-            }
-            MobileLabeledField(label: String(localized: language.meaningFieldLabel), text: $meaning, lineLimit: 1...Int.max)
-            VStack(alignment: .leading, spacing: 7) {
-              MobileFieldLabel(label: String(localized: .fieldPartsOfSpeech))
-              MobilePosChipSelector(selected: partsOfSpeech) { pos in
-                if partsOfSpeech.contains(pos) { partsOfSpeech.remove(pos) } else { partsOfSpeech.insert(pos) }
+      ScrollViewReader { scroll in
+        MobileSheet(
+          title: String(localized: .editWordTitle), leftLabel: String(localized: .cancel),
+          onLeft: { overlay?.requestDismissSheet() },
+          rightLabel: String(localized: .save), onRight: { Task { await save(scroll) } },
+          headerAccessory: AnyView(
+            MobileSheetBookmarkButton(isBookmarked: current.isBookmarked) { value in
+              Task { await store.setBookmarked(current, value, screen: .wordEdit) }
+            }),
+          reachesTop: true
+        ) {
+          VStack(alignment: .leading, spacing: 0) {
+            MobileFormRows {
+              // 登録シートと同じく単語と IPA を 1 行に並べ、長い句・IPA は欄の中で横に流す。
+              HStack(alignment: .top, spacing: 14) {
+                MobileLabeledField(
+                  label: String(localized: .fieldWord), text: $wordText, asciiKeyboard: true, correction: false,
+                  focus: $wordFocused, error: message(.word))
+                  .id(WordFormError.Field.word)
+                  .frame(maxWidth: .infinity)
+                // IPA は ASCII ではないので英字キーボードにしない。
+                MobileLabeledField(label: String(localized: .fieldIpa), text: $ipa)
+                  .frame(maxWidth: .infinity)
               }
-            }
-            MobileLabeledField(
-              label: String(localized: .fieldExampleEn), text: $exampleEn, lineLimit: 2...Int.max, asciiKeyboard: true)
-            if showsExampleTranslation {
               MobileLabeledField(
-                label: String(localized: .fieldExampleTranslation(languageLabel)), text: $exampleTranslation,
-                lineLimit: 2...Int.max)
-            }
-            MobileLabeledField(label: String(localized: .fieldNote), text: $note, lineLimit: 2...Int.max)
-            // 無料の人にも出す(「＋ 新しいグループ」から Pro の案内に進めるよう、機能があることを見せる)。
-            VStack(alignment: .leading, spacing: 7) {
-              MobileFieldLabel(label: String(localized: .groupsTitle))
-              MobileGroupChipSelector(groups: store.groups, selected: groupIds) { group in
-                if groupIds.contains(group.id) { groupIds.remove(group.id) } else { groupIds.insert(group.id) }
-              } onAdd: {
-                MobileGroupNameDialog.presentCreate(store: store, screen: .wordEdit, purchase: purchase, overlay: overlay) { created in
-                  groupIds.insert(created.id)
+                label: String(localized: language.meaningFieldLabel), text: $meaning, lineLimit: 1...Int.max,
+                focus: $meaningFocused, error: message(.meaning))
+                .translationGlyphs(code: word.translationLanguage)
+                .id(WordFormError.Field.meaning)
+              VStack(alignment: .leading, spacing: 7) {
+                MobileFieldLabel(label: String(localized: .fieldPartsOfSpeech))
+                MobilePosChipSelector(selected: partsOfSpeech) { pos in
+                  if partsOfSpeech.contains(pos) { partsOfSpeech.remove(pos) } else { partsOfSpeech.insert(pos) }
+                }
+              }
+              MobileLabeledField(
+                label: String(localized: .fieldExampleEn), text: $exampleEn, lineLimit: 2...Int.max, asciiKeyboard: true)
+              if showsExampleTranslation {
+                MobileLabeledField(
+                  label: String(localized: .fieldExampleTranslation(languageLabel)), text: $exampleTranslation,
+                  lineLimit: 2...Int.max)
+                  .translationGlyphs(code: word.translationLanguage)
+              }
+              MobileLabeledField(label: String(localized: .fieldNote), text: $note, lineLimit: 2...Int.max)
+              // 無料の人にも出す(「＋ 新しいグループ」から Pro の案内に進めるよう、機能があることを見せる)。
+              VStack(alignment: .leading, spacing: 7) {
+                MobileFieldLabel(label: String(localized: .groupsTitle))
+                MobileGroupChipSelector(groups: store.groups, selected: groupIds) { group in
+                  if groupIds.contains(group.id) { groupIds.remove(group.id) } else { groupIds.insert(group.id) }
+                } onAdd: {
+                  MobileGroupNameDialog.presentCreate(store: store, screen: .wordEdit, purchase: purchase, overlay: overlay) { created in
+                    groupIds.insert(created.id)
+                  }
                 }
               }
             }
+            deleteButton
+              .padding(.top, 24)
           }
-          if let errorMessage {
-            AppText(errorMessage, style: AppTextStyle(size: 12))
-              .foregroundStyle(palette.danger)
-              .padding(.top, 14)
-          }
-          deleteButton
-            .padding(.top, 24)
+        } footer: {
+          MobileSheetBannerAd()
         }
-      } footer: {
-        MobileSheetBannerAd()
+        .onAppear { overlay?.sheetHasUnsavedChanges = { hasUnsavedChanges } }
       }
+    }
+
+    /// 開いてから書き換えたか(ブックマークは押した時点で書くので見ない)。
+    private var hasUnsavedChanges: Bool {
+      wordText != word.word || ipa != word.ipa || meaning != word.meaning || exampleEn != word.exampleEn
+        || exampleTranslation != word.exampleTranslation || note != word.note
+        || partsOfSpeech != Set(word.partsOfSpeech) || groupIds != Self.userGroupIds(word)
+    }
+
+    private var formError: WordFormError? {
+      WordFormError.resolve(saveError, word: wordText, meaning: meaning)
+    }
+
+    /// 保存を止め、直す欄へ移す。
+    private func reject(_ error: WordRegistrationModel.RegistrationError, _ scroll: ScrollViewProxy) {
+      saveError = error
+      formError?.moveFocus(word: $wordFocused, meaning: $meaningFocused, scroll: scroll, language: language)
     }
 
     private var deleteButton: some View {
@@ -139,16 +166,16 @@
       return store.groups.map(\.id).filter(groupIds.contains)
     }
 
-    private func save() async {
+    private func save(_ scroll: ScrollViewProxy) async {
       let headword = normalizeHeadword(wordText)
       let trimmedMeaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !headword.isEmpty, !trimmedMeaning.isEmpty else {
-        errorMessage = String(localized: .errorRequiredFields(String(localized: language.shortLabel)))
+        reject(.requiredFields, scroll)
         return
       }
       // 単語名を既存の単語に書き換えられると重複ができるため、登録時と同じく止める(自分自身は除く)。
       if let duplicate = await store.duplicate(of: headword, excluding: word.id) {
-        errorMessage = String(localized: .errorDuplicate(duplicate.word))
+        reject(.duplicate(duplicate.word), scroll)
         return
       }
       // 書けなかったら閉じない(閉じると入力が失われる)。

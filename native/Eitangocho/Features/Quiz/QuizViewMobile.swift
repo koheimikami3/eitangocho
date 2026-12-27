@@ -21,21 +21,25 @@
     @Environment(\.purchase) private var purchase
     @Environment(\.quizRectanglePreloader) private var rectanglePreloader
     @Environment(\.quizInterstitial) private var interstitial
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-      Group {
+      // 始めるときに入口と 1 問目が重なって入れ替わるので、同じ場所に重ねる。
+      ZStack {
         if quiz.phase == .active, let word = quiz.current {
           // 出題中はスクロールさせず、カードを画面の高さいっぱいに広げる(長い中身はカードの中でスクロール)。
           MobileActiveQuiz(
-            quiz: quiz, word: word, direction: settings.quizDirection, roundLabel: quiz.roundLabel, onAnswer: answer,
-            onQuit: { quiz.showEntrance() }
+            quiz: quiz, word: word, direction: settings.quizDirection, roundLabel: quiz.roundLabel,
+            onAnswer: answer, onQuit: { quiz.showEntrance() }
           )
           .padding(20)
+          .transition(startTransition)
         } else {
-          // 結果・空の案内は縦中央に置き、背が伸びたときはスクロールにする。入口は上に寄せる。
+          // 空の案内と広告の前の案内は縦中央に置く。結果は見出しを右上の × と同じ段に置くため、入口は次の理由で上に寄せる。
           // 中央に置くと、Pro の案内のダイアログでタブバー上のバナーが隠れて下の余白が変わったときに、
           // 入口全体が上下に動いてしまうため。
-          let alignment: Alignment = quiz.phase == .entrance && quiz.hasAnyWords ? .top : .center
+          let alignment: Alignment = quiz.phase == .done
+            ? (interstitial?.isHoldingResult == true ? .center : .top) : (quiz.hasAnyWords ? .top : .center)
           GeometryReader { geometry in
             ScrollView {
               content
@@ -45,6 +49,7 @@
             // 収まっているときは引っぱっても動かさない(スクロールは画面より高いときだけ)。
             .scrollBounceBehavior(.basedOnSize)
           }
+          .transition(.opacity)
         }
       }
       // 結果の画面の右上の ×(入口へ戻る)。出題中の × と同じ位置・見た目にする(3.5.0 で「条件を変える」のボタンの代わり)。
@@ -56,18 +61,29 @@
       }
       // 答えている間に、結果の画面のレクタングルとインタースティシャルを読み込んでおく
       // (レクタングルは幅に関わらず同じ大きさなので幅は使わない)。
-      .onChange(of: quiz.phase == .active, initial: true) { _, active in
-        guard active, let ads, let purchase else { return }
+      // 読み込みの始まりは一瞬画面を止めるので、1 問目の画面に切り替わってから少し待つ。
+      .task(id: quiz.phase == .active) {
+        guard quiz.phase == .active, let ads, let purchase else { return }
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
         rectanglePreloader?.prepare(width: 0, ads: ads, purchase: purchase)
         interstitial?.prepare(ads: ads, purchase: purchase)
       }
+    }
+
+    /// 始めるボタンを押したときの 1 問目の出方。入口が薄れるのに重ねて、少し小さい所からふわっと出る。
+    /// 動くのは始めるボタンが `withAnimation` で包んだときだけで、× で戻るときなどはすぐ切り替わる。
+    /// 「視差効果を減らす」の人には、大きさを変えずに薄れて入れ替わるだけにする。
+    private var startTransition: AnyTransition {
+      .opacity.combined(with: .scale(scale: reduceMotion ? 1 : 0.96))
     }
 
     @ViewBuilder
     private var content: some View {
       switch quiz.phase {
       case .entrance:
-        MobileQuizEntrance(quiz: quiz, settings: settings, onRegister: onRegister, onAddWordSet: onAddWordSet)
+        MobileQuizEntrance(
+          quiz: quiz, settings: settings, onRegister: onRegister, onAddWordSet: onAddWordSet)
       case .done:
         // インタースティシャルを出している間は、結果の画面(とそのレクタングル)を作らない。
         if interstitial?.isHoldingResult == true {
@@ -99,7 +115,7 @@
   }
 
   /// 解き終えてからインタースティシャルが出るまでの案内。空の画面のまま急に広告が出ると、
-  /// 押したものが効かなかったように見えるため、回るインジケーターと一言を出しておく。
+  /// 押したものが効かなかったように見えるため、読み込み中の印と一言を出しておく。
   private struct MobileQuizAdNotice: View {
     @Environment(\.palette) private var palette
 
@@ -107,7 +123,7 @@
       VStack(spacing: 14) {
         MobileSpinner()
         AppText(.quizShowingAd, style: AppTextStyle(size: 14))
-          .foregroundStyle(palette.textAlpha(50))
+          .foregroundStyle(palette.textAlpha(60))
       }
     }
   }
@@ -122,9 +138,11 @@
       MobilePressable(action: action) {
         Image(systemName: "xmark")
           .font(.system(size: 13, weight: .semibold))
-          .foregroundStyle(palette.textAlpha(45))
-          .frame(width: 32, height: 32)
+          .foregroundStyle(palette.textAlpha(60))
+          .frame(width: 44, height: 44)
           .contentShape(Rectangle())
+          // 押せる範囲は 44pt のまま、場所は 32pt 分だけ取る(周りの配置を動かさない)。
+          .padding(-6)
       }
       .accessibilityLabel(Text(.quizQuit))
     }
@@ -145,7 +163,7 @@
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-      // en→ja: 表面 = 英単語 + IPA、裏面 = 訳。ja→en: 表面 = 訳(IPA なし)、裏面 = 英単語。
+      // en→ja: 表面 = 英単語 + IPA、裏面 = 訳。ja→en: 表面 = 訳、裏面 = 英単語 + IPA。
       let isJaToEn = direction == .jaToEn
       VStack(spacing: 16) {
         VStack(spacing: 4) {
@@ -162,19 +180,23 @@
               .monospacedDigit()
           }
         }
-        .foregroundStyle(palette.textAlpha(45))
+        .foregroundStyle(palette.textAlpha(55))
         // 次の問題へ移るとき、今のカードを山札から払うように左へ飛ばし、後ろのカードを手前に出す(2026-11-12 の試作)。
         // 問題ごとに別のカードとして作り直し(id)、飛んでいく前のカードを上に重ねる(zIndex)。
         ZStack {
           MobileQuizCard(
             front: isJaToEn ? word.meaning : word.word,
-            ipa: isJaToEn ? "" : word.ipa,
+            ipa: word.ipa,
+            answersInEnglish: isJaToEn,
+            partsOfSpeech: word.partsOfSpeech,
             revealed: quiz.revealed,
             back: isJaToEn ? word.word : word.meaning,
             exampleEn: word.exampleEn,
             exampleTranslation: word.exampleTranslation,
+            translationLanguage: word.translationLanguage,
             note: word.note,
-            englishWord: word.word)
+            englishWord: word.word,
+            onReveal: reveal)
           .id(quiz.index)
           .zIndex(-Double(quiz.index))
           .transition(cardTransition)
@@ -184,12 +206,13 @@
         // (0.3 秒・0.55 秒では速すぎた。0.75 秒と見比べて 0.95 秒に決めた。2026-11-12 のユーザー判断)。
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.95), value: quiz.index)
         // 答えの前後でボタンの段の高さを変えない(カードの大きさが変わらないように)。
-        // 「答えを表示」は回答のボタンと同じ位置に重ね、下の一言は答えの前は透明にして場所だけ取る。
+        // 「答えを表示」は回答のボタンと同じ位置に重ね、下の一言は答えの前は透明にして場所だけ取る(出す回だけ)。
         VStack(spacing: 10) {
           ZStack {
             HStack(spacing: 10) {
               MobileSoftButton(
-                label: String(localized: .quizForgot), color: palette.danger, background: palette.dangerSoftButton
+                label: String(localized: .quizForgot), color: palette.accentOnSoft,
+                background: palette.accentSoftButton
               ) {
                 onAnswer(false)
               }
@@ -200,18 +223,27 @@
             .opacity(quiz.revealed ? 1 : 0)
             .allowsHitTesting(quiz.revealed)
             if !quiz.revealed {
-              // 単語が中央から上へ滑らかに上がり、答えがふわっと出るようにする(MobileQuizCard)。
-              MobileFilledButton(label: String(localized: .showAnswer), expands: true) {
-                withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { quiz.reveal() }
-              }
+              MobileFilledButton(label: String(localized: .showAnswer), expands: true, action: reveal)
             }
           }
-          AppText(.quizForgotHint, style: AppTextStyle(size: 11))
-            .foregroundStyle(palette.textAlpha(38))
-            .opacity(quiz.revealed ? 1 : 0)
+          // 学習中の単語は忘れても一覧を移らないので、学習済みの単語のときだけ出す。
+          // 学習中と学習済みが混ざる回では、問題ごとにカードの大きさが変わらないよう場所だけは取っておく。
+          if quiz.questions.contains(where: \.isLearned) {
+            let shown = quiz.revealed && word.isLearned
+            AppText(.quizForgotHint, style: AppTextStyle(size: 11))
+              .foregroundStyle(palette.textAlpha(55))
+              .opacity(shown ? 1 : 0)
+              .accessibilityHidden(!shown)
+          }
         }
       }
       .multilineTextAlignment(.center)
+    }
+
+    /// カードを裏返して答えを見せる(速さは学習中のカードと同じ)。
+    private func reveal() {
+      guard !quiz.revealed else { return }
+      withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.45)) { quiz.reveal() }
     }
 
     /// カードの入れ替わり。今のカードは左へ傾きながら飛んで消え、次のカードは一回り小さい所から手前に出る。

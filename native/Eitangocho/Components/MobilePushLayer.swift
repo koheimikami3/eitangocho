@@ -28,6 +28,11 @@
               // 画面全体で受けて引き始めの位置で振り分ける。
               .simultaneousGesture(isTop ? backGesture(width: proxy.size.width) : nil)
               .transition(.move(edge: .trailing))
+              // 後ろに残っている画面は読み上げの対象から外し、2 本指のスクラブで戻れるようにする。
+              // contain は、中で隠したものを accessibilityHidden(false) が戻さないための区切り。
+              .accessibilityElement(children: .contain)
+              .accessibilityHidden(!isTop)
+              .accessibilityAction(.escape) { overlay.pop() }
           }
         }
       }

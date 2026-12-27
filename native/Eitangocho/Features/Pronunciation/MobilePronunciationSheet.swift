@@ -41,7 +41,7 @@
             .multilineTextAlignment(.center)
           // 一時的な失敗で閉じ直させないよう、その場で引き直せるようにする。
           AppText(.reload, style: AppTextStyle(size: 14, weight: .w600))
-            .foregroundStyle(palette.accent)
+            .foregroundStyle(palette.accentOnSoft)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .contentShape(Rectangle())

@@ -15,7 +15,7 @@
           .foregroundStyle(colors.textPrimary)
           .frame(maxWidth: .infinity, alignment: .leading)
         AppText(value, style: SettingsRowStyle.label)
-          .foregroundStyle(colors.textTertiary)
+          .foregroundStyle(colors.textSecondary)
       }
       .padding(px(SettingsRowStyle.padding))
     }

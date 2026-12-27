@@ -13,8 +13,8 @@
       VStack(alignment: .leading, spacing: 0) {
         // 見出しはカードの外枠ではなく、角丸が終わる位置まで内側に寄せる(iOS のセクションと同じ)。
         AppText(title, style: AppTextStyle(size: 12, weight: .w700))
-          .foregroundStyle(colors.textMuted)
-          .padding(.horizontal, px(AppDimensions.mobileCardRadius))
+          .foregroundStyle(colors.textSecondary)
+          .padding(.horizontal, px(AppDimensions.cardRadius))
         Spacer().frame(height: px(8))
         content()
       }

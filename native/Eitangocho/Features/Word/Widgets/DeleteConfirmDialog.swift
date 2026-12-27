@@ -13,16 +13,16 @@ struct DeleteConfirmDialog: View {
   @Environment(\.uiScale) private var px
 
   var body: some View {
-    AppDialogSurface(cornerRadius: 13) {
-      VStack(spacing: 0) {
-        AppText(.deleteConfirmTitle(word.word), style: AppTextStyle(size: 15, weight: .w700))
+    AppDialogSurface(cornerRadius: 14) {
+      VStack(alignment: .leading, spacing: 0) {
+        AppText(.deleteConfirmTitle(word.word), style: AppTextStyle(size: 19, weight: .w700))
           .foregroundStyle(colors.textPrimary)
-          .multilineTextAlignment(.center)
+          .multilineTextAlignment(.leading)
         Spacer().frame(height: px(8))
-        AppText(.deleteConfirmBody, style: AppTextStyle(size: 12))
+        AppText(.deleteConfirmBody, style: AppTextStyle(size: 13, height: 1.6))
           .foregroundStyle(colors.textSecondary)
-          .multilineTextAlignment(.center)
-        Spacer().frame(height: px(12))
+          .multilineTextAlignment(.leading)
+        Spacer().frame(height: px(20))
         HStack(spacing: px(10)) {
           AppOutlinedButton(label: String(localized: .deleteConfirmCancel), expands: true, action: dismiss)
           AppFilledButton(

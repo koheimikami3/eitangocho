@@ -67,12 +67,12 @@
     @Environment(\.palette) private var palette
 
     /// 広告とカードの縁の間。
-    private static let inset: CGFloat = 8
+    static let inset: CGFloat = 8
 
     var body: some View {
       adView
         .padding(Self.inset)
-        .background(palette.surfaceHeader, in: RoundedRectangle(cornerRadius: AppDimensions.mobileCardRadius))
+        .background(palette.surfaceHeader, in: RoundedRectangle(cornerRadius: 14))
     }
   }
 #endif

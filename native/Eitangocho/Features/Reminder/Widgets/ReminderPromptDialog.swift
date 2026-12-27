@@ -13,20 +13,23 @@
     @Environment(\.uiScale) private var px
 
     var body: some View {
-      AppDialogSurface(cornerRadius: 13) {
+      AppDialogSurface(cornerRadius: 14) {
         VStack(spacing: 0) {
-          AppText(.reminderPromptTitle, style: AppTextStyle(size: 15, weight: .w700))
-            .foregroundStyle(colors.textPrimary)
-          AppText(.reminderPromptBody, style: AppTextStyle(size: 13, height: 1.6))
-            .foregroundStyle(colors.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, px(10))
-          AppFilledButton(label: String(localized: .reminderPromptNext), expands: true, action: onNext)
-            .padding(.top, px(20))
+          DialogArtBand(height: NotificationArt.bandHeight) { NotificationArt() }
+          VStack(alignment: .leading, spacing: 0) {
+            AppText(.reminderPromptTitle, style: AppTextStyle(size: 19, weight: .w700))
+              .foregroundStyle(colors.textPrimary)
+            AppText(.reminderPromptBody, style: AppTextStyle(size: 13, height: 1.6))
+              .foregroundStyle(colors.textSecondary)
+              .fixedSize(horizontal: false, vertical: true)
+              .padding(.top, px(10))
+            AppFilledButton(label: String(localized: .reminderPromptNext), expands: true, action: onNext)
+              .padding(.top, px(20))
+          }
+          .multilineTextAlignment(.leading)
+          .padding(px(24))
         }
-        .multilineTextAlignment(.center)
-        .padding(px(24))
-        .frame(width: px(340))
+        .frame(width: px(360))
       }
     }
 

@@ -5,15 +5,11 @@ import Testing
 
 @testable import Eitangocho
 
-/// Flutter 版の test/constants/app_palette_test.dart のうち、macOS の配色と品詞バッジのコントラストを移したもの。
+/// Flutter 版の test/constants/app_palette_test.dart のうち、macOS の配色のコントラストを移したもの。
 struct AppColorsTests {
   @Test(arguments: [AppColors.light, AppColors.dark])
-  func 品詞バッジの文字は背景に対して4_5対1以上ある(colors: AppColors) {
-    for pos in PartOfSpeech.allCases {
-      let (background, foreground) = pos.badgeColors(colors)
-      // チップはカードの上に乗るため、半透明の背景はカード面と合成する。
-      #expect(ColorContrast.ratio(foreground, background, colors.surface) >= 4.5, "\(colors.isDark) \(pos)")
-    }
+  func 結果の忘れていたの数字はカード地に対して4_5対1以上ある(colors: AppColors) {
+    #expect(ColorContrast.ratio(colors.forgot, colors.surface, colors.surface) >= 4.5)
   }
 
   /// テーマカラーごとのライト / ダーク(2.18.0 から macOS もテーマカラーを選べる)。
@@ -35,31 +31,29 @@ struct AppColorsTests {
   }
 
   @Test(arguments: [false, true])
-  func ブルーのアクセント系の値は2_17_0までと同じ(isDark: Bool) {
-    // テーマカラーから作るようにしても、既定のブルーの見た目は変えない。
+  func ブルーのアクセント系の値(isDark: Bool) {
     let colors = AppColors(isDark: isDark, theme: .blue)
     let expected: [(Color, UInt32)] = [
-      (colors.accent, 0xFF42_9FF0), (colors.accentHover, 0xFF2B_8EE0),
-      (colors.accentSoft, isDark ? 0x3842_9FF0 : 0x1A42_9FF0),
-      (colors.accentSoftHover, isDark ? 0x5242_9FF0 : 0x3342_9FF0),
-      (colors.accentLine, isDark ? 0x737E_C2FF : 0x6142_9FF0),
-      (colors.accentLineHover, isDark ? 0xA67E_C2FF : 0x9942_9FF0),
+      (colors.accent, 0xFF4A_98E3),
+      (colors.accentSoft, isDark ? 0x384A_98E3 : 0x1A4A_98E3),
+      (colors.accentSoftHover, isDark ? 0x524A_98E3 : 0x334A_98E3),
+      (colors.accentLine, isDark ? 0x737E_C2FF : 0x614A_98E3),
+      (colors.accentLineHover, isDark ? 0xA67E_C2FF : 0x994A_98E3),
       (colors.accentOnSoft, isDark ? 0xFF7E_C2FF : 0xFF17_6AB4),
-      (colors.buttonGradient[0], isDark ? 0xFF44_9DF0 : 0xFF4D_A4F2),
-      (colors.buttonGradient[1], isDark ? 0xFF37_95E9 : 0xFF3F_9CEF),
-      (colors.buttonGradientHover[0], 0xFF3F_9CEF),
+      (colors.buttonGradient[0], isDark ? 0xFF4C_99E3 : 0xFF55_9EE5),
+      (colors.buttonGradient[1], isDark ? 0xFF3F_8FDC : 0xFF47_96E2),
+      (colors.buttonGradientHover[0], 0xFF47_96E2),
     ]
     for (color, argb) in expected {
       #expect(color == Color(argb: argb), "\(String(argb, radix: 16))")
     }
   }
 
-  @Test func Flutter版と同じ値を写している() {
-    // 写し間違いの検出用に、代表の値を Flutter 版の定義と突き合わせる。
+  @Test func 代表の色の値() {
     let accent = ColorContrast.RGBA(AppColors.light.accent)
-    #expect(Int((accent.r * 255).rounded()) == 0x42)
-    #expect(Int((accent.g * 255).rounded()) == 0x9F)
-    #expect(Int((accent.b * 255).rounded()) == 0xF0)
+    #expect(Int((accent.r * 255).rounded()) == 0x4A)
+    #expect(Int((accent.g * 255).rounded()) == 0x98)
+    #expect(Int((accent.b * 255).rounded()) == 0xE3)
     let menu = ColorContrast.RGBA(AppColors.dark.menuBackground)
     #expect(abs(menu.a - 0.98) < 0.001)
   }

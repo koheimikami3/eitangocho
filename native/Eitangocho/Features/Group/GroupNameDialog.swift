@@ -36,9 +36,9 @@
 
     var body: some View {
       let error = store.validateGroupName(name, excluding: group?.id)
-      AppDialogSurface(cornerRadius: 13) {
+      AppDialogSurface(cornerRadius: 14) {
         VStack(alignment: .leading, spacing: 0) {
-          AppText(group == nil ? .newGroup : .editGroupTitle, style: AppTextStyle(size: 15, weight: .w700))
+          AppText(group == nil ? .newGroup : .editGroupTitle, style: AppTextStyle(size: 19, weight: .w700))
             .foregroundStyle(colors.textPrimary)
           Spacer().frame(height: px(14))
           LabeledTextField(

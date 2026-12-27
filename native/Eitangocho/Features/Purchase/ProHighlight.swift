@@ -1,6 +1,6 @@
 import Foundation
 
-/// Pro 版の案内の一覧に並べる、今使える機能(iOS の MobileProOffer・macOS の ProOffer で共通)。
+/// Pro 版の案内の一覧に並べる、今使える機能(iOS の MobileProOfferSheet・macOS の ProOfferDialog で共通)。
 /// 機能を足したら、ここに 1 つ増やす。
 enum ProFeature: CaseIterable {
   /// 広告の非表示。macOS には広告が無いので出さない。
@@ -35,8 +35,8 @@ enum ProFeature: CaseIterable {
 /// Pro 版の案内の一番上で説明する、鍵を押した機能。
 ///
 /// 一覧だけだと、押したものがどの行のことか・買うと何ができるかが分からないまま閉じられるため、
-/// 押した機能を見出しと 1 行の説明で先に伝える(3.6.0)。設定の Pro の欄と、登録が増えた人への案内には出さない
-/// (何かを押して開いたものではないため)。
+/// 押した機能を見出しと、要るときは 1 行の説明で先に伝える(3.6.0)。設定から開いた案内と、登録が増えた人への案内には出さない
+/// (特定の機能を押して開いたものではないため)。
 enum ProHighlight: Equatable {
   case quiz(QuizLockedOption)
   case themeColor
@@ -62,16 +62,13 @@ enum ProHighlight: Equatable {
     }
   }
 
-  var detail: LocalizedStringResource {
+  /// 見出しの下の説明。見出しか、すぐ下の一覧の先頭の行と同じことになるものには付けない。
+  var detail: LocalizedStringResource? {
     switch self {
-    // 登録が少ない人もいるので、必ずその数が出るとは言わず「最大」と書く。
-    case .quiz(.countThirty): .proHighlightCountDetail(QuizQuestionCount.thirty.limit)
-    case .quiz(.countFifty): .proHighlightCountDetail(QuizQuestionCount.fifty.limit)
     case .quiz(.countAll): .proHighlightCountAllDetail(QuizQuestionCount.all.limit)
     case .quiz(.sourceAll): .proHighlightSourceAllDetail
     case .quiz(.sourceGroup): .proHighlightSourceGroupDetail
-    case .themeColor: .proHighlightThemeColorDetail(ThemeColor.allCases.count)
-    case .group: .proHighlightGroupDetail
+    case .quiz(.countThirty), .quiz(.countFifty), .themeColor, .group: nil
     }
   }
 }

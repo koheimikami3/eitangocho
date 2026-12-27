@@ -38,27 +38,28 @@
     @Environment(\.palette) private var palette
 
     var body: some View {
-      HStack(spacing: 0) {
-        // カードの地に載るアクセントの文字は accentOnSoft を使う(accent のままだと 4.5:1 に届かない)。
-        AppText(.syncNow, style: AppTextStyle(size: 14))
-          .foregroundStyle(syncing ? palette.textAlpha(40) : palette.accentOnSoft)
-          .frame(maxWidth: .infinity, alignment: .leading)
-        // 右端の状態はバージョンの行(MobileSettingsValueRow)と同じ体裁。
-        AppText(status, style: AppTextStyle(size: 13))
-          .foregroundStyle(palette.textAlpha(40))
-          // 状態の幅を先に確定させて 1 行に収め、残りをラベルに渡す。優先度がないと HStack が
-          // 幅を等分して提案し、ラベルの余白を残したまま日時の途中で折り返してしまう。
-          .lineLimit(1)
-          .layoutPriority(1)
-        if syncing {
-          MobileSpinner.small()
-            .padding(.leading, 8)
+      MobilePressable(style: .row, action: syncing ? nil : action) { pressed in
+        HStack(spacing: 0) {
+          // カードの地に載るアクセントの文字は accentOnSoft を使う(accent のままだと 4.5:1 に届かない)。
+          AppText(.syncNow, style: AppTextStyle(size: 14))
+            .foregroundStyle(syncing ? palette.textAlpha(60) : palette.accentOnSoft)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          // 右端の状態はバージョンの行(MobileSettingsValueRow)と同じ体裁。
+          AppText(status, style: AppTextStyle(size: 13))
+            .foregroundStyle(palette.textAlpha(60))
+            // 状態の幅を先に確定させて 1 行に収め、残りをラベルに渡す。優先度がないと HStack が
+            // 幅を等分して提案し、ラベルの余白を残したまま日時の途中で折り返してしまう。
+            .lineLimit(1)
+            .layoutPriority(1)
+          if syncing {
+            MobileSpinner.small()
+              .padding(.leading, 8)
+          }
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+        .background(pressed ? palette.pressBackground : .clear)
       }
-      .padding(.horizontal, 14)
-      .padding(.vertical, 13)
-      .contentShape(Rectangle())
-      .onTapGesture { if !syncing { action() } }
     }
   }
 

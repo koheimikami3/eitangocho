@@ -25,7 +25,7 @@
     @State private var checked: Set<String> = []
 
     var body: some View {
-      AppDialogSurface(cornerRadius: 13, verticalInset: 40) {
+      AppDialogSurface(cornerRadius: 14, verticalInset: 40) {
         VStack(spacing: 0) {
           header
           // 中身が短ければその高さに縮め、ウィンドウに収まらなければスクロールする(LicenseDialog と同じ)。
@@ -42,7 +42,7 @@
     private var header: some View {
       let selected = candidates.filter { checked.contains($0.word) }
       return HStack(spacing: px(8)) {
-        AppText(title, style: AppTextStyle(size: 14, weight: .w700))
+        AppText(title, style: AppTextStyle(size: 17, weight: .w700))
           .foregroundStyle(colors.textPrimary)
           .lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,7 +52,7 @@
           if !selected.isEmpty {
             AppFilledButton(
               label: String(localized: .wordSetAddCount(selected.count)), verticalPadding: 6, fontSize: 13,
-              borderRadius: 7
+              borderRadius: 9
             ) { add() }
           }
         } else {
@@ -68,7 +68,7 @@
 
     private func headerButton(_ label: String, action: @escaping () -> Void) -> some View {
       AppOutlinedButton(
-        label: label, verticalPadding: 6, fontSize: 13, fontWeight: .w400, borderRadius: 7, action: action)
+        label: label, verticalPadding: 6, fontSize: 13, borderRadius: 9, action: action)
     }
 
     private var title: String {
@@ -97,10 +97,10 @@
             }
           }
         }
-        // レベル名の A1〜C2 が何の基準かを添える(CEFR を知らない人には記号にしか見えないため。iOS と同じ)
+        // レベル名の A1〜C2 が何の基準かを添える(CEFR を知らない人には記号にしか見えないため)
         AppText(.wordSetCefrNote, style: AppTextStyle(size: 12, height: 1.5))
-          .foregroundStyle(colors.textMuted)
-          .padding(.horizontal, px(AppDimensions.mobileCardRadius))
+          .foregroundStyle(colors.textSecondary)
+          .padding(.horizontal, px(AppDimensions.cardRadius))
       }
     }
 

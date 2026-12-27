@@ -19,6 +19,8 @@ final class WordStore {
   /// 初回の読み込みが終わったか。終わる前に空の状態(「単語がまだありません」)を
   /// 一瞬出さないよう、画面はこれが false の間は読み込み中の表示を出す。
   private(set) var isLoaded = false
+  /// 一覧を読めずに終わったか(起動の画面を閉じる判定に使う)。
+  private(set) var loadFailed = false
 
   @ObservationIgnored let dao: WordDao
   @ObservationIgnored private let groupDao: WordGroupDao
@@ -46,6 +48,7 @@ final class WordStore {
         }
       } catch {
         Self.logger.error("単語の一覧を読めない: \(String(describing: error), privacy: .public)")
+        self?.loadFailed = true
       }
     }
     let groupValues = groupDao.observeAll()
@@ -116,9 +119,10 @@ final class WordStore {
   ///
   /// 学習中・全単語の画面が同じことをするため 1 つにまとめる(計測の送り忘れを防ぐ)。
   /// クイズの「忘れていた」による学習中への戻しはユーザーの操作ではないので、ここを通さない。
-  func setLearned(_ word: Word, _ isLearned: Bool) async {
+  @discardableResult
+  func setLearned(_ word: Word, _ isLearned: Bool) async -> Bool {
     analytics.logWordLearnedToggled(word, isLearned: isLearned)
-    await perform { try await dao.setLearned(id: word.id, isLearned) }
+    return await perform { try await dao.setLearned(id: word.id, isLearned) }
   }
 
   /// カード・一覧の 🔖 の操作。学習中・全単語の画面が同じことをするため 1 つにまとめる(`setLearned` と同じ)。

@@ -19,18 +19,18 @@
         MobileLoadingIndicator()
       } else if words.isEmpty {
         // グループで絞っていて 1 語も入っていなければ、そう伝える(単語が無いのではないため)。
-        // 入っていても検索で 0 語になったときは、この案内は出さない。
+        // 単語があるのに検索で 0 語になったときは、一致する単語が無いことを伝える(学習中の検索と同じ)。
         let emptyGroup = groupId.flatMap { id in
           !store.words.isEmpty && WordListing.inGroup(store.words, id).isEmpty ? id : nil
         }
         let message: LocalizedStringResource =
           switch emptyGroup {
-          case nil: .noWordsYet
+          case nil: store.words.isEmpty ? .noWordsYet : .searchNoMatch
           case WordGroup.bookmarkID: .noBookmarksYet
           default: .noWordsInGroupYet
           }
         AppText(message, style: AppTextStyle(size: 14, height: 1.6))
-          .foregroundStyle(palette.textAlpha(45))
+          .foregroundStyle(palette.textAlpha(60))
           .multilineTextAlignment(.center)
           .padding(32)
           .frame(maxWidth: .infinity, maxHeight: .infinity)

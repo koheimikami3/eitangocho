@@ -12,9 +12,9 @@
     var body: some View {
       // セクションの見出しと同じく、カードの角丸が終わる位置に揃える。
       AppText(text, style: AppTextStyle(size: 11, height: 1.6))
-        .foregroundStyle(palette.textAlpha(40))
+        .foregroundStyle(palette.textAlpha(60))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, AppDimensions.mobileCardRadius)
+        .padding(.horizontal, mobileSettingsCardRadius)
     }
   }
 #endif

@@ -37,5 +37,8 @@ struct HoverMenuItem: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(shape.fill(isHovered ? hoverColor ?? colors.accent : .clear))
     .hoverTap($isHovered, in: shape, action: action)
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(checked == true ? [.isButton, .isSelected] : .isButton)
+    .accessibilityAction(.default, action)
   }
 }

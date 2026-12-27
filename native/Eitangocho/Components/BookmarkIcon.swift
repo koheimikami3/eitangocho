@@ -30,6 +30,25 @@ struct BookmarkIcon: View {
   }
 }
 
+#if os(iOS)
+  extension BookmarkIcon {
+    /// 長押しのメニューに出す絵柄。メニューは画像しか受け付けないので、同じしおりの形を画像に描く(色はメニューに任せる)。
+    static func menuImage(filled: Bool) -> UIImage {
+      let height: CGFloat = 20
+      let lineWidth: CGFloat = 1.8
+      let size = CGSize(width: height * aspectRatio, height: height)
+      return UIGraphicsImageRenderer(size: size).image { _ in
+        let rect = CGRect(origin: .zero, size: size)
+        let path = UIBezierPath(
+          cgPath: BookmarkShape().path(in: filled ? rect : rect.insetBy(dx: lineWidth / 2, dy: lineWidth / 2)).cgPath)
+        path.lineWidth = lineWidth
+        path.lineJoinStyle = .round
+        if filled { path.fill() } else { path.stroke() }
+      }.withRenderingMode(.alwaysTemplate)
+    }
+  }
+#endif
+
 /// しおりの形。上の角を少し丸め、下は中央を V 字に切り込む。
 nonisolated struct BookmarkShape: Shape {
   func path(in rect: CGRect) -> Path {

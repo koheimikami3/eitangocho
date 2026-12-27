@@ -8,12 +8,12 @@
   /// トップの行の右端に今の値を出す。トグルと操作(同期・書き出し・読み込みなど)は 1 タップのままトップに残す。
   ///
   /// macOS 版との違い:
-  /// - 選ぶ項目を次の階層に分ける(macOS は横幅に余裕があるので 1 画面に並べたまま)
-  /// - テーマカラー・学習中カードの並びを持つ(macOS は課金が無く、カードの並びは 1 種類のため無い)
+  /// - 選ぶ項目を次の階層に分ける(macOS はその場のメニューで選ぶ)
+  /// - 学習中カードの並びを持つ(macOS は 1 種類のため無い)
   /// - 「表示サイズ」(uiScale)を持たない。iOS は OS の文字サイズの設定に委ねる
   ///
-  /// 並びは「(Pro)→ 表示 → 学習 → 通知 → データ → サポート → (作者の他のアプリ)→ 情報」。
-  /// 「表示」はアプリ全体(外観モード・テーマカラー)→ 一覧のレイアウト → 表示する項目(IPA)の順にする。
+  /// 並びは「(Pro)→ 学習 → 表示 → データ → 情報 →(作者の他のアプリ)」。この単語帳ならではの設定を先に、
+  /// 見た目の好みをその次に置く。1 行だけの欄は作らず、近い欄に入れる(欄が増えるほど目的の行を探しにくいため)。
   struct SettingsViewMobile: View {
     let session: AppModel.Session
     let settings: SettingsStore
@@ -33,22 +33,14 @@
           if let purchase, purchase.available {
             MobileProSection(purchase: purchase)
           }
-          display
           learning
-          MobileReminderRows(
-            client: session.notificationClient, scheduler: session.reminderScheduler, settings: settings)
+          display
           // iCloud 同期と書き出し / 読み込みは、どちらも単語帳そのものの持ち出しを扱うため 1 枚のカードにまとめる。
           MobileSettingsSection(title: String(localized: .sectionData)) {
             MobileSyncRows(sync: session.sync)
             MobileDataBackupRows(service: WordExportService(database: session.database))
           }
-          MobileSettingsSection(title: String(localized: .sectionSupport)) {
-            // 自分から書きたい人の受け皿。OS のレビュー依頼は年 3 回の上限で出ないことがあるため、常設の導線を別に置く。
-            MobileSettingsLinkRow(label: String(localized: .writeReview)) {
-              analytics.logStoreListingOpened()
-              openURL(ReviewConfig.writeReviewURL)
-            }
-          }
+          info
           // 紹介先がどちらも日本語だけのアプリなので、日本語の画面でだけ出す(他の言語の利用者に薦めても使えないため)。
           if AppLocale.current == .ja {
             MobileSettingsSection(title: String(localized: .sectionAuthorApps)) {
@@ -56,22 +48,6 @@
                 MobileAuthorAppRow(app: app)
               }
             }
-          }
-          MobileSettingsSection(title: String(localized: .sectionInfo)) {
-            MobileSettingsValueRow(label: String(localized: .version), value: AppVersion.display)
-            MobileSettingsLinkRow(label: String(localized: .licenses)) {
-              overlay?.push { LicenseViewMobile() }
-            }
-            #if DEBUG
-              // Dev ビルドだけ、引き継ぎ・同期の診断画面へ進む(macOS はメニューの「Debug」から開く)。
-              MobileSettingsLinkRow(label: "データの診断") {
-                overlay?.push {
-                  MobilePushPage(title: "データの診断", backLabel: String(localized: .navSettings)) {
-                    DiagnosticsView(session: session)
-                  }
-                }
-              }
-            #endif
           }
         }
         // 最後のカードが画面の下端に近づきすぎないよう、下を余分に空ける。シートは画面の下端まで届き、
@@ -96,9 +72,6 @@
         MobileSettingsLinkRow(
           label: String(localized: .cardLayout), value: String(localized: settings.cardLayout.label)
         ) { overlay?.push { CardLayoutViewMobile(settings: settings) } }
-        MobileSettingsToggleRow(label: String(localized: .showIpa), value: settings.showIpa) {
-          settings.setShowIpa($0)
-        }
       }
     }
 
@@ -111,6 +84,35 @@
         MobileSettingsLinkRow(
           label: String(localized: .sectionPronunciation), value: String(localized: settings.pronunciationVoice.label)
         ) { overlay?.push { PronunciationViewMobile(settings: settings) } }
+        MobileSettingsToggleRow(label: String(localized: .showIpa), value: settings.showIpa) {
+          settings.setShowIpa($0)
+        }
+        MobileReminderRow(
+          client: session.notificationClient, scheduler: session.reminderScheduler, settings: settings)
+      }
+    }
+
+    private var info: some View {
+      MobileSettingsSection(title: String(localized: .sectionInfo)) {
+        // 自分から書きたい人の受け皿。OS のレビュー依頼は年 3 回の上限で出ないことがあるため、常設の導線を別に置く。
+        MobileSettingsLinkRow(label: String(localized: .writeReview)) {
+          analytics.logStoreListingOpened()
+          openURL(ReviewConfig.writeReviewURL)
+        }
+        MobileSettingsValueRow(label: String(localized: .version), value: AppVersion.display)
+        MobileSettingsLinkRow(label: String(localized: .licenses)) {
+          overlay?.push { LicenseViewMobile() }
+        }
+        #if DEBUG
+          // Dev ビルドだけ、引き継ぎ・同期の診断画面へ進む(macOS はメニューの「Debug」から開く)。
+          MobileSettingsLinkRow(label: "データの診断") {
+            overlay?.push {
+              MobilePushPage(title: "データの診断", backLabel: String(localized: .navSettings)) {
+                DiagnosticsView(session: session)
+              }
+            }
+          }
+        #endif
       }
     }
   }

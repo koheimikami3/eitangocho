@@ -11,9 +11,10 @@ struct TextActionButton: View {
 
   var body: some View {
     AppText(label, style: AppTextStyle(size: 14))
-      .foregroundStyle(isHovered ? colors.textPrimary : colors.textAlpha(50))
+      .foregroundStyle(isHovered ? colors.textPrimary : colors.textSecondary)
       .padding(.horizontal, px(4))
       .padding(.vertical, px(9))
       .hoverTap($isHovered, in: Rectangle(), action: action)
+      .accessibilityAddTraits(.isButton)
   }
 }

@@ -8,12 +8,14 @@
   /// macOS 版の PronunciationButton と役割は同じだが、ホバー演出とツールチップを持たず、配色を AppPalette から引く。
   struct MobilePronunciationButton: View {
     enum Variant {
-      /// 学習中カードのフッタ・全単語リストの行。円形アイコンのみ。
+      /// 全単語リストの行。円形アイコンのみ。
       case icon
       /// クイズカードの右上の角。一回り大きい円形アイコンのみ。
       /// 以前は答えの下に置いた「発音を聞く」の文字付きのピルだったが、答えのカードで唯一の色付きの部品として
       /// 訳より先に目に入ったため、アイコンだけにして主張を抑えた(スピーカーで音が出ると分かり、学習中のカードもアイコンだけのため)。
       case large
+      /// 学習中カードと全単語の行。地も縁もないアイコンのみ(カードごとに青い丸が並ぶと単語より目立つため)。
+      case plain
     }
 
     let word: String
@@ -21,6 +23,8 @@
     /// アイコンのみの形のタップ領域の幅。左隣に別のボタンが並ぶとき(全単語の行の 🔖)は、
     /// 丸の左の余白をその間の分だけに詰め、隣のボタンとタップ領域が重ならないようにする。
     var iconTapWidth: CGFloat = minTapTarget
+    /// `plain` のタップ領域を、アイコンの右へどれだけ広げるか(行の右の余白まで押せるようにする)。
+    var trailingTapInset: CGFloat = 0
 
     @Environment(\.palette) private var palette
     @Environment(\.openPronunciation) private var openPronunciation
@@ -40,6 +44,7 @@
         switch variant {
         case .icon: iconButton
         case .large: largeButton
+        case .plain: plainButton
         }
       }
       // アイコンだけなので、読み上げには何のボタンかを言葉で伝える。
@@ -62,6 +67,14 @@
         .background(Circle().fill(isPlaying ? palette.accent : palette.accentSoft))
         .overlay(Circle().strokeBorder(palette.accentLine, lineWidth: 1))
         .frame(width: iconTapWidth, height: Self.circleDiameter, alignment: .trailing)
+    }
+
+    /// アイコンを右端に揃える。鳴らしている間だけ青い丸を敷く(白抜きのアイコンが見えるようにするため)。
+    private var plainButton: some View {
+      icon(size: 18)
+        .background(Circle().fill(isPlaying ? palette.accent : .clear).padding(-6))
+        .frame(width: iconTapWidth, height: Self.minTapTarget, alignment: .trailing)
+        .padding(.trailing, trailingTapInset)
     }
 
     /// 見た目は iconButton と同じ作りで、円とアイコンを一回り大きくする。タップ領域は 44pt 四方。

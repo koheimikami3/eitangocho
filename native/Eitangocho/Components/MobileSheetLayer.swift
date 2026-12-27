@@ -21,13 +21,21 @@
           if let sheet = overlay.sheet {
             palette.barrier
               .contentShape(Rectangle())
-              .onTapGesture { overlay.dismissSheet() }
+              .onTapGesture { overlay.requestDismissSheet() }
+              .accessibilityHidden(true)
               .transition(.opacity)
             sheet.content
               .id(sheet.id)
               .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { overlay.sheetHeight = $0 }
               .offset(y: overlay.sheetDragOffset)
               .transition(.move(edge: .bottom))
+              // 下の accessibilityHidden(false) が、中で隠したものを読み上げの対象に戻さないように区切る。
+              .accessibilityElement(children: .contain)
+              // VoiceOver の 2 本指のスクラブ(閉じる・戻るの標準の操作)でも閉じられるようにする。
+              .accessibilityAction(.escape) { overlay.requestDismissSheet() }
+              // ダイアログを出している間は、後ろのシートを読み上げの対象から外す
+              // (層全体に付けると、シートが無いときに中身の無い要素が 1 つ残るので、ここに付ける)。
+              .accessibilityHidden(!overlay.dialogs.isEmpty)
           }
         }
         .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
@@ -79,6 +87,17 @@
     }
   }
 
+  extension AppOverlay {
+    /// 使う人の操作(✕・幕・下へ引く)でシートを閉じる。保存していない入力があれば、捨ててよいかを先に聞く。
+    func requestDismissSheet() {
+      guard sheetHasUnsavedChanges?() == true, let id = sheet?.id else {
+        dismissSheet()
+        return
+      }
+      MobileDiscardConfirmDialog.present { [weak self] in self?.dismissSheet(id) }
+    }
+  }
+
   private struct MobileSheetDragHandle: ViewModifier {
     @Environment(\.appOverlay) private var overlay
 
@@ -98,10 +117,12 @@
               let closes =
                 value.velocity.height > Self.flingVelocity
                 || overlay.sheetDragOffset > overlay.sheetHeight / 2
-              if closes {
+              // 入力が残っていれば、シートを元の位置へ戻してから確認を出す。
+              if closes, overlay.sheetHasUnsavedChanges?() != true {
                 overlay.dismissSheet()
               } else {
                 withAnimation(AppOverlay.sheetEnter) { overlay.sheetDragOffset = 0 }
+                if closes { overlay.requestDismissSheet() }
               }
             })
     }

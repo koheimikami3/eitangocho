@@ -119,6 +119,32 @@ final class PurchaseModelTests {
     #expect(client.purchaseCount == 0)
   }
 
+  @Test func 起動時に価格を取れなくても取り直せば購入できる() async {
+    client.priceText = nil
+    let model = await initialized()
+    #expect(model.priceText == nil)
+
+    await model.reloadPriceIfNeeded()
+    #expect(model.priceText == nil)
+    #expect(!model.loadingPrice)
+
+    client.priceText = "¥600"
+    await model.reloadPriceIfNeeded()
+    #expect(model.priceText == "¥600")
+
+    await model.buy(source: .settings)
+    #expect(client.purchaseCount == 1)
+  }
+
+  @Test func 価格を取れていれば取り直さない() async {
+    let model = await initialized()
+    client.priceText = "¥900"
+
+    await model.reloadPriceIfNeeded()
+
+    #expect(model.priceText == "¥600")
+  }
+
   @Test func 購入済みなら二重に購入しない() async {
     client.initialProUnlocked = true
     let model = await initialized()

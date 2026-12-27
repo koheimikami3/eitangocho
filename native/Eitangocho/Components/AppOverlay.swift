@@ -36,8 +36,8 @@ final class AppOverlay {
     let id: UUID
     /// 外側のクリック・Esc で閉じられるか。
     var dismissible: Bool
-    /// 後ろに敷く幕の色。nil なら Flutter の showDialog の既定(AppColors.barrier)。
-    var barrier: Color?
+    /// 中央ではなく画面の下端から出すか(iOS。ほかのシートの上にも重ねられるシート。Pro 版の案内)。
+    var fromBottom = false
     var content: AnyView
   }
 
@@ -72,6 +72,9 @@ final class AppOverlay {
   /// 出ているシートの高さ(半分より引いたら閉じる判定に使う。MobileSheetLayer が書く)。
   var sheetHeight: CGFloat = 0
 
+  /// 出ているシートに、閉じると消える入力があるか(iOS)。シートの中身が入れ、`requestDismissSheet` が閉じる前に見る。
+  @ObservationIgnored var sheetHasUnsavedChanges: (() -> Bool)?
+
   /// スナックバーを出しておく時間(Flutter の SnackBar の既定と同じ 4 秒)。
   static let snackBarDuration: Duration = .seconds(4)
 
@@ -100,13 +103,15 @@ final class AppOverlay {
 
   /// ダイアログを出す。`content` は閉じる関数を受け取る。
   func present<Content: View>(
-    dismissible: Bool = true, barrier: Color? = nil,
+    dismissible: Bool = true,
+    fromBottom: Bool = false,
     @ViewBuilder content: (_ dismiss: @escaping () -> Void) -> Content
   ) {
     endEditing()
     let id = UUID()
     let dismiss: () -> Void = { [weak self] in self?.dismiss(id) }
-    dialogs.append(Dialog(id: id, dismissible: dismissible, barrier: barrier, content: AnyView(content(dismiss))))
+    let dialog = Dialog(id: id, dismissible: dismissible, fromBottom: fromBottom, content: AnyView(content(dismiss)))
+    withAnimation(fromBottom ? Self.sheetEnter : nil) { dialogs.append(dialog) }
   }
 
   /// シートを出す。`content` は閉じる関数を受け取る。出ているシートがあれば置き換える。
@@ -115,6 +120,7 @@ final class AppOverlay {
     endEditing()
     let dismiss: () -> Void = { [weak self] in self?.dismissSheet(id) }
     sheetDragOffset = 0
+    sheetHasUnsavedChanges = nil
     withAnimation(Self.sheetEnter) {
       sheet = Sheet(id: id, content: AnyView(content(dismiss)))
     }
@@ -123,6 +129,7 @@ final class AppOverlay {
   /// シートを閉じる。`id` を渡したときは、そのシートが出ているときだけ閉じる(閉じた後に古い閉じる関数が呼ばれても次のシートを閉じない)。
   func dismissSheet(_ id: UUID? = nil) {
     guard let sheet, id == nil || sheet.id == id else { return }
+    sheetHasUnsavedChanges = nil
     withAnimation(Self.sheetExit) {
       self.sheet = nil
     }
@@ -158,7 +165,8 @@ final class AppOverlay {
   static let pushExit: Animation = pushEnter
 
   func dismiss(_ id: UUID) {
-    dialogs.removeAll { $0.id == id }
+    let fromBottom = dialogs.first { $0.id == id }?.fromBottom ?? false
+    withAnimation(fromBottom ? Self.sheetExit : nil) { dialogs.removeAll { $0.id == id } }
   }
 
   /// 重ねているものを閉じて下の画面に戻す(リマインダーの通知から開いたとき)。

@@ -125,4 +125,44 @@ final class ProPrompterTests {
     #expect(presentCount == 1)
     #expect(defaults.integer(forKey: ProPrompter.shownCampaignKey) == ProPromptConfig.campaign)
   }
+
+  // MARK: - 起動直後の案内
+
+  @Test func 更新した人には登録単語数に関わらず起動直後に1回だけ出す() async throws {
+    let prompter = makePrompter()
+    #expect(prompter.shouldOfferOnLaunch)
+
+    await prompter.onLaunchOfferShown()
+    #expect(!makePrompter().shouldOfferOnLaunch, "次の起動では出さない")
+    #expect(analytics.eventsNamed("pro_prompt_shown").count == 1)
+  }
+
+  @Test func 新規インストールの人には後の起動でも出さない() {
+    makePrompter().skipLaunchOffer()
+    #expect(!makePrompter().shouldOfferOnLaunch)
+  }
+
+  @Test func 購入の側の条件を満たさない起動では見送り次の起動で出す() {
+    canOffer = false
+    #expect(!makePrompter().shouldOfferOnLaunch)
+    canOffer = true
+    #expect(makePrompter().shouldOfferOnLaunch)
+  }
+
+  @Test func 起動直後に見た人が30語以上なら登録の直後には続けて出さない() async throws {
+    try await seedWords(30)
+    let prompter = makePrompter()
+    await prompter.onLaunchOfferShown()
+    await register(prompter)
+    #expect(presentCount == 0)
+  }
+
+  @Test func 起動直後に見た人が30語に満たなければ30語になったときに出す() async throws {
+    try await seedWords(29)
+    let prompter = makePrompter()
+    await prompter.onLaunchOfferShown()
+    try await seedWords(1, from: 29)
+    await register(prompter)
+    #expect(presentCount == 1)
+  }
 }

@@ -49,7 +49,7 @@ struct AllWordsView: View {
               AppText(
                 groupId == WordGroup.bookmarkID ? .noBookmarksYet : .noWordsInGroupYet,
                 style: AppTextStyle(size: 13, height: 1.6))
-                .foregroundStyle(colors.textTertiary)
+                .foregroundStyle(colors.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.top, px(48))
                 .frame(maxWidth: .infinity)

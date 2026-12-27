@@ -17,10 +17,10 @@
         HStack(spacing: 12) {
           MobileLearnedCheckbox(value: checked)
           VStack(alignment: .leading, spacing: 2) {
-            AppText(word, style: AppTextStyle(size: 15, weight: .w600))
-              .foregroundStyle(checked ? palette.text : palette.textAlpha(40))
-            AppText(meaning, style: AppTextStyle(size: 12))
-              .foregroundStyle(palette.textAlpha(checked ? 50 : 30))
+            AppText(word, style: AppTextStyle(size: 15, weight: .w700))
+              .foregroundStyle(checked ? palette.text : palette.textAlpha(60))
+            AppText(meaning, style: AppTextStyle(size: 13))
+              .foregroundStyle(palette.textAlpha(checked ? 70 : 55))
               .lineLimit(1)
           }
           .frame(maxWidth: .infinity, alignment: .leading)

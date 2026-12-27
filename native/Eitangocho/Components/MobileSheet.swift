@@ -30,6 +30,8 @@
     var reachesTop = false
     /// ヘッダの地の色。nil なら面の色(白)。中身の地がグレーのシート(設定)は、ヘッダも同じグレーにして続けて見せる。
     var headerBackground: Color?
+    /// 下端に置いたものが、中身の下を薄く隠す高さ。打っている行がそこに掛からない所までスクロールさせる。
+    var footerFade: CGFloat = 0
     @ViewBuilder let content: () -> Content
     /// スクロール領域の外側、シート最下部に固定で置くもの(バナー広告。6c で使う)。
     @ViewBuilder var footer: () -> Footer
@@ -73,6 +75,7 @@
               .background { KeyboardDismissTapArea() }
           }
           .scrollDismissesKeyboard(.never)
+          .contentMargins(.bottom, footerFade, for: .scrollContent)
         } else {
           content()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -82,6 +85,8 @@
       }
       .frame(height: height)
       .clipShape(shape)
+      // 下の縁は画面の外なので、上と左右だけに見える。
+      .overlay { shape.strokeBorder(palette.overlayOutline, lineWidth: 0.5).padding(.bottom, -1).allowsHitTesting(false) }
       // 面の色はキーボードの裏まで伸ばす(切り抜きの外に描く)。
       .background(alignment: .top) {
         shape.fill(palette.surface)

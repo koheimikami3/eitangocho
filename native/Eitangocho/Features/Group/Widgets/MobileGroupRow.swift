@@ -17,38 +17,48 @@
 
     @Environment(\.palette) private var palette
 
+    /// 「…」の幅と、その右の余白。
+    private static let menuWidth: CGFloat = 44
+    private static let menuTrailing: CGFloat = 4
+
     var body: some View {
       HStack(spacing: 0) {
         MobilePressable(style: .row, action: onRename) { pressed in
           HStack(spacing: 0) {
-            AppText(group.name, style: AppTextStyle(size: 14))
+            AppText(group.name, style: AppTextStyle(size: 14, weight: .w600))
               .foregroundStyle(palette.text)
               .lineLimit(1)
               .layoutPriority(1)
             Spacer(minLength: 12)
             AppText(.wordCount(wordCount), style: AppTextStyle(size: 13))
-              .foregroundStyle(palette.textAlpha(40))
+              .foregroundStyle(palette.textAlpha(60))
               .lineLimit(1)
           }
           .padding(.leading, 14)
           .padding(.vertical, 13)
           .frame(maxWidth: .infinity)
-          .background(pressed ? palette.pressBackground : .clear)
+          // 押したときの地は「…」の下まで敷く。語数の右で切れると、行が 2 つに割れて見えるため。
+          .background {
+            (pressed ? palette.pressBackground : .clear)
+              .padding(.trailing, -(Self.menuWidth + Self.menuTrailing))
+          }
         }
         Menu {
           Button(String(localized: .renameGroup), systemImage: "pencil", action: onRename)
           Button(String(localized: .deleteGroup), systemImage: "trash", role: .destructive, action: onDelete)
         } label: {
-          Image(systemName: "ellipsis.circle")
-            .font(.system(size: 17))
-            .foregroundStyle(palette.textAlpha(40))
+          Image(systemName: "ellipsis")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(palette.textAlpha(60))
             // 押せる範囲は行の高さいっぱい・指先の幅(44pt)にする。
-            .frame(width: 44)
+            .frame(width: Self.menuWidth)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.trailing, 4)
+        // 記号の既定の読み上げ(「さらに表示」)だと、どのグループの操作か分からない。
+        .accessibilityLabel(Text(.groupActions(group.name)))
+        .padding(.trailing, Self.menuTrailing)
       }
       .fixedSize(horizontal: false, vertical: true)
     }

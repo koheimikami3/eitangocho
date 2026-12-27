@@ -2,12 +2,12 @@
   import SwiftUI
   import UIKit
 
-  /// iOS 版の設定の「通知」の欄(今は学習のリマインダーのトグル 1 つ。通知の項目を足すときはこの欄に並べる)。
+  /// iOS 版の設定の「学習のリマインダー」の行。
   ///
   /// トグルは「設定でオン かつ OS が許可」のときだけオンに見せる。実際に届くかどうかと合わせるため
   /// (OS で拒否されているのにオンに見えると、届かない理由が分からない)。OS の許可は設定アプリで変わりうるので、
   /// 前面に戻るたびに読み直す。
-  struct MobileReminderRows: View {
+  struct MobileReminderRow: View {
     let client: any NotificationClient
     let scheduler: ReminderScheduler
     let settings: SettingsStore
@@ -19,13 +19,11 @@
 
     var body: some View {
       // 説明の薄字は付けない(ほかの項目にも無く、何の通知かは許可の案内で伝えているため)。
-      MobileSettingsSection(title: String(localized: .sectionNotifications)) {
-        MobileSettingsToggleRow(
-          label: String(localized: .studyReminder),
-          value: settings.reminderEnabled && authorization == .authorized
-        ) { isOn in
-          Task { await toggle(isOn) }
-        }
+      MobileSettingsToggleRow(
+        label: String(localized: .studyReminder),
+        value: settings.reminderEnabled && authorization == .authorized
+      ) { isOn in
+        Task { await toggle(isOn) }
       }
       .onChange(of: scenePhase, initial: true) { _, phase in
         guard phase == .active else { return }

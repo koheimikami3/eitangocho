@@ -25,6 +25,9 @@ struct WordSortButton: View {
     .contentShape(Capsule())
     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
     .onTapGesture(perform: showMenu)
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(.isButton)
+    .accessibilityAction(.default, showMenu)
     #if os(macOS)
       .pointerStyle(.link)
     #endif

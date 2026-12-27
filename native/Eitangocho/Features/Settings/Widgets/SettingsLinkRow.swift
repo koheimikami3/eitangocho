@@ -15,13 +15,27 @@
         AppText(label, style: SettingsRowStyle.label)
           .foregroundStyle(colors.textPrimary)
           .frame(maxWidth: .infinity, alignment: .leading)
-        AppText("›", style: AppTextStyle(size: 14, height: 1))
-          .foregroundStyle(colors.textDisabled)
+        SettingsChevron()
       }
       .padding(px(SettingsRowStyle.padding))
-      .background(isHovered ? colors.inputBackground : .clear)
+      .background(isHovered ? colors.rowHoverBackground : .clear)
       .hoverTap($isHovered, in: Rectangle(), action: action)
       .pointerStyle(.link)
+      .accessibilityElement(children: .combine)
+      .accessibilityAddTraits(.isButton)
+    }
+  }
+
+  /// 次へ進む行の右端の ›(設定・グループ・単語セット・ライセンスの行で共通)。
+  struct SettingsChevron: View {
+    @Environment(\.colors) private var colors
+    @Environment(\.uiScale) private var px
+
+    var body: some View {
+      Image(systemName: "chevron.right")
+        .font(.system(size: px(11), weight: .semibold))
+        .foregroundStyle(colors.textAlpha(40))
+        .accessibilityHidden(true)
     }
   }
 #endif

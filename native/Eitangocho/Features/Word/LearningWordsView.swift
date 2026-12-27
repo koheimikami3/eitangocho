@@ -1,56 +1,99 @@
-import EitangochoData
-import SwiftUI
+#if os(macOS)
+  import EitangochoData
+  import SwiftUI
 
-/// 学習中(未学習)の単語のカードの格子(Flutter 版の LearningWordsView)。
-struct LearningWordsView: View {
-  let store: WordStore
-  let shell: MainShellModel
-  let settings: SettingsStore
-  /// 0 語の画面の「単語セットから」。nil なら出さない(辞書が訳を持たない言語)。
-  var onAddWordSet: (() -> Void)?
+  /// macOS 版の学習中(未学習)単語のカード。幅に合わせて列を増やし、同じ行の高さをそろえる。
+  struct LearningWordsView: View {
+    let store: WordStore
+    let shell: MainShellModel
+    let settings: SettingsStore
+    /// 単語セットのダイアログを開く。nil なら空の画面に出さない(辞書が訳を持たない言語)。
+    var onAddWordSet: (() -> Void)?
 
-  @Environment(\.colors) private var colors
-  @Environment(\.uiScale) private var px
-  @Environment(\.appOverlay) private var overlay
+    @Environment(\.colors) private var colors
+    @Environment(\.uiScale) private var px
+    @Environment(\.appOverlay) private var overlay
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @State private var learned = LearnedFlow()
 
-  var body: some View {
-    let words = WordListing.filteredLearning(store.words, query: shell.searchQuery)
-    if !store.isLoaded {
-      CircularProgress(color: colors.accent)
+    private var searching: Bool { !shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+      // 最後の 1 語を「覚えた」にして空の画面に変わっても残るよう、一覧の外側に重ねる。
+      content
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    } else if words.isEmpty {
-      // 検索で見つからないだけのときは単語セットの 2 択を出さない(探しに来た人には目的がずれるため。iOS と同じ)。
-      let searching = !shell.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      LearningEmptyState(
-        onRegister: { shell.selectView(.registration) }, onAddWordSet: searching ? nil : onAddWordSet)
-    } else {
-      ScrollView {
-        CardGrid(minWidth: px(AppDimensions.cardMinWidth), gap: px(AppDimensions.gridGap)) {
-          ForEach(words) { word in
-            // id で同じカードを保つので、検索や削除での組み直しでは既存のカードは再び出現しない
-            // (新しいカードと画面に戻ったときだけ出現のアニメーションが再生される)。
-            card(word).modifier(CardIn())
+        .overlay(alignment: .bottom) {
+          if let undoable = learned.undoable {
+            LearnedUndoBar(word: undoable.word.word) { learned.undo(undoable.word, store: store) }
+              .id(undoable.id)
+              .padding(px(20))
+              .transition(reduceMotion ? .opacity : .offset(y: px(16)).combined(with: .opacity))
           }
         }
-        .padding(px(AppDimensions.contentPadding))
+        .animation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.25), value: learned.undoable)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+      let words = WordListing.filteredLearning(store.words, query: shell.searchQuery, keeping: learned.heldIDs)
+      if !store.isLoaded {
+        CardFlipIndicator()
+      } else if words.isEmpty {
+        if searching {
+          // 探しに来た人には登録の案内は目的がずれるので、見つからないことだけを伝える(iOS と同じ)。
+          AppText(.searchNoMatch, style: AppTextStyle(size: 14, height: 1.6))
+            .foregroundStyle(colors.textSecondary)
+        } else {
+          LearningEmptyState(onRegister: { shell.selectView(.registration) }, onAddWordSet: onAddWordSet)
+        }
+      } else {
+        ScrollView {
+          // 幅に収まる最大の列数で並べる(CSS の repeat(auto-fill, minmax(260px, 1fr)) 相当)。
+          // 見えている分だけ組み立てる(全部組み立てると、学習中が千語を超える人の起動が 1 秒近く止まる。iOS と同じ)。
+          LazyVGrid(
+            columns: [
+              GridItem(
+                .adaptive(minimum: px(AppDimensions.cardMinWidth)), spacing: px(AppDimensions.gridGap), alignment: .top)
+            ],
+            spacing: px(AppDimensions.gridGap)
+          ) {
+            ForEach(words) { word in
+              // id で同じカードを保つので、検索や削除での組み直しでも裏返した状態が残る。
+              card(word)
+                // 裏返しても下のカードが動かないよう、行ごとに高さをそろえる。
+                .frame(maxHeight: .infinity, alignment: .top)
+                // 左へ傾けながら払って消す。iPhone と違い画面の外まで距離があるので、途中で薄くして消す。
+                .rotationEffect(.degrees(isFlying(word) && !reduceMotion ? -6 : 0), anchor: .bottom)
+                .offset(x: isFlying(word) && !reduceMotion ? px(-140) : 0)
+                .opacity(isFlying(word) ? 0 : 1)
+                .zIndex(learned.checkedIDs.contains(word.id) ? 1 : 0)
+            }
+          }
+          // 払ったカードの後を滑らかに詰める。検索では絞り込むたびに動いて落ち着かないので付けない。
+          .animation(searching || reduceMotion ? nil : .smooth(duration: 0.3), value: words.map(\.id))
+          .padding(px(AppDimensions.contentPadding))
+        }
       }
     }
-  }
 
-  private func card(_ word: Word) -> some View {
-    let language = settings.translationLanguage
-    // 設定 showIpa はカードの IPA の表示だけに効く(表は常に出す)。
-    return WordCard(
-      word: word,
-      showIpa: settings.showIpa,
-      meaningLabel: String(localized: language.showMeaningLabel),
-      onToggleLearned: { value in Task { await store.setLearned(word, value) } },
-      onTap: { EditWordDialog.present(word, store: store, language: language, overlay: overlay) },
-      onContextMenu: { position in
-        WordContextMenu.show(
-          at: position, word: word, store: store, language: language, screen: .learning, overlay: overlay,
-          colors: colors)
-      }
-    )
+    private func isFlying(_ word: Word) -> Bool { learned.flyingIDs.contains(word.id) }
+
+    private func card(_ word: Word) -> some View {
+      let language = settings.translationLanguage
+      // 設定 showIpa はカードの IPA の表示だけに効く(表は常に出す)。
+      return WordCard(
+        word: word,
+        showIpa: settings.showIpa,
+        checked: learned.checkedIDs.contains(word.id),
+        onLearned: { learned.learn(word, store: store, voiceOver: voiceOverEnabled) },
+        onEdit: { EditWordDialog.present(word, store: store, language: language, overlay: overlay) },
+        onContextMenu: { position in
+          WordContextMenu.show(
+            at: position, word: word, store: store, language: language, screen: .learning, overlay: overlay,
+            colors: colors)
+        }
+      )
+    }
   }
-}
+#endif

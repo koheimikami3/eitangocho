@@ -1,135 +1,189 @@
 #if os(macOS)
+  import EitangochoData
   import SwiftUI
 
-  /// macOS 版のクイズカード(表面 + 答えの面)。作りは iOS の MobileQuizCard と同じ(2.18.0 でそろえた)。
+  /// macOS 版のクイズカード。iOS の MobileQuizCard と同じく、裏返して答えを見る。
   ///
-  /// 高さは固定(`height`)。答えの表示や中身の長さでカードとボタンの位置を変えず、押す場所を毎回同じにするため
-  /// (それまでは中身に合わせて伸び、答えを表示するたびに下のボタンが動いていた)。
-  /// 答えの前は単語をカードの縦中央に置き、答えを表示したら単語は上から一定の位置(`frontTop`)へ滑らかに上がり、
-  /// 訳と例文はその下へ伸ばす。収まらないときはカードの中でスクロールし、下に続きがある間は下端をぼかす。
-  ///
-  /// 発音のボタンは答えを表示してから、カードの右上の角に出す(発音は Google 翻訳で開くため、答えの前に押せると
-  /// 訳が見えてしまう。iOS と同じ)。
+  /// 高さは一定にし、答えの表示で位置と大きさを変えない(押す場所を毎回同じにするため)。
+  /// 表は問いだけを中央に大きく置き、裏は左揃えで上に問い、その下に答えを大きく出す。収まらないときは裏の中でスクロールする。
+  /// 答えた後に迷わないよう、表へは戻さない。発音は、答えの前に押すと訳が見えることがあるので裏にだけ置く。
   struct QuizCard: View {
     let front: String
-    /// 表面に出す IPA(空なら出さない。ja→en のときは空で渡す)。
+    /// 英単語の IPA(空なら出さない)。
     let ipa: String
+    /// 英単語が答えの側か(ja→en)。IPA は英単語に添えるので、表には出さず裏の答えの下に出す。
+    let answersInEnglish: Bool
+    let partsOfSpeech: [PartOfSpeech]
     let revealed: Bool
     let back: String
     let exampleEn: String
     let exampleTranslation: String
-    /// 単語のメモ。答えを出したあと、例文の下に出す(空なら出さない)。
+    /// 訳の言語の保存値(漢字の字形を決める)。
+    let translationLanguage: String
+    /// 単語のメモ。裏の例文の下に出す(空なら出さない)。
     let note: String
     /// 発音の対象(表裏に関わらず常に英単語)。
     let englishWord: String
+    /// カードの高さ(倍率を掛ける前)。画面の側が、回答のボタンまで収まる高さを決める。
+    let height: CGFloat
+    /// 表を押したとき。
+    let onReveal: () -> Void
 
     @Environment(\.colors) private var colors
     @Environment(\.uiScale) private var px
-    /// 下にまだ読んでいない中身があるか(カードの下端をぼかして、続きがあると伝える)。
-    @State private var moreBelow = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// カードの高さ。ウィンドウの最小の高さ(700)でも、上の案内と下のボタンと合わせて収まる大きさにする
-    /// (380 では小さく見えたため一回り大きくした)。
-    static let height: CGFloat = 440
-
-    /// 答えを表示した後の、カードの上端から単語までの高さ(iOS と同じ)。
-    static let frontTop: CGFloat = 80
-
-    /// 下に続きがあるときに、下端をぼかす高さ。
-    private static let fadeHeight: CGFloat = 48
+    private static let inset: CGFloat = 28
 
     var body: some View {
-      let shape = RoundedRectangle(cornerRadius: px(14))
-      GeometryReader { geometry in
-        ScrollView {
-          content
-            .padding(.horizontal, px(24))
-            .padding(.top, px(revealed ? Self.frontTop : 32))
-            .padding(.bottom, px(32))
-            .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: revealed ? .top : .center)
-            // 発音のボタンは中身と一緒にスクロールさせる(カードに固定すると、長い訳の上に重なるため。iOS と同じ)。
-            .overlay(alignment: .topTrailing) {
-              if revealed {
-                PronunciationButton(word: englishWord, variant: .quizIcon)
-                  .padding(px(14))
-                  // 動かすのはこのボタンだけ。次の問題では前の単語のボタンを残さないよう、すぐ消す。
-                  .transition(
-                    .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.2)), removal: .identity))
-              }
-            }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        // スクロールバーをカードの角丸から離す(iOS と同じ)。
-        .contentMargins(.vertical, px(14), for: .scrollIndicators)
-        .onScrollGeometryChange(for: Bool.self) { scroll in
-          scroll.contentOffset.y + scroll.containerSize.height < scroll.contentSize.height - 1
-        } action: { _, isMore in
-          moreBelow = isMore
-        }
-        .mask {
+      ZStack {
+        face { QuizCardScroll(alignment: .center) { question } }
+          .onTapGesture(perform: onReveal)
+          .modifier(CardFace(progress: revealed ? 1 : 0, isBack: false, rotates: !reduceMotion))
+        face {
           VStack(spacing: 0) {
-            Rectangle()
-            LinearGradient(
-              colors: [.black, .black.opacity(moreBelow ? 0 : 1)], startPoint: .top, endPoint: .bottom
-            )
-            .frame(height: px(Self.fadeHeight))
+            QuizCardScroll(alignment: .topLeading) { answer }
+            // 中身と一緒にスクロールさせず下に固定する。長い訳でも文字と重ならず、押す場所がいつも同じになる。
+            HStack {
+              Spacer(minLength: 0)
+              PronunciationButton(word: englishWord, size: 34)
+            }
+            .padding(.horizontal, px(18))
+            .padding(.bottom, px(14))
           }
-          .animation(.easeOut(duration: 0.2), value: moreBelow)
         }
+        .modifier(CardFace(progress: revealed ? 1 : 0, isBack: true, rotates: !reduceMotion))
       }
-      .frame(height: px(Self.height))
-      .background(shape.fill(colors.surface))
-      .clipShape(shape)
-      // iOS のクイズカードと同じく枠線なし + 淡い影。
-      .appShadows(colors.elevation, in: shape, scale: px.factor)
+      .frame(height: px(height))
     }
 
-    /// 表面の文字の大きさ。長い訳(訳→英語の向き)は段階的に小さくする(iOS の MobileQuizCard.frontSize と同じ)。
+    private func face(@ViewBuilder content: () -> some View) -> some View {
+      let shape = RoundedRectangle(cornerRadius: px(AppDimensions.cardRadius))
+      return content()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(shape.fill(colors.surface))
+        .clipShape(shape)
+        .contentShape(shape)
+        .appShadows(colors.elevation, in: shape, scale: px.factor)
+    }
+
+    // MARK: - 表
+
+    private var question: some View {
+      VStack(spacing: px(14)) {
+        AppText(front, style: AppTextStyle(size: Self.frontSize(front), weight: .w700, letterSpacing: 0))
+          .translationGlyphs(code: translationLanguage)
+          .foregroundStyle(colors.textPrimary)
+        if !ipa.isEmpty && !answersInEnglish {
+          AppText(ipa, style: AppTextStyle(size: 17, family: .ipa))
+            .foregroundStyle(colors.textAlpha(55))
+        }
+      }
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, px(Self.inset))
+      .padding(.vertical, px(32))
+    }
+
+    // MARK: - 裏
+
+    private var answer: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        // 問いは控えめに残し、答えを主役にする(学習中のカードの裏と同じ)。
+        AppText(front, style: AppTextStyle(size: 17, weight: .w600, letterSpacing: 0))
+          .translationGlyphs(code: translationLanguage)
+          .foregroundStyle(colors.textSecondary)
+        if !answersInEnglish { backIpa }
+        AppText(back, style: AppTextStyle(size: Self.backSize(back), weight: .w700, height: 1.4, letterSpacing: 0))
+          .translationGlyphs(code: translationLanguage)
+          .foregroundStyle(colors.textPrimary)
+          .padding(.top, px(18))
+        if answersInEnglish { backIpa }
+        PosBadge(partsOfSpeech: partsOfSpeech).padding(.top, px(8))
+        if !Self.trimmed(exampleEn).isEmpty {
+          AppText(exampleEn, style: AppTextStyle(size: 15, height: 1.5))
+            .foregroundStyle(colors.textAlpha(80))
+            .padding(.top, px(22))
+          if !Self.trimmed(exampleTranslation).isEmpty {
+            AppText(exampleTranslation, style: AppTextStyle(size: 13, height: 1.5))
+              .translationGlyphs(code: translationLanguage)
+              .foregroundStyle(colors.textSecondary)
+              .padding(.top, px(6))
+          }
+        }
+        if !Self.trimmed(note).isEmpty {
+          AppText(Self.trimmed(note), style: AppTextStyle(size: 13, height: 1.5))
+            .foregroundStyle(colors.textSecondary)
+            .padding(.top, px(16))
+        }
+      }
+      .multilineTextAlignment(.leading)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(EdgeInsets(top: px(26), leading: px(Self.inset), bottom: px(16), trailing: px(Self.inset)))
+    }
+
+    @ViewBuilder
+    private var backIpa: some View {
+      if !ipa.isEmpty {
+        AppText(ipa, style: AppTextStyle(size: 14, family: .ipa))
+          .foregroundStyle(colors.textAlpha(55))
+          .padding(.top, px(4))
+      }
+    }
+
+    private static func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// 表の文字の大きさ。訳→英語の向きで表に出る長い訳は、画面を占領しないよう段階的に小さくする。
     private static func frontSize(_ text: String) -> CGFloat {
       switch text.count {
-      case ...12: 34
-      case ...30: 26
+      case ...12: 38
+      case ...30: 28
       default: 22
       }
     }
 
-    private var content: some View {
-      VStack(spacing: 0) {
-        AppText(front, style: AppTextStyle(size: Self.frontSize(front), weight: .w700))
-          .foregroundStyle(colors.textPrimary)
-        if !ipa.isEmpty {
-          Spacer().frame(height: px(14))
-          AppText(ipa, style: AppTextStyle(size: 16, family: .ipa))
-            .foregroundStyle(colors.textTertiary)
-        }
-        if revealed {
-          Spacer().frame(height: px(20))
-          // 区切り線はカード幅いっぱいに引く。線の太さの分は上の余白に足す。
-          AppText(back, style: AppTextStyle(size: 18))
-            .foregroundStyle(colors.textPrimary)
-            .frame(maxWidth: .infinity)
-            .padding(.top, px(20 + 1))
-            .overlay(alignment: .top) {
-              Rectangle().fill(colors.rowLine).frame(height: px(1))
-            }
-          if !exampleEn.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Spacer().frame(height: px(16))
-            let translation = exampleTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
-            AppText(
-              translation.isEmpty ? exampleEn : "\(exampleEn)\n\(exampleTranslation)",
-              style: AppTextStyle(size: 14, height: 1.6)
-            )
-            .foregroundStyle(colors.textSecondary)
-          }
-          let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-          if !trimmedNote.isEmpty {
-            Spacer().frame(height: px(16))
-            AppText(trimmedNote, style: AppTextStyle(size: 14, height: 1.6))
-              .foregroundStyle(colors.textSecondary)
-          }
-        }
+    /// 裏の答えの文字の大きさ。訳が多い単語でも例文まで見えるよう、長いほど小さくする。
+    private static func backSize(_ text: String) -> CGFloat {
+      switch text.count {
+      case ...12: 26
+      case ...30: 22
+      default: 18
       }
-      .multilineTextAlignment(.center)
+    }
+  }
+
+  /// カードの中身。収まらないときだけスクロールし、下に続きがある間は下端の文字を地の色へ溶かす(iOS と同じ)。
+  /// 収まるときにスクロールの部品を使わないのは、macOS のスクロールは AppKit の部品で、裏返す回転が正しく掛からないことがあるため。
+  private struct QuizCardScroll<Content: View>: View {
+    let alignment: Alignment
+    @ViewBuilder let content: Content
+
+    @Environment(\.uiScale) private var px
+    @State private var moreBelow = false
+
+    var body: some View {
+      ViewThatFits(in: .vertical) {
+        content.frame(maxWidth: .infinity)
+        ScrollView { content.frame(maxWidth: .infinity) }
+          .scrollBounceBehavior(.basedOnSize)
+          // スクロールバーをカードの角丸から離す。
+          .contentMargins(.vertical, px(14), for: .scrollIndicators)
+          .onScrollGeometryChange(for: Bool.self) { scroll in
+            scroll.contentOffset.y + scroll.containerSize.height < scroll.contentSize.height - 1
+          } action: { _, isMore in
+            moreBelow = isMore
+          }
+          .mask {
+            VStack(spacing: 0) {
+              Rectangle()
+              LinearGradient(
+                colors: [.black, .black.opacity(moreBelow ? 0 : 1)], startPoint: .top, endPoint: .bottom
+              )
+              .frame(height: px(48))
+            }
+            .animation(.easeOut(duration: 0.2), value: moreBelow)
+          }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
     }
   }
 #endif

@@ -104,6 +104,9 @@ final class AppModel {
   let ads: AdsController
 
   #if os(iOS)
+    /// 起動の画面(MobileSplashView)が消えた合図。案内や変更点のダイアログを、その上に重ねて出さないために待つ。
+    let splashFinished: OneShotSignal
+
     /// クイズを解き終えたときのインタースティシャル。出した回はレビュー依頼を見送るので、ここで持つ。
     let quizInterstitial = QuizInterstitialAd()
   #endif
@@ -124,9 +127,14 @@ final class AppModel {
     pronunciation = PronunciationController(store: pronunciationStore, player: PronunciationPlayer())
     purchase = PurchaseModel(client: RevenueCatPurchasesClient(), analytics: analytics)
     #if os(iOS)
+      let splashFinished = OneShotSignal()
+      self.splashFinished = splashFinished
       tracking = TrackingAuthorizer(
         client: trackingClient, isActive: { UIApplication.shared.applicationState == .active },
-        explain: { await MobileTrackingPromptDialog.show(overlay: overlay) })
+        explain: {
+          await splashFinished.wait()
+          await MobileTrackingPromptDialog.show(overlay: overlay)
+        })
       ads = AdsController(purchase: purchase, tracking: tracking, sdk: GoogleMobileAdsSDK(), platformSupported: true)
     #else
       // macOS には広告が無いので、ATT も聞かない(AdsController が iOS 以外では呼ばない)。
@@ -208,7 +216,7 @@ final class AppModel {
       phase = .failed(failure)
     case .success(let (outcome, database)):
       // 新規インストールだと分かるのはここ(引き継ぎの結果)だけなので、外観の既定もここで決める。
-      // 最初の画面(読み込み中)はライトで出るが、DB を開くまでの一瞬で、しかも最初の起動の 1 回だけ。
+      // 起動の画面の色は端末の外観で決まるので、それまでライトでも見た目は変わらない(macOS は読み込み中の一瞬だけ)。
       if case .performed(let record) = outcome, record.kind == .freshInstall {
         settings.adoptSystemAppearanceForNewInstall()
       }
@@ -238,7 +246,13 @@ final class AppModel {
         let review = ReviewPrompter(client: reviewClient, dao: database.wordDao, analytics: analytics)
       #endif
       let proPrompter = ProPrompter(dao: database.wordDao, analytics: analytics) { [purchase] in
-        purchase.isProUnlockedKnown && !purchase.proUnlocked && purchase.priceText != nil
+        // debug は商品を取得できず価格が無いので、案内の出方を確かめられるよう価格を問わない。
+        #if DEBUG
+          let canPurchase = true
+        #else
+          let canPurchase = purchase.priceText != nil
+        #endif
+        return purchase.isProUnlockedKnown && !purchase.proUnlocked && canPurchase
       }
       let wordDao = database.wordDao
       let notificationClient = SystemNotificationClient()

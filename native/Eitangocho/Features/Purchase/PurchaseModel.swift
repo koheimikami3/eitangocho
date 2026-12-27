@@ -24,6 +24,9 @@ final class PurchaseModel {
   /// 買い切り商品の表示価格(`¥300` のようにローカライズ済みの文字列)。取得前・取得失敗は nil。
   /// 価格が無いときは購入させない。
   private(set) var priceText: String?
+  /// 起動して最初に価格を取りに行っている最中か。取れなかったと決まるまで、失敗の文言を出さないために持つ。
+  /// 取り直し(`reloadPriceIfNeeded`)の間は立てない。画面を開くたびにインジケータが一瞬出てちらつくため。
+  private(set) var loadingPrice = false
   /// 購入処理の実行中か。
   private(set) var purchasing = false
   /// 復元処理の実行中か。
@@ -53,8 +56,8 @@ final class PurchaseModel {
 
   /// 購入状態の見込み。分かっていればその値、分かるまでは前回の起動で分かった値(初回は未購入)。
   ///
-  /// 購入状態は起動から 2 秒ほどしないと分からない。その間の見た目(右下の ＋ をバナーのぶん上げておくか)
-  /// だけに使う。広告の要否・ATT は分かるのを待って決める(`proUnlockedKnown`)。
+  /// 購入状態は起動から 2 秒ほどしないと分からない。その間の見た目(テーマカラー・右下の ＋ を
+  /// バナーのぶん上げておくか)だけに使う。広告の要否・ATT は分かるのを待って決める(`proUnlockedKnown`)。
   var likelyProUnlocked: Bool {
     isProUnlockedKnown ? proUnlocked : lastProUnlocked
   }
@@ -67,6 +70,8 @@ final class PurchaseModel {
   /// 購入・復元の結果メッセージを出しておく時間(デザイン準拠)。
   @ObservationIgnored private let messageDuration: Duration
   @ObservationIgnored private var initialization: Task<Void, Never>?
+  /// 価格を取り直している最中か(重ねて問い合わせないため)。
+  @ObservationIgnored private var reloadingPrice = false
   @ObservationIgnored private var updates: Task<Void, Never>?
   @ObservationIgnored private var messageClear: Task<Void, Never>?
 
@@ -86,7 +91,11 @@ final class PurchaseModel {
   /// SDK を初期化し、購入状態の購読と価格の取得を始める。2 回目以降は何もしない。
   func start() {
     guard initialization == nil else { return }
-    initialization = Task { await initialize() }
+    loadingPrice = true
+    initialization = Task {
+      await initialize()
+      loadingPrice = false
+    }
   }
 
   /// 初期化(価格の取得まで)が終わるまで待つ。
@@ -124,6 +133,18 @@ final class PurchaseModel {
     }
 
     priceText = await client.fetchPriceText()
+  }
+
+  /// 価格をまだ取れていなければ取り直す(Pro の欄・案内を出したときと、前面に戻ったときに呼ぶ)。
+  ///
+  /// 起動時の 1 回だけだと、そのとき圏外だった人は、アプリを開き直すまで購入できないため。
+  /// 裏で取り直し、取れたときだけ表示が変わる。
+  func reloadPriceIfNeeded() async {
+    await waitUntilInitialized()
+    guard available, !proUnlocked, !reloadingPrice, priceText == nil else { return }
+    reloadingPrice = true
+    priceText = await client.fetchPriceText()
+    reloadingPrice = false
   }
 
   private func markProUnlockedKnown() {
