@@ -2,13 +2,13 @@
   "fill-specializations" : [
     {
       "value" : {
-        "solid" : "srgb:0.29020,0.59608,0.89020,1.00000"
+        "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
       }
     },
     {
       "appearance" : "dark",
       "value" : {
-        "solid" : "srgb:0.06275,0.18824,0.30980,1.00000"
+        "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
       }
     }
   ],
@@ -17,7 +17,7 @@
       "layers" : [
         {
           "fill" : {
-            "solid" : "extended-gray:1.00000,1.00000"
+            "solid" : "srgb:0.29020,0.59608,0.89020,1.00000"
           },
           "glass" : true,
           "image-name" : "Eitangocho-02-FrontCard.svg",
@@ -38,7 +38,7 @@
       "layers" : [
         {
           "fill" : {
-            "solid" : "extended-gray:1.00000,1.00000"
+            "solid" : "srgb:0.29020,0.59608,0.89020,1.00000"
           },
           "glass" : true,
           "image-name" : "Eitangocho-01-BackCard.svg",

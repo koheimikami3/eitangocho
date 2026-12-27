@@ -61,7 +61,8 @@ flutter analyze                                         # 静的解析
      「16進カラー #」。カラーホイールのタブには入力欄が無い
 6. **File → Save As** で `shared/AppIcon.icon` に保存する。`.icon` は書類形式そのもの
    なので **Export ではない**
-7. `shared/AppIcon-dev.icon` に、`Assets/` と `icon.json` をそのまま写す(dev も本番と同じ絵・色)
+7. `shared/AppIcon-dev.icon` に `Assets/` と `icon.json` を写し、`icon.json` の色指定だけを
+   反転する(背景は Default / Dark とも白、レイヤーは design.md の青)
 
 `icon.json` の `layers` は**先頭が一番上のレイヤー**。追加した順とは逆になるので、
 手で並べ替えるときに取り違えやすい。
