@@ -1,0 +1,417 @@
+# アプリの自動入力の計測(autofill_dictionary_miss)で辞書に無かった語 117 語と、その類語 291 語。計 408 語。
+# 範囲: 2026-12-14〜12-30 に計測された 242 語のうち、同梱辞書に無い 218 語を読んで選んだ。
+#   除く条件は words/ga-misses-2.txt と同じ(綴りの誤り・活用形・人名や略語や語の断片・専門的すぎる語・語の足し算の句)。
+#   句は見出しの形に直した(knick-knacks → knick-knack)。
+#   類語は、同じ語の派生形(condescend → condescension)と、同じ場面の語(accounts receivable → 会計、index finger → 体、
+#   tropical rainforest → 自然、photo frame・lip balm → 家の物、bitter gourd → 食べ物、dress code → 服装)から選んだ。
+# 作り方: GA4 の計測を書き出し、同梱辞書と words/*.txt を引いて残った語を Claude が読んで選んだ。
+# 計測された語
+adroitly
+agritourism
+antitoxic
+assertiveness
+bromance
+certitude
+chopstick
+commendably
+compaction
+compostable
+condescend
+congee
+contagiously
+cred
+crouton
+decouple
+demonize
+diurnal
+dullness
+embolden
+epistemic
+excoriate
+exterminator
+fearlessness
+gasify
+geotourism
+gimbal
+glisten
+harmonically
+hollandaise
+imminently
+ingrain
+intriguingly
+introspect
+investigatory
+irresolution
+keyframe
+lading
+machination
+mannerism
+metrology
+misrepresentation
+moraine
+overarching
+overrated
+paraglider
+passbook
+percolator
+perplex
+perspire
+phraseology
+pleasantry
+pretreatment
+purifier
+quadrilateral
+reassess
+retool
+reveler
+ribald
+scooch
+senescence
+soundless
+soursop
+strategize
+strewn
+syllabub
+syncretism
+teddy
+transmissible
+transphobe
+unfasten
+vacillate
+vividness
+washbasin
+wingtip
+xerography
+gashapon
+accounts receivable
+alma mater
+at a loose end
+bitter gourd
+blood sugar
+breathing apparatus
+bubble bath
+climate control
+cross-country
+dining chair
+dining table
+dress code
+floor lamp
+gift voucher
+half-hearted
+half-timbered
+hand cream
+hard stop
+index finger
+intertidal zone
+leaf litter
+lesser-known
+lip balm
+little finger
+lump sum
+middle finger
+photo frame
+potted plant
+ring finger
+superior vena cava
+swivel chair
+temperate rainforest
+tough it out
+tropical rainforest
+up in arms
+vena cava
+venture capitalist
+water bottle
+year-round
+zip tie
+# 類語
+adroitness
+assertively
+compactness
+contagiousness
+decoupling
+demonization
+dullard
+epistemological
+excoriation
+gasification
+ecotourist
+dark tourism
+rural tourism
+medical tourism
+space tourism
+béarnaise sauce
+hollandaise sauce
+tartar sauce
+imminence
+intriguing
+irresolutely
+paraglide
+hang-gliding
+hang glider
+perplexing
+phrasing
+reassessment
+senescent
+soundlessly
+syncretic
+transmissibility
+vacillation
+crepuscular
+ecosystem services
+glacial erratic
+drumlin
+esker
+glacial valley
+accounts payable
+balance sheet
+income statement
+cash flow statement
+bill of lading
+trial balance
+general ledger
+accounts department
+petty cash
+working capital
+fixed asset
+current assets
+current liabilities
+bad debt
+gross profit
+operating profit
+net income
+net worth
+angel investor
+private equity
+seed capital
+start-up capital
+equity financing
+initial public offering
+purchase order
+delivery note
+credit note
+promissory note
+lump-sum payment
+bank statement
+standing order
+current account
+overdraft fee
+interest-free
+flag of convenience
+territorial waters
+exclusive economic zone
+high seas
+continental shelf
+inferior vena cava
+pulmonary artery
+pulmonary vein
+coronary artery
+carotid artery
+jugular vein
+aortic valve
+mitral valve
+left ventricle
+right atrium
+red blood cell
+white blood cell
+big toe
+little toe
+pinky finger
+shoulder blade
+small intestine
+large intestine
+lymph node
+bone density
+vocal cords
+hair follicle
+sweat gland
+salivary gland
+adrenal gland
+eye socket
+upper arm
+lower back
+ball of the foot
+Achilles tendon
+boreal forest
+cloud forest
+mangrove forest
+deciduous forest
+coniferous forest
+old-growth forest
+barrier reef
+tidal pool
+salt marsh
+mudflat
+river delta
+river mouth
+food web
+leaf mold
+forest canopy
+understory
+rain shadow
+water table
+drainage basin
+sand dune
+sea level rise
+carbon sink
+invasive species
+native species
+keystone species
+apex predator
+natural habitat
+rocking chair
+folding chair
+high chair
+deck chair
+bean bag
+bar stool
+coffee table
+side table
+dressing table
+bookend
+table lamp
+ceiling light
+curtain rail
+curtain rod
+plant pot
+umbrella stand
+bath bomb
+shower gel
+shower cap
+hand sanitizer
+face cream
+eye cream
+body wash
+lip liner
+nail polish remover
+cotton pad
+cotton bud
+electric toothbrush
+curling iron
+hair straightener
+hair band
+bobby pin
+binder clip
+cable tie
+masking tape
+packing tape
+bubble wrap
+storage box
+drying rack
+feather duster
+scrubbing brush
+water purifier
+air freshener
+hot plate
+slow cooker
+air fryer
+hand mixer
+bread knife
+paring knife
+dish rack
+tea strainer
+tea bag
+coffee filter
+thermos flask
+travel mug
+drinking straw
+water jug
+serving spoon
+soup spoon
+chopping board
+measuring cup
+measuring spoon
+measuring tape
+can opener
+ice tray
+ice pack
+oven glove
+table runner
+napkin ring
+gift wrap
+bitter melon
+winter melon
+bottle gourd
+taro root
+lotus root
+dragon fruit
+star fruit
+custard apple
+jackfruit
+rice porridge
+steamed bun
+spring roll
+rice noodle
+hot pot
+stir-fry
+sesame oil
+chili oil
+tofu skin
+egg tart
+pineapple cake
+boba tea
+dim sum
+black tie
+white tie
+smart casual
+business casual
+formal wear
+casual wear
+evening gown
+fancy dress
+climate-controlled
+underfloor heating
+cross-border
+cross-cultural
+cross-section
+cross-examine
+cross-reference
+cross-legged
+cross-eyed
+half-baked
+half-asleep
+half-empty
+half-full
+whole-hearted
+cold-hearted
+broken-hearted
+faint-hearted
+big-hearted
+soft-hearted
+hard-hearted
+lion-hearted
+little-known
+year-long
+month-long
+day-long
+week-long
+year-on-year
+year-end
+all-around
+hard-nosed
+hard-hitting
+hard-earned
+tool kit
+oxygen mask
+oxygen tank
+diving suit
+fire escape
+tie up loose ends
+at one's wits' end
+out in force
+ride it out
+stick it out
+sweat it out
+wait it out
+hang tough
+tough luck
+tough love
+tough cookie
+call to arms
+brothers in arms
+role reversal
+role-playing game
+student body
+student union
+honorary degree
+bachelor's degree
+master's degree

@@ -1,0 +1,666 @@
+# 熟語の続き 658 語。使われる頻度の高い順。
+# 範囲: 条件・出典・ライセンスは words/idioms-2.txt と同じで、Tatoeba で 2〜3 文のもの。
+#   熟語でない文で数に届いた句・古い句・地域の俗語など、学習者が出会いにくい句は読んで外した。
+# 出典: Wiktionary「Category:English idioms」「Category:English prepositional phrases」の項目名(CC BY-SA 4.0)
+#   https://en.wiktionary.org/wiki/Category:English_idioms
+#   https://en.wiktionary.org/wiki/Category:English_prepositional_phrases
+#   https://creativecommons.org/licenses/by-sa/4.0/
+# 作り方: tool/dictgen/pick_idioms.py のキャッシュ(out/idioms-pick/ranked.tsv)から、2〜3 文の句を Claude が読んで選んだ。
+after one's own heart
+against the clock
+all heart
+answer to someone's prayers
+any time now
+as the next person
+ask for the moon
+assault and battery
+at cost
+at leisure
+at someone's throat
+at the end of one's tether
+at this point in time
+babe in the woods
+baby step
+back in the game
+bad penny
+baker's dozen
+ball of fire
+bane of someone's existence
+bare one's soul
+beat a dead horse
+beauty sleep
+bell the cat
+bells and whistles
+beyond someone's grasp
+beyond the pale
+big talk
+birthday suit
+bite someone's head off
+blame game
+bone of contention
+boot camp
+bottom dollar
+break the mold
+break wind
+bring to an end
+bundle of joy
+burn a hole in someone's pocket
+by one's own hand
+call someone's number
+catch one's death
+catch the eye
+cause a stir
+chase one's tail
+clean break
+clip someone's wings
+come with the territory
+cross my heart
+cry someone a river
+cut and dried
+cut one's teeth
+cut the cord
+dead and buried
+dead of winter
+dead ringer
+debris field
+deep cut
+deep thinker
+deliver the goods
+do a number on
+don't sweat it
+down for the count
+dressed to the nines
+drop the bomb
+duty calls
+earn one's keep
+eat crow
+eat dirt
+even keel
+fashionably late
+feet of clay
+find one's feet
+finer things
+fly solo
+fool's errand
+for a laugh
+for keeps
+for the fun of it
+from hand to hand
+from on high
+fucking shit
+full circle
+full of beans
+get one's priorities straight
+get out of someone's hair
+get someone's back up
+get with the program
+gild the lily
+give something a whirl
+go back to the drawing board
+go begging
+go green
+go halves
+good egg
+good graces
+goodness me
+grab the bull by the horns
+grease someone's palm
+gun to your head
+hair's breadth
+hale and hearty
+half a brain
+hang one's hat
+has left the building
+have a handle on
+have the floor
+heaven forbid
+heavy lifting
+hide one's light under a bushel
+highway robbery
+hit the bottle
+hold one's fire
+hold one's head high
+holy crap
+honey trap
+honorable mention
+hugs and kisses
+in another world
+in buckets
+in circulation
+in diapers
+in duplicate
+in front of one's nose
+in good conscience
+in labour
+in one's cups
+in play
+in record time
+in so many words
+in the cards
+in the groove
+in the stars
+in two minds
+itchy feet
+keep count
+kick ass
+land of opportunity
+laugh up one's sleeve
+lay of the land
+lead nowhere
+let fly
+like peas in a pod
+like water off a duck's back
+live the dream
+loose cannon
+lose one's battle
+lost to history
+low blow
+lucky dog
+lump it
+make a splash
+make short work of
+melt in the mouth
+memory lane
+mile a minute
+mixed message
+monkey wrench
+mum's the word
+name of the game
+native soil
+not half bad
+not in a million
+not in a million years
+of note
+off the books
+off the charts
+offer one's condolences
+on one's high horse
+on one's honor
+on one's mark
+on one's own account
+on steroids
+on the cusp
+on the docket
+on the flip side
+on the heels of
+on the mark
+on view
+on watch
+one-trick pony
+out of season
+out of step
+packed to the rafters
+pale in comparison
+paper trail
+pay no mind
+pearly whites
+pebble in one's shoe
+pick someone's brain
+pillow talk
+plant a seed
+pull a face
+put the screws
+quick as lightning
+rack and ruin
+rear one's head
+recipe for disaster
+rend one's garments
+reverse course
+rough sleeper
+rule the day
+run riot
+second childhood
+see daylight
+set for life
+set in motion
+settle one's account
+shed blood
+shift gears
+shot in the dark
+show one's cards
+show someone a good time
+sight unseen
+siren song
+sitting duck
+skeleton in the cupboard
+sleeping giant
+smear campaign
+smoke signal
+sneaking suspicion
+sore point
+spanner in the works
+spare no effort
+spin a yarn
+spin doctor
+spoil someone rotten
+spring to mind
+stand and deliver
+steal someone's identity
+steal someone's thunder
+steal the show
+stop and smell the roses
+strange bedfellows
+strike a chord
+strike it rich
+sunshine and rainbows
+sweat bullets
+sweat of one's brow
+take a bullet
+take one's pick
+take someone's part
+take the fall
+take time out
+talk out of one's ass
+tear to shreds
+thanks for nothing
+third wheel
+thorn in someone's side
+throw a wobbly
+throw money away
+thumb one's nose
+ticket to ride
+to a fault
+to that end
+to wit
+top dog
+top of the line
+top the charts
+tough as nails
+turf war
+turn in one's grave
+turn tail
+turn the screw
+turn the tide
+twilight zone
+under the knife
+unused to
+up against it
+up and coming
+up the creek
+up to snuff
+vote with one's feet
+walk the talk
+warm regards
+wash one's dirty linen in public
+watch one's language
+well and good
+what's cooking
+what's the good of
+where's the fire
+within an ace of
+within one's rights
+without a shadow of a doubt
+woe betide
+world of difference
+worlds apart
+yank someone's chain
+your guess is as good as mine
+added value
+against all expectations
+aha moment
+all that jazz
+along the lines of
+and counting
+apron string
+arm's length
+as the wind blows
+at a minimum
+at full throttle
+at minimum
+at the best of times
+babe magnet
+bad books
+bar none
+beat the pants off
+beauty queen
+beer goggles
+before the fact
+below par
+below the belt
+beneath contempt
+best-kept secret
+bet the farm
+better angels
+beyond a joke
+beyond question
+blow out of proportion
+blow up in one's face
+bone dry
+borderline case
+borrowed time
+break the back of
+breathe easy
+bright spark
+build character
+bump in the road
+burst someone's bubble
+buy the farm
+by a long shot
+by a long way
+canary in a coal mine
+carrot and stick
+cat's cradle
+catch hell
+catch of the day
+character assassination
+cheeky monkey
+cherry on top
+chopped liver
+clear cut
+close one eye
+close one's mind
+closed book
+come to mention it
+comfortably off
+contain multitudes
+cover one's bases
+crunch numbers
+cut both ways
+cut someone dead
+cut the umbilical cord
+cut to pieces
+damn right
+dark horse
+darken someone's door
+dash someone's hopes
+date with destiny
+days of yore
+dead asleep
+dead to the world
+deafening silence
+deer in the headlights
+different drummer
+dirty money
+do or die
+do right by
+dog eat dog
+don't hold your breath
+down the hatch
+draw even
+dry run
+dust settles
+easy does it
+eat one's heart out
+eternal sleep
+eye of the storm
+fair shake
+fair-weather friend
+fall through the cracks
+fat lip
+feather in one's cap
+feeding frenzy
+feet first
+fever pitch
+fight fires
+fill someone's shoes
+finest hour
+first up
+fits and starts
+flog a dead horse
+fly under the radar
+flying start
+follow the money
+for my sins
+for the foreseeable
+frequent flyer
+full ride
+gain momentum
+gallows humor
+genetic lottery
+gentle as a lamb
+genuine article
+get a fix
+get bent out of shape
+get one's fill
+get one's finger out
+get the boot
+get to grips with
+give a hoot
+give head
+give notice
+give someone the boot
+go commando
+go round in circles
+go to the ends of the earth
+golden touch
+golden years
+good run
+grand scheme
+grand total
+greener pastures
+hack it
+hair of the dog
+hamster wheel
+hang in the balance
+hang tight
+happy medium
+hard nut to crack
+have a finger in
+have had it up to here
+have one's heart in
+have the blues
+hear the end of it
+hedge one's bets
+hen's tooth
+here we go again
+hill to die on
+hired gun
+hit a snag
+hit the big time
+hit the high notes
+holy mackerel
+hopping mad
+hot and heavy
+human touch
+in a blink
+in capital letters
+in fairness
+in for it
+in key
+in poor taste
+in reserve
+in retreat
+in series
+in spades
+in the books
+in the pipeline
+in the running
+in tow
+in virtue of
+inside joke
+into the stratosphere
+it's someone's funeral
+jump the shark
+just deserts
+keep it real
+keep the ball rolling
+keep the lights on
+kick the habit
+kindest regards
+knock on wood
+knock someone's socks off
+lame duck
+landing strip
+laundry list
+lead time
+lend an ear
+let someone down gently
+level best
+lick one's wounds
+life of its own
+lightning fast
+like a million dollars
+line in the sand
+line one's pockets
+line someone's pockets
+lose one's tongue
+make headway
+make news
+man of the people
+meat market
+miss the forest for the trees
+miss the mark
+mists of time
+moral high ground
+more than meets the eye
+move heaven and earth
+nature calls
+no cigar
+not by any means
+not in the slightest
+nothing doing
+nothing if not
+now you mention it
+odds and ends
+of consequence
+of one's making
+off chance
+off one's game
+off the deep end
+on a promise
+on a string
+on acid
+on base
+on cue
+on equal footing
+on oath
+on one's game
+on one's person
+on order
+on point
+on task
+on the watch
+one for the road
+one-horse town
+open-door policy
+out of action
+out of pocket
+out of the gate
+over the line
+overstep the mark
+pack heat
+pay the penalty
+peaches and cream
+pearl of wisdom
+perfect storm
+pink slip
+place of business
+play to win
+plow one's way
+poison pen
+pound the pavement
+private eye
+pro bono
+public intellectual
+pull one's finger out
+pull strings
+push the envelope
+put into effect
+put one's house in order
+put to use
+queen bee
+quick on one's feet
+quick on the uptake
+quiet as a mouse
+raise hell
+raise the bar
+rank and file
+ready to roll
+real live
+reap the harvest
+reign supreme
+rest easy
+right off the bat
+ring off the hook
+rise to the occasion
+roger that
+run a temperature
+run for one's money
+salt of the earth
+save for a rainy day
+scalding hot
+scare the pants off
+scratch an itch
+second fiddle
+sell-by date
+seller's market
+she'll be right
+shit out of luck
+shoot the messenger
+shotgun wedding
+show of hands
+silent as the grave
+silver tongue
+sitting pretty
+smash someone's face in
+smell blood
+smile from ear to ear
+snap judgment
+song and dance
+spill one's guts
+split the difference
+spring fever
+spring to life
+stand corrected
+steal a glance
+stone cold
+straight and narrow
+straight from the horse's mouth
+straight shooter
+strung out
+stuff it
+stuffed shirt
+swing both ways
+swing of things
+take delight in
+take liberties
+take one day at a time
+take one's chance
+take someone's head off
+take to the cleaners
+talk to the hand
+tall story
+teething problem
+test the waters
+thanks a bunch
+that'll be the day
+that's the thing
+there you have it
+throw up one's hands
+to an extent
+to scale
+to the fore
+top notch
+tough going
+trial balloon
+tried and tested
+turn a corner
+turn a profit
+turn loose
+twilight years
+two left hands
+two steps ahead
+under a spell
+under one's belt
+under the counter
+under the illusion
+understand the assignment
+up a storm
+use a sledgehammer to crack a nut
+vale of tears
+waiting game
+walk the plank
+war of words
+warmest regards
+wear many hats
+weight of the world
+whatever floats your boat
+whistle in the dark
+wild-goose chase
+wilful ignorance
+with the best of them
+wither on the vine
+word on the street
+work like a dream
+you name it
+yours truly

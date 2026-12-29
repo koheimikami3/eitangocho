@@ -1,0 +1,382 @@
+# 前置詞と結びつけて覚える動詞の句と「be + 形容詞・過去分詞 + 前置詞」376 語。
+# 範囲: Tatoeba の英文で「動詞 + 前置詞・副詞」が 20 文以上に出て同梱辞書に無い 2,502 組を読んで選んだ句と、
+#   同じ形で Claude の判断で足した句(gain access to・take issue with など)。
+#   除いた組: たまたま並んだだけのもの(swim in・dance for)、活用形の重なり。受け身で使う句は be を付けた見出しにした(be obsessed with の形)。
+# 出典: Tatoeba の英文(eng_sentences.tsv.bz2、CC BY 2.0 FR)。文の数はこのデータで数えた。
+# 作り方: 候補を Claude が読んで選んだ(綴り・活用・重なりはスクリプトで確かめた)。
+absorb into
+abstain from
+acquaint oneself with
+adhere to
+adorn with
+advocate for
+aim for
+allude to
+argue against
+arise from
+arrange to
+aspire to
+assign to
+attribute to
+audition for
+ban from
+bark at
+bask in
+beg for
+boast of
+boast about
+bond with
+brag about
+break up with
+brim with
+burst with
+cheer for
+choose from
+clash with
+coincide with
+collaborate with
+collide with
+combine with
+come across as
+come back from
+come back to
+commute to
+compensate for
+compete for
+complain to
+comply with
+confess to
+confide in
+confine to
+conflict with
+conform to
+confront with
+consent to
+consult with
+contrast with
+convert into
+convict of
+convince of
+cooperate with
+correspond to
+correspond with
+culminate in
+decide against
+decorate with
+depart from
+depend upon
+deprive of
+descend from
+deserve to
+develop into
+diagnose with
+die of
+disagree on
+disappear from
+disapprove of
+discharge from
+discriminate against
+dissolve in
+distinguish from
+distract from
+divide by
+drool over
+drop in on
+dwell in
+emigrate to
+empathize with
+endow with
+engage with
+enlist in
+enroll in
+equip with
+evict from
+evolve from
+evolve into
+excel at
+excel in
+exchange for
+exclude from
+exempt from
+expel from
+fantasize about
+feast on
+fight over
+fill in for
+flee from
+flirt with
+flock to
+gasp for
+get through to
+gossip about
+grin at
+grow up to be
+happen to
+hint at
+hope for
+identify with
+immerse in
+immigrate to
+impose on
+indulge in
+infect with
+inform of
+inherit from
+insure against
+interfere in
+interfere with
+intervene in
+introduce to
+invite to
+link to
+listen for
+long to
+look back on
+look out for
+marvel at
+meddle in
+meet up with
+migrate to
+mingle with
+mistake for
+move in with
+move on to
+negotiate with
+object to
+operate on
+originate from
+originate in
+overflow with
+own up to
+pay for
+perish in
+persist in
+plead with
+pledge to
+pose for
+prefer to
+prevent from
+pride oneself on
+proceed with
+prohibit from
+protect against
+protect from
+protest against
+pull away from
+push for
+rebel against
+reek of
+refrain from
+rely upon
+remind of
+reminisce about
+replace with
+resign from
+respond with
+reunite with
+revolt against
+rob of
+rummage through
+run away from
+run up to
+scroll through
+shelter from
+shield from
+smell of
+sneak into
+sneak out of
+speak up for
+spiral out of control
+split into
+stay away from
+stem from
+stoop to
+strive for
+strive to
+struggle to
+submit to
+subscribe to
+substitute for
+succumb to
+surrender to
+suspect of
+sympathize with
+talk back to
+tamper with
+testify against
+testify to
+thirst for
+thrive on
+trade with
+transfer to
+translate from
+tremble with
+triumph over
+turn away from
+unite with
+urge to
+vanish into
+vary from
+venture into
+vote against
+vow to
+warn of
+wave to
+wish for
+wonder about
+yearn for
+be abducted by
+be amazed at
+be amazed by
+be amused by
+be approved by
+be armed with
+be banned from
+be blinded by
+be bothered by
+be characterized by
+be coated with
+be confined to
+be confronted with
+be confused about
+be confused by
+be consumed by
+be convinced of
+be captivated by
+be decorated with
+be dedicated to
+be deprived of
+be descended from
+be devastated by
+be disappointed by
+be disgusted by
+be disgusted with
+be distracted by
+be disturbed by
+be dominated by
+be doomed to
+be drawn to
+be driven by
+be embarrassed about
+be embarrassed by
+be endowed with
+be engrossed in
+be enrolled in
+be established in
+be exempt from
+be exhausted from
+be fascinated with
+be frightened by
+be frustrated by
+be haunted by
+be hooked on
+be immersed in
+be infected with
+be infested with
+be influenced by
+be informed about
+be informed of
+be injured in
+be inspired by
+be intended for
+be intended to
+be intimidated by
+be intrigued by
+be irritated by
+be loaded with
+be mistaken for
+be motivated by
+be motivated to
+be named after
+be offended by
+be overcome with
+be overwhelmed by
+be overwhelmed with
+be plagued by
+be possessed by
+be puzzled by
+be raised by
+be reserved for
+be rooted in
+be scarred for life
+be settled in
+be shaped by
+be startled by
+be stranded in
+be stranded on
+be struck by
+be stunned by
+be touched by
+be troubled by
+be used in
+be wounded in
+be wrong with
+be better at
+be better off
+be busy at
+be acquainted with
+be adjacent to
+be appropriate for
+be aimed at
+be bad with
+be beneficial to
+be comparable to
+be deficient in
+be detrimental to
+be envious of
+be exclusive to
+be fit for
+be fixated on
+be geared to
+be hostile to
+be hungry for
+be identical to
+be inherent in
+be lacking in
+be open with
+be short of
+be skeptical about
+be skeptical of
+be tolerant of
+be unfit for
+be unrelated to
+be up against
+be void of
+gain access to
+be in charge of
+have an interest in
+get caught up in
+come in contact with
+be in contact with
+have a crush on
+have an effect on
+have an impact on
+put pressure on
+take revenge on
+lose faith in
+have pity on
+have a grudge against
+bear a grudge
+take offense at
+take notice of
+take note of
+lay claim to
+pay a visit to
+play a trick on
+play a role in
+put faith in
+set foot in
+show interest in
+take exception to
+take issue with
+take over from
+come face to face with
+drop out of
+fall behind with
+get by on
+give in to
+go off with
+hold out for
+miss out on
+read up on
+run up against
