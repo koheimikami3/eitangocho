@@ -87,6 +87,15 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
       kaikkiFailure = error
     }
 
+    // 1.4 空白の有無だけが違う見出し(icecream → ice cream)があれば、その値を辞書の見出しで返す。
+    //     つなげ書き・離し書きの誤りなので、見出しも置き換える。通信に失敗したときは、
+    //     別の語として実在する(runabout)かが分からないので試さない。
+    if kaikkiFailure == nil, let headword = await spacingVariant(of: normalized, entries: entries ?? []),
+      let entry = await prebuiltDictionary.lookup(headword, language: language)
+    {
+      return Self.wordInfo(headword, entry, language: language)
+    }
+
     // 1.5 綴り違い(英綴りの maximise)なら、行き先(maximize)が事前生成辞書に載っていれば、その値を返す。
     //     見出しは入力のまま返す(英綴りで覚えたい人の綴りを変えないため)。
     //     活用形(ran・gave up)なら、その原形が事前生成辞書に載っていれば原形の値を返す。
@@ -169,16 +178,20 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
   /// 綴りの候補の最大数。
   static let maxSpellingSuggestions = 3
 
-  /// 綴りの候補の 2 段目(近い綴り)を探す最短の文字数。短い語は 1 文字違いの語が多すぎて当てにならない。
+  /// 近い綴りを探す最短の文字数。短い語は 1 文字違いの語が多すぎて当てにならない。
   static let minSuggestionLength = 4
 
   /// 綴りを誤ったとみられる語の候補。事前生成辞書に(書き方の違いでも)当たる語には出さない
   /// (`loose` は Wiktionary に `lose` の誤りの語義も持つが、それ自体が普通の語のため)。
   ///
+  /// 空白の有無だけが違う見出しに当たる語にも出さない(fetch がその見出しに置き換えるため)。
+  ///
   /// 1. kaikki の語義がすべて綴り違い(`alt-of`・`misspelling`)で、誤りの語義があれば、その行き先
   ///    (Wiktionary が記録した正しい綴り)。fetch の直後に呼ぶ前提で、キャッシュだけを見る(通信しない)
-  /// 2. kaikki にも EJDict にも見出しが無い 1 語なら、事前生成辞書の綴りが近い見出し
+  /// 2. kaikki にも EJDict にも見出しが無ければ、事前生成辞書の綴りが近い見出し
   ///    (候補を押せば辞書の値がそろう語に限るため)
+  /// 3. 見出しがある 1 語なら、1 文字違いのよく使う語(costal → coastal)。珍しい語として実在するために
+  ///    誤りに気づけないことを防ぐ。入力の語の自動入力はそのまま残す
   public func spellingSuggestions(for word: String) async -> [String] {
     let normalized = normalizeHeadword(word).lowercased()
     guard !normalized.isEmpty else { return [] }
@@ -189,9 +202,9 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
 
     let entriesJson = try? await cacheDao.find(normalized)
     let entries = (try? entriesJson.map(KaikkiClient.parseEntries)) ?? []
+    if await spacingVariant(of: normalized, entries: entries) != nil { return [] }
     let senses = entries.flatMap(\.senses)
-    if !senses.isEmpty {
-      guard senses.allSatisfy({ $0.tags.contains("alt-of") || $0.tags.contains("misspelling") }) else { return [] }
+    if !senses.isEmpty, Self.hasOnlyVariantSenses(entries), senses.contains(where: { $0.tags.contains("misspelling") }) {
       var suggestions: [String] = []
       for sense in senses where sense.tags.contains("misspelling") {
         for altOf in sense.altOf {
@@ -203,10 +216,33 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
       return Array(suggestions.prefix(Self.maxSpellingSuggestions))
     }
 
-    guard !normalized.contains(" "), normalized.count >= Self.minSuggestionLength else { return [] }
+    guard normalized.count >= Self.minSuggestionLength else { return [] }
     await ensureEjdictImported()
-    if (try? await ejdictDao.lookup(normalized)) != nil { return [] }
-    return await prebuiltDictionary.nearestHeadwords(to: normalized, limit: Self.maxSpellingSuggestions)
+    if senses.isEmpty, (try? await ejdictDao.lookup(normalized)) == nil {
+      return await prebuiltDictionary.nearestHeadwords(to: normalized, limit: Self.maxSpellingSuggestions)
+    }
+
+    // 活用形(ran)と英綴り(maximise)は、fetch が原形・行き先の値で埋める正しい語なので出さない
+    guard !normalized.contains(" "), Self.baseForms(entries, of: normalized).isEmpty else { return [] }
+    for target in Self.spellingVariantTargets(entries, of: normalized)
+    where await prebuiltDictionary.contains(target) {
+      return []
+    }
+    return await prebuiltDictionary.commonHeadwordsOneLetterOff(from: normalized, limit: Self.maxSpellingSuggestions)
+  }
+
+  /// 空白の有無だけが違う事前生成辞書の見出し(icecream → ice cream、note book → notebook)。
+  ///
+  /// kaikki に自分の語義がある語(runabout は小型の車で、run about とは別の語)には返さない。
+  /// ハイフン入りの語も対象にしない(`go-to` が `go to` に当たる。hyphenVariants を参照)。
+  private func spacingVariant(of word: String, entries: [KaikkiEntry]) async -> String? {
+    guard !word.contains("-"), Self.hasOnlyVariantSenses(entries) else { return nil }
+    return await prebuiltDictionary.headwordIgnoringSpaces(for: word)
+  }
+
+  /// 語義がすべて綴り違い(`alt-of`・`misspelling`)か。語義が無ければ true。
+  private static func hasOnlyVariantSenses(_ entries: [KaikkiEntry]) -> Bool {
+    entries.flatMap(\.senses).allSatisfy { $0.tags.contains("alt-of") || $0.tags.contains("misspelling") }
   }
 
   /// 事前生成辞書に無かったときに試す、書き方の違い(試す順、入力そのものは含まない)。

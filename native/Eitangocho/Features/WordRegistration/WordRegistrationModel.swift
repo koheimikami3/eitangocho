@@ -183,7 +183,8 @@ final class WordRegistrationModel {
           step = .input
           return
         }
-        replacedInput = headword
+        // 空白の有無だけの違い(icecream → ice cream)も、原形への置き換えではないので知らせない。
+        if Self.spaceless(info.word) != Self.spaceless(headword) { replacedInput = headword }
       }
       spellingSuggestions = await wordInfo.spellingSuggestions(for: headword)
       notFound = false
@@ -204,6 +205,10 @@ final class WordRegistrationModel {
       self.error = .fetchFailed
       analytics.logAutofillResult(.fetchFailed, isPhrase: isPhrase)
     }
+  }
+
+  private static func spaceless(_ word: String) -> String {
+    word.lowercased().filter { $0 != " " && $0 != "-" }
   }
 
   /// 単語情報を引く。速く返っても、インジケータを minimumLoading までは出しておく(失敗も同じ)。
