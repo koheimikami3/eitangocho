@@ -61,7 +61,7 @@ bawl
 chlamydia
 embroider
 exoplanet
-lingua
+lingua franca
 pocketknife
 slosh
 bludgeon
@@ -2160,7 +2160,7 @@ shrewdness
 shuteye
 silicate
 sinewy
-situ
+in situ
 skeptically
 skulk
 slackline
@@ -2472,7 +2472,7 @@ immobilize
 impel
 incapacitate
 indoctrinate
-inlaw
+in-law
 inoculate
 insole
 interlace

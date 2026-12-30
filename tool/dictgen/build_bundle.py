@@ -32,7 +32,8 @@ from validate import check_ko_pair, check_pair
 ROOT = Path(__file__).resolve().parent
 SOURCES = ["ngsl", "tsl-bsl-nawl", "phrasal-verbs", "cefrj", "phrasal-verbs-2", "idioms", "wordfreq",
            "wordfreq-2", "claude-words", "claude-compounds", "claude-phrases", "phrases", "ga-misses", "proper-nouns",
-           "collocations", "wordfreq-3", "phrasal-verbs-3", "claude-phrasal-verbs", "ga-misses-2", "idioms-2"]
+           "collocations", "wordfreq-3", "phrasal-verbs-3", "claude-phrasal-verbs", "ga-misses-2", "idioms-2",
+           "ga-misses-3", "verb-prepositions", "idioms-3", "tatoeba-compounds", "tatoeba-words"]
 LANGS = ("ja", "zhHant")
 # 韓国語の出力の置き場(collect_ko.py)。単語リストごとに分けず 1 か所に足していく
 KOREAN_SOURCE = "ko"
@@ -44,8 +45,11 @@ ALT_OF_MIN_SIMILARITY = 0.7
 # 途中で切れた値(/ə-/)、IPA でない表記(/ˈdôr-ˌkē-pər/)、細かすぎる補助記号(/t̪oː/)、閉じの前の空白
 UNUSABLE_IPA = re.compile(r"ɒ|əʊ|ɑː(?!ɹ)|[-ôēīä̝̞̟̪ʰᵻᵿɣ]| /$")
 # 収集で同じ綴りの小文字の語の IPA が入った固有名詞(Polish に polish /ˈpɑlɪʃ/)。空にして WEB_IPA で埋め直す
-# 後の 4 つは r の無い英音(belabor)・誤った母音(dodge)で、UNUSABLE_IPA の形には当たらない
-WRONG_KAIKKI_IPA = {"Polish", "belabor", "herbivorous", "shed a tear", "dodge a bullet"}
+# belabor から dodge a bullet までは r の無い英音(belabor)・誤った母音(dodge)、fearlessness 以降も r の無い英音で、UNUSABLE_IPA の形には当たらない
+WRONG_KAIKKI_IPA = {"Polish", "belabor", "herbivorous", "shed a tear", "dodge a bullet",
+                    "fearlessness", "colorblind", "miniskirt", "forgetfulness", "unfurnished", "furtively",
+                    "therewith", "discourteous", "pernickety", "purloin", "serviette", "understate",
+                    "borscht", "superficiality", "testicular", "maintainer"}
 DEST = ROOT.parent.parent / "native/Packages/EitangochoCore/Sources/EitangochoWordInfo/Resources/prebuilt-dictionary.json"
 # アプリの PrebuiltDictionary が読める形の版。形を変えたら上げ、アプリ側も合わせる
 VERSION = 1
