@@ -14,6 +14,8 @@ out/ は gitignore なので、コミットする正本は書き出した側。�
   phrase_ipa.py で組み立てて埋める(fill_missing_ipa)。最後まで空の語は一覧を出す
 - 英例文は言語間で共通にする決まり(fill-instructions.md)なので 1 つだけ持つ。違っていれば止まる
 - 出どころ(source)はアプリで使わないので書かない
+- 語の `rank` は SOURCES の順に並べた通し番号(0 から)。使用頻度の高い単語リストから並べてあるので、
+  綴りの候補でよく使う語を先に出すのに使う(リストの中がアルファベット順のものもあるので、おおまかな順)
 - 韓国語は既存の語に後から足すので、out/ko/ の出力を語の `ko` に足す(add_korean)。無ければ `ko` は書かない
 - 見出しは小文字にするが、固有名詞(大文字で始まり小文字を含む語。Japan・New York・Adam's apple)は表記のまま持つ
   (headword_key)。同じ綴りの小文字の語(guinea)と意味が違うことがあり、アプリは入力の表記 → 小文字 →
@@ -76,6 +78,7 @@ def main():
                     continue
                 inp = inputs[row["word"]]
                 words[word] = {
+                    "rank": len(words),
                     "ipa": phonemic(next((inp[lang]["ipa"] for lang in LANGS if inp[lang]["ipa"]), "")),
                     "pos": row["partsOfSpeech"]["value"],
                     "exampleEn": example.pop(),
