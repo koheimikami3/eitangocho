@@ -22,6 +22,53 @@ App Store / Mac App Store の「このバージョンの新機能」に掲載し
 
 ---
 
+## 4.1.0 (build 44)
+
+iOS・macOS 共通(両方 build 44)。「自動入力」は同梱の辞書を 37,711 語に増やしたこと。足した 5,371 語に韓国語の訳は無く、
+英語・スペイン語・フランス語では辞書を使わないので、この行は日本語と繁体字だけ。「候補」は、句にも候補を出す・よく使う語を先に出す・
+珍しい語に当たる綴りにも候補を出すこと。空白の有無だけが違う入力(icecream)を辞書の見出しに直すことは掲載していない。
+同じ文面をアプリ内の変更点のダイアログにも出す(WhatsNew.json)。
+
+日本語:
+
+```
+自動入力できる英単語と熟語を増やしました。
+つづりを間違えたときに表示する、正しい単語の候補を改善しました。
+```
+
+繁體中文:
+
+```
+增加了可自動填入的英文單字與慣用語。
+改善了拼錯單字時顯示的正確單字建議。
+```
+
+Español:
+
+```
+Mejoramos las sugerencias que aparecen cuando escribes mal una palabra.
+```
+
+Français:
+
+```
+Amélioration des suggestions affichées en cas de faute d'orthographe.
+```
+
+English:
+
+```
+Improved the spelling suggestions shown for misspelled words.
+```
+
+한국어:
+
+```
+철자를 틀렸을 때 추천해 드리는 단어를 개선했어요.
+```
+
+---
+
 ## 4.0.0 (build 43)
 
 iOS・macOS 共通(両方 build 43)。macOS は 3.8.0 を審査中に取り下げてこの版にまとめたので、発音の行を足して文面を分ける。
