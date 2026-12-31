@@ -323,6 +323,15 @@ struct DictionaryWordInfoProviderTests {
     }
   }
 
+  @Test("空白の有無だけが違う見出しに訳の言語の値が無ければ、置き換えずに候補に出す")
+  func suggestsSpacingVariantWithoutTranslation() async throws {
+    for language in [TranslationLanguage.es, .ko] {
+      let provider = makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }, language: language)
+      #expect(try await provider.fetch("potatochips") == nil)
+      #expect(await provider.spellingSuggestions(for: "potatochips") == ["potato chips"])
+    }
+  }
+
   @Test("kaikki に自分の語義がある語は、空白の有無だけが違う見出しに置き換えない")
   func keepsRealWordOverSpacingVariant() async throws {
     let giveup = #"{"word":"giveup","pos":"noun","senses":[{"glosses":["An act of giving up."]}]}"#

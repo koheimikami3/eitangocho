@@ -184,7 +184,8 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
   /// 綴りを誤ったとみられる語の候補。事前生成辞書に(書き方の違いでも)当たる語には出さない
   /// (`loose` は Wiktionary に `lose` の誤りの語義も持つが、それ自体が普通の語のため)。
   ///
-  /// 空白の有無だけが違う見出しに当たる語にも出さない(fetch がその見出しに置き換えるため)。
+  /// 空白の有無だけが違う見出しに当たる語にも出さない(fetch がその見出しに置き換えるため。
+  /// 辞書に訳の言語の値が無く置き換わらないときは、その見出しだけを出す)。
   ///
   /// 1. kaikki の語義がすべて綴り違い(`alt-of`・`misspelling`)で、誤りの語義があれば、その行き先
   ///    (Wiktionary が記録した正しい綴り)。fetch の直後に呼ぶ前提で、キャッシュだけを見る(通信しない)
@@ -202,7 +203,11 @@ public struct DictionaryWordInfoProvider: WordInfoProvider {
 
     let entriesJson = try? await cacheDao.find(normalized)
     let entries = (try? entriesJson.map(KaikkiClient.parseEntries)) ?? []
-    if await spacingVariant(of: normalized, entries: entries) != nil { return [] }
+    if let headword = await spacingVariant(of: normalized, entries: entries) {
+      // 訳の言語の値が辞書に無ければ fetch は置き換えないので、その見出しを候補に出す
+      let filled = await prebuiltDictionary.lookup(headword, language: getTranslationLanguage()) != nil
+      return filled ? [] : [headword]
+    }
     let senses = entries.flatMap(\.senses)
     if !senses.isEmpty, Self.hasOnlyVariantSenses(entries), senses.contains(where: { $0.tags.contains("misspelling") }) {
       var suggestions: [String] = []
