@@ -35,6 +35,41 @@ struct PrebuiltDictionaryTests {
     #expect(await PrebuiltDictionary.bundled.contains("give up"))
   }
 
+  @Test("同じ近さの候補は、よく使う語を先に出す")
+  func bundledNearestHeadwordsByFrequency() async {
+    let dictionary = PrebuiltDictionary.bundled
+    #expect(await dictionary.nearestHeadwords(to: "vist", limit: 3).first == "visit")
+    #expect(await dictionary.nearestHeadwords(to: "realy", limit: 3).first == "really")
+  }
+
+  @Test("句の綴りの誤りには句を返し、辞書に無いだけの正しい句には別の句を返さない")
+  func bundledNearestPhrases() async {
+    let dictionary = PrebuiltDictionary.bundled
+    #expect(await dictionary.nearestHeadwords(to: "look foward to", limit: 3).first == "look forward to")
+    #expect(await dictionary.nearestHeadwords(to: "take care off", limit: 3).first == "take care of")
+    #expect(await dictionary.nearestHeadwords(to: "ice creem", limit: 3).first == "ice cream")
+    // 正しい語どうしの置き換え(walk → talk)は誤りとみなさない
+    #expect(!(await dictionary.nearestHeadwords(to: "walk out", limit: 10).contains("talk out")))
+  }
+
+  @Test("空白の有無だけが違う見出しを返す")
+  func bundledHeadwordIgnoringSpaces() async {
+    let dictionary = PrebuiltDictionary.bundled
+    #expect(await dictionary.headwordIgnoringSpaces(for: "icecream") == "ice cream")
+    #expect(await dictionary.headwordIgnoringSpaces(for: "note book") == "notebook")
+    #expect(await dictionary.headwordIgnoringSpaces(for: "every day") == "everyday")
+    #expect(await dictionary.headwordIgnoringSpaces(for: "qwertyzxcv") == nil)
+  }
+
+  @Test("珍しい綴りには、先頭が同じで 1 文字違いのよく使う語だけを返す")
+  func bundledCommonHeadwords() async {
+    let dictionary = PrebuiltDictionary.bundled
+    #expect(await dictionary.commonHeadwordsOneLetterOff(from: "costal", limit: 3) == ["coastal"])
+    #expect(await dictionary.commonHeadwordsOneLetterOff(from: "withness", limit: 3) == ["witness"])
+    // vogue は 1 文字違いだが、よく使う見出しの範囲に入らない
+    #expect(await dictionary.commonHeadwordsOneLetterOff(from: "vouge", limit: 3).isEmpty)
+  }
+
   @Test("見出しは大文字・小文字の違いを寄せ、別の見出しがある綴りは分ける")
   func headword() async {
     #expect(await PrebuiltDictionary.bundled.headword(for: "Give Up") == "give up")

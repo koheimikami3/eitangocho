@@ -437,6 +437,14 @@ struct WordRegistrationModelTests {
     #expect(model.baseFormNotice == nil)
   }
 
+  @Test func 空白の有無だけの違いは置き換えに数えない() async {
+    let model = makeModel { _ in WordInfo(word: "ice cream", meaning: "アイスクリーム") }
+    model.word = "icecream"
+    await model.autoFill()
+    #expect(model.word == "ice cream")
+    #expect(model.replacedInput == nil)
+  }
+
   @Test func 原形が登録済みなら重複で止める() async throws {
     try await insertApple()
     let model = makeModel { _ in WordInfo(word: "apple", meaning: "りんご") }

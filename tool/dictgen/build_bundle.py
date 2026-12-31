@@ -14,6 +14,8 @@ out/ は gitignore なので、コミットする正本は書き出した側。�
   phrase_ipa.py で組み立てて埋める(fill_missing_ipa)。最後まで空の語は一覧を出す
 - 英例文は言語間で共通にする決まり(fill-instructions.md)なので 1 つだけ持つ。違っていれば止まる
 - 出どころ(source)はアプリで使わないので書かない
+- 語の `rank` は SOURCES の順に並べた通し番号(0 から)。使用頻度の高い単語リストから並べてあるので、
+  綴りの候補でよく使う語を先に出すのに使う(リストの中がアルファベット順のものもあるので、おおまかな順)
 - 韓国語は既存の語に後から足すので、out/ko/ の出力を語の `ko` に足す(add_korean)。無ければ `ko` は書かない
 - 見出しは小文字にするが、固有名詞(大文字で始まり小文字を含む語。Japan・New York・Adam's apple)は表記のまま持つ
   (headword_key)。同じ綴りの小文字の語(guinea)と意味が違うことがあり、アプリは入力の表記 → 小文字 →
@@ -32,7 +34,8 @@ from validate import check_ko_pair, check_pair
 ROOT = Path(__file__).resolve().parent
 SOURCES = ["ngsl", "tsl-bsl-nawl", "phrasal-verbs", "cefrj", "phrasal-verbs-2", "idioms", "wordfreq",
            "wordfreq-2", "claude-words", "claude-compounds", "claude-phrases", "phrases", "ga-misses", "proper-nouns",
-           "collocations", "wordfreq-3", "phrasal-verbs-3", "claude-phrasal-verbs", "ga-misses-2", "idioms-2"]
+           "collocations", "wordfreq-3", "phrasal-verbs-3", "claude-phrasal-verbs", "ga-misses-2", "idioms-2",
+           "ga-misses-3", "verb-prepositions", "idioms-3", "tatoeba-compounds", "tatoeba-words"]
 LANGS = ("ja", "zhHant")
 # 韓国語の出力の置き場(collect_ko.py)。単語リストごとに分けず 1 か所に足していく
 KOREAN_SOURCE = "ko"
@@ -44,8 +47,11 @@ ALT_OF_MIN_SIMILARITY = 0.7
 # 途中で切れた値(/ə-/)、IPA でない表記(/ˈdôr-ˌkē-pər/)、細かすぎる補助記号(/t̪oː/)、閉じの前の空白
 UNUSABLE_IPA = re.compile(r"ɒ|əʊ|ɑː(?!ɹ)|[-ôēīä̝̞̟̪ʰᵻᵿɣ]| /$")
 # 収集で同じ綴りの小文字の語の IPA が入った固有名詞(Polish に polish /ˈpɑlɪʃ/)。空にして WEB_IPA で埋め直す
-# 後の 4 つは r の無い英音(belabor)・誤った母音(dodge)で、UNUSABLE_IPA の形には当たらない
-WRONG_KAIKKI_IPA = {"Polish", "belabor", "herbivorous", "shed a tear", "dodge a bullet"}
+# belabor から dodge a bullet までは r の無い英音(belabor)・誤った母音(dodge)、fearlessness 以降も r の無い英音で、UNUSABLE_IPA の形には当たらない
+WRONG_KAIKKI_IPA = {"Polish", "belabor", "herbivorous", "shed a tear", "dodge a bullet",
+                    "fearlessness", "colorblind", "miniskirt", "forgetfulness", "unfurnished", "furtively",
+                    "therewith", "discourteous", "pernickety", "purloin", "serviette", "understate",
+                    "borscht", "superficiality", "testicular", "maintainer"}
 DEST = ROOT.parent.parent / "native/Packages/EitangochoCore/Sources/EitangochoWordInfo/Resources/prebuilt-dictionary.json"
 # アプリの PrebuiltDictionary が読める形の版。形を変えたら上げ、アプリ側も合わせる
 VERSION = 1
@@ -72,6 +78,7 @@ def main():
                     continue
                 inp = inputs[row["word"]]
                 words[word] = {
+                    "rank": len(words),
                     "ipa": phonemic(next((inp[lang]["ipa"] for lang in LANGS if inp[lang]["ipa"]), "")),
                     "pos": row["partsOfSpeech"]["value"],
                     "exampleEn": example.pop(),

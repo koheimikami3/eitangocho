@@ -303,12 +303,60 @@ struct DictionaryWordInfoProviderTests {
     let provider = makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) })
 
     #expect(await provider.spellingSuggestions(for: "emial") == ["email"])
-    // 句と短すぎる語は近い綴りを探さない
-    #expect(await provider.spellingSuggestions(for: "potato chipz").isEmpty)
+    #expect(await provider.spellingSuggestions(for: "potato chipz") == ["potato chips"])
+    // 短すぎる語は近い綴りを探さない
     #expect(await provider.spellingSuggestions(for: "rnu").isEmpty)
     // EJDict に見出しがある語は誤りとみなさない
     try await seedEjdict(["emial": "(テスト用の見出し)"])
     #expect(await provider.spellingSuggestions(for: "emial").isEmpty)
+  }
+
+  @Test("空白の有無だけが違う語は、辞書の見出しに置き換えて値を返し、候補は出さない")
+  func fillsSpacingVariant() async throws {
+    let variant = #"{"word":"potatochips","pos":"noun","senses":[{"glosses":["Alternative form of potato chips."],"tags":["alt-of"],"alt_of":[{"word":"potato chips"}]}]}"#
+    for kaikki in [nil, ok(variant)] {
+      let provider = makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }, kaikki: kaikki)
+      let info = try #require(try await provider.fetch("potatochips"))
+      #expect(info.word == "potato chips")
+      #expect(info.meaning == "ポテトチップス")
+      #expect(await provider.spellingSuggestions(for: "potatochips").isEmpty)
+    }
+  }
+
+  @Test("空白の有無だけが違う見出しに訳の言語の値が無ければ、置き換えずに候補に出す")
+  func suggestsSpacingVariantWithoutTranslation() async throws {
+    for language in [TranslationLanguage.es, .ko] {
+      let provider = makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }, language: language)
+      #expect(try await provider.fetch("potatochips") == nil)
+      #expect(await provider.spellingSuggestions(for: "potatochips") == ["potato chips"])
+    }
+  }
+
+  @Test("kaikki に自分の語義がある語は、空白の有無だけが違う見出しに置き換えない")
+  func keepsRealWordOverSpacingVariant() async throws {
+    let giveup = #"{"word":"giveup","pos":"noun","senses":[{"glosses":["An act of giving up."]}]}"#
+    let provider = makeProvider(prebuilt: .init { Data(prebuiltFixture.utf8) }, kaikki: ok(giveup))
+
+    #expect(try await provider.fetch("giveup")?.word == "giveup")
+  }
+
+  @Test("珍しい語として実在する綴りにも、1 文字違いのよく使う語を候補に返す。活用形には出さない")
+  func suggestsCommonWordForRareWord() async throws {
+    let common = """
+      {"version":1,"words":{"coastal":{"rank":5,"ipa":"","pos":["adjective"],"exampleEn":"e",\
+      "ja":{"meaning":"沿岸の","exampleTranslation":""},"zhHant":{"meaning":"沿海的","exampleTranslation":""}},\
+      "costar":{"rank":20000,"ipa":"","pos":["noun"],"exampleEn":"e",\
+      "ja":{"meaning":"共演者","exampleTranslation":""},"zhHant":{"meaning":"合演者","exampleTranslation":""}}}}
+      """
+    let costal = #"{"word":"costal","pos":"adj","senses":[{"glosses":["Pertaining to a rib."]}]}"#
+    let provider = makeProvider(prebuilt: .init { Data(common.utf8) }, kaikki: ok(costal))
+    #expect(try await provider.fetch("costal")?.word == "costal")
+    #expect(await provider.spellingSuggestions(for: "costal") == ["coastal"])
+
+    let inflected = #"{"word":"coastals","pos":"noun","senses":[{"glosses":["plural of coastal"],"tags":["form-of"],"form_of":[{"word":"coastal"}]}]}"#
+    let other = makeProvider(prebuilt: .init { Data(common.utf8) }, kaikki: ok(inflected))
+    _ = try await other.fetch("coastals")
+    #expect(await other.spellingSuggestions(for: "coastals").isEmpty)
   }
 
   @Test("活用形は、事前生成辞書に載る原形の値を原形の見出しで返す(キャッシュから読んでも同じ)")
