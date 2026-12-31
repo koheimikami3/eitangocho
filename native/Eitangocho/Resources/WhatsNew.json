@@ -1,4 +1,50 @@
 {
+  "4.1.0": {
+    "ios": {
+      "ja": [
+        "自動入力できる英単語と熟語を増やしました。",
+        "つづりを間違えたときに表示する、正しい単語の候補を改善しました。"
+      ],
+      "zh-Hant": [
+        "增加了可自動填入的英文單字與慣用語。",
+        "改善了拼錯單字時顯示的正確單字建議。"
+      ],
+      "ko": [
+        "철자를 틀렸을 때 추천해 드리는 단어를 개선했어요."
+      ],
+      "en": [
+        "Improved the spelling suggestions shown for misspelled words."
+      ],
+      "es": [
+        "Mejoramos las sugerencias que aparecen cuando escribes mal una palabra."
+      ],
+      "fr": [
+        "Amélioration des suggestions affichées en cas de faute d'orthographe."
+      ]
+    },
+    "macos": {
+      "ja": [
+        "自動入力できる英単語と熟語を増やしました。",
+        "つづりを間違えたときに表示する、正しい単語の候補を改善しました。"
+      ],
+      "zh-Hant": [
+        "增加了可自動填入的英文單字與慣用語。",
+        "改善了拼錯單字時顯示的正確單字建議。"
+      ],
+      "ko": [
+        "철자를 틀렸을 때 추천해 드리는 단어를 개선했어요."
+      ],
+      "en": [
+        "Improved the spelling suggestions shown for misspelled words."
+      ],
+      "es": [
+        "Mejoramos las sugerencias que aparecen cuando escribes mal una palabra."
+      ],
+      "fr": [
+        "Amélioration des suggestions affichées en cas de faute d'orthographe."
+      ]
+    }
+  },
   "4.0.0": {
     "ios": {
       "ja": [
